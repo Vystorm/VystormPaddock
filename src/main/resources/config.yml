@@ -143,6 +143,13 @@ trade:
   # How long an offer stays open (15-3600 seconds).
   offer-seconds: 120
 
+rankings:
+  # Rankings for Vystorm Boards and placeholders: paddock:race-records (courses on which a rider holds the record) and
+  # paddock:courses-finished (courses a rider has a time on), counted from the best times in races.yml. Offline riders
+  # are included. Needs Vystorm Core 0.67.0 or newer; with an older Core nothing is offered and the rest of the plugin
+  # works as before. Off (or races.enabled off): the rankings are not offered.
+  enabled: true
+
 # Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Needs a server restart to apply.
 tutorial:
   enabled: true

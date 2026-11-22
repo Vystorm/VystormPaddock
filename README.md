@@ -76,9 +76,28 @@ races:
   show-checkpoints: true   # particles at the next checkpoint
 ```
 
+### Race rankings (1.19.0)
+
+With Vystorm Core 0.67.0 or newer the plugin offers two rankings from the best times in `races.yml` (offline riders included; only courses with a start and a finish count):
+
+| Source id | Counts |
+| --- | --- |
+| `paddock:race-records` | Courses on which a rider holds the record |
+| `paddock:courses-finished` | Courses a rider has finished at least once |
+
+Vystorm Boards 1.21.0 or newer shows them on a board; put a text element above as heading:
+
+```yaml
+elements:
+  - {type: text, text: "<gold>Record holders", x: 16, y: 12, size: 22}
+  - {type: top, source: "paddock:race-records", x: 16, y: 48, width: 480, rows: 10, highlight: true}
+```
+
+Placeholders, with `<key>` = `race-records` or `courses-finished` and `<n>` = 1 to 100: `%vystorm_paddock_top_<key>_<n>_name%`, `%vystorm_paddock_top_<key>_<n>_value%` (formatted in the viewer's language; `_raw` for the plain number), `%vystorm_paddock_rank_<key>%` and `%vystorm_paddock_value_<key>%` for the viewer (`-` if none). Short form in Vystorm texts: `{paddock:top_race-records:1:name}`, `{paddock:rank_courses-finished}`. `/vadmin placeholders rankings` lists them. Switch: `rankings.enabled` (also off while `races.enabled` is off). With an older Core the plugin offers no rankings and works as before.
+
 ## Switches
 
-Every feature has an on/off switch in `config.yml` (listed in Vystorm Core's `/vadmin features`, applied without a restart except `tutorial.enabled`; all on by default except `protect-from-environment` and `call-across-worlds`, which shipped off): `claims.enabled` (the whole plugin), `auto-claim-on-tame`, `protect-from-environment`, `trust.enabled`, `stable.enabled`, `stable-menu.enabled`, `stable-rest.enabled`, `mount-on-summon`, `info.enabled`, `death-notices.enabled`, `call.enabled`, `call-across-worlds`, `rename.enabled`, `breeding-records.enabled`, `claim-foals`, `pets-protection.enabled`, `herd-book.enabled`, `races.enabled`, `races.course-editor.enabled`, `races.announce-records`, `races.show-checkpoints`, `betting.enabled`, `betting.log`, `training.enabled`, `trade.enabled`, `tutorial.enabled`. A switched-off feature answers "This feature is switched off on this server."; a command whose own switch is on but which needs another one names that switch (`/paddock course` and `/paddock bet` need `races.enabled`, the stable menu needs `stable.enabled`); claims, stables, herd books, races and training stay saved.
+Every feature has an on/off switch in `config.yml` (listed in Vystorm Core's `/vadmin features`, applied without a restart except `tutorial.enabled`; all on by default except `protect-from-environment` and `call-across-worlds`, which shipped off): `claims.enabled` (the whole plugin), `auto-claim-on-tame`, `protect-from-environment`, `trust.enabled`, `stable.enabled`, `stable-menu.enabled`, `stable-rest.enabled`, `mount-on-summon`, `info.enabled`, `death-notices.enabled`, `call.enabled`, `call-across-worlds`, `rename.enabled`, `breeding-records.enabled`, `claim-foals`, `pets-protection.enabled`, `herd-book.enabled`, `races.enabled`, `races.course-editor.enabled`, `races.announce-records`, `races.show-checkpoints`, `betting.enabled`, `betting.log`, `training.enabled`, `trade.enabled`, `rankings.enabled` (the race rankings below), `tutorial.enabled`. A switched-off feature answers "This feature is switched off on this server."; a command whose own switch is on but which needs another one names that switch (`/paddock course` and `/paddock bet` need `races.enabled`, the stable menu needs `stable.enabled`); claims, stables, herd books, races and training stay saved.
 
 ## Placeholders
 

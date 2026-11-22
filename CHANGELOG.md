@@ -1,3 +1,10 @@
+## 1.19.0 — 2026-11-22
+
+- Two new rankings from the horse races: `paddock:race-records`, the riders who hold the record on the most courses, and `paddock:courses-finished`, the riders who have a time on the most courses. Vystorm Boards shows them on a board with `{type: top, source: "paddock:race-records", rows: 10}`, and the same values are placeholders, for example `%vystorm_paddock_top_race-records_1_name%` and `%vystorm_paddock_rank_courses-finished%`. They are counted from the best times that `races.yml` already holds, so riders who are offline are listed from the first start. Only courses with a start and a finish count; when two riders have the same time, the one who rode it first holds the record, as in `/paddock race`.
+- The rankings need Vystorm Core 0.67.0 or newer, and Vystorm Boards 1.21.0 or newer to show them on a board. The plugin itself still runs with Vystorm Core 0.65.0 or newer; with an older Core it offers no rankings and everything else works as before.
+- New switch `rankings.enabled`, on by default and listed in `/vadmin features` as "Rankings" in seven languages. Off, or with `races.enabled` or `claims.enabled` off, the rankings are not offered; the change applies at once without a restart.
+- The file format of `races.yml` is unchanged.
+
 ## 1.18.2 — 2026-11-20
 
 - New value `herd-book.max-animals` (default 200, as before; 1 to 10000): the most animals one player's herd book keeps. Breeders with more claimed animals no longer lose the oldest entries once the server raises it. It is added to your existing `config.yml` with its comment and applies on reload.

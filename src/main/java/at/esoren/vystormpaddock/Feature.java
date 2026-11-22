@@ -46,6 +46,8 @@ enum Feature {
     BET_LOG("betting.log", true),
     TRAINING("training.enabled", true),
     TRADE("trade.enabled", true),
+    /** The rankings paddock:race-records and paddock:courses-finished in Core's placeholders (1.19.0; needs Core 0.67.0 and races). */
+    RANKINGS("rankings.enabled", true),
     /** Read once when the plugin starts. */
     TUTORIAL("tutorial.enabled", true);
 

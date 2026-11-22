@@ -410,6 +410,7 @@ switches:
   bet-log: "Log settled bets and mark suspicious ones"
   training: "Animal training for speed and jump"
   trade: "Sell or give animals to other players"
+  rankings: "Rankings paddock:race-records and paddock:courses-finished for boards and placeholders (needs Vystorm Core 0.67.0)"
   tutorial: "Tutorial in the main menu (needs a restart)"
 placeholder:
   stable_slots: "Stable slots of the player"
@@ -447,6 +448,14 @@ switch-names:
   bet-log: "Bet log"
   training: "Animal training"
   trade: "Animal trade"
+  rankings: "Rankings"
   tutorial: "Tutorial"
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 config-broken: "<red>{file} was not reloaded: YAML error at {problem}. The file was left unchanged; the last working settings stay in use."
+rankings:
+  race-records:
+    label: "Course records"
+    description: "Race courses on which a rider holds the record"
+  courses-finished:
+    label: "Courses finished"
+    description: "Race courses a rider has finished at least once"

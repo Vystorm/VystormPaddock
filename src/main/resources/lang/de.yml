@@ -410,6 +410,7 @@ switches:
   bet-log: "Abgerechnete Wetten protokollieren und auffällige markieren"
   training: "Tiertraining für Tempo und Sprung"
   trade: "Tiere an andere Spieler verkaufen oder verschenken"
+  rankings: "Ranglisten paddock:race-records und paddock:courses-finished für Tafeln und Platzhalter (braucht Vystorm Core 0.67.0)"
   tutorial: "Tutorial im Hauptmenü (braucht einen Neustart)"
 placeholder:
   stable_slots: "Stallplätze des Spielers"
@@ -447,6 +448,14 @@ switch-names:
   bet-log: "Wettprotokoll"
   training: "Tiertraining"
   trade: "Tierhandel"
+  rankings: "Ranglisten"
   tutorial: "Tutorial"
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 config-broken: "<red>{file} wurde nicht neu geladen: YAML-Fehler bei {problem}. Die Datei bleibt unverändert; die letzten funktionierenden Einstellungen bleiben aktiv."
+rankings:
+  race-records:
+    label: "Streckenrekorde"
+    description: "Rennstrecken, auf denen ein Reiter den Rekord hält"
+  courses-finished:
+    label: "Beendete Strecken"
+    description: "Rennstrecken, die ein Reiter mindestens einmal beendet hat"

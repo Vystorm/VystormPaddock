@@ -137,7 +137,43 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         declareSwitches(core.settings().config(), this, lang);
         try { registerPlaceholders(core.placeholders()); }
         catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Placeholders not registered", failure); }
+        rankingsReady = true;
+        applyRankings();
         registerCommands();
+    }
+
+    // ---- rankings paddock:race-records and paddock:courses-finished (1.19.0, Core 0.67.0) ----
+
+    /** Set once the placeholders are registered at start; reloads before that do not offer rankings yet. */
+    private boolean rankingsReady, rankingsRefused;
+
+    /** Offers or removes the rankings after the switches were read; nothing at all on a Core older than 0.67.0. */
+    void applyRankings() {
+        if (core == null) return;
+        Throwable refused = rankings(CoreApi.has("placeholder-rankings"), this, core::placeholders,
+                on(Feature.RANKINGS) && on(Feature.RACES), () -> raceTracker == null ? null : raceTracker.races(),
+                key -> lang == null ? key : lang.ref(key));
+        if (refused != null && !rankingsRefused) {
+            rankingsRefused = true;
+            java.util.logging.Logger log = getLogger();
+            if (log != null) log.warning("Rankings not offered: " + refused);
+        }
+    }
+
+    /**
+     * Declares (or removes) the rankings when Core has rankings. The class naming Core's ranking types is only loaded
+     * inside this check. Returns the refusal (logged once by the caller), null when it worked or there was nothing to do.
+     */
+    static Throwable rankings(boolean coreHasRankings, org.bukkit.plugin.Plugin plugin,
+                              java.util.function.Supplier<Vystorm.vystorm_core._advancedMethods.placeholderHandler.PlaceholderInterface> registry,
+                              boolean on, java.util.function.Supplier<Races> races, java.util.function.UnaryOperator<String> ref) {
+        if (!coreHasRankings) return null;
+        try {
+            PaddockRankings.apply(plugin, registry.get(), on, races, ref);
+            return null;
+        } catch (RuntimeException | LinkageError refused) {
+            return refused;
+        }
     }
 
     /** The tutorial in /vmenu unless tutorial.enabled is false; read once, because Core lists tutorials when a plugin starts. */
@@ -215,6 +251,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         herdBook.configure(on(Feature.HERD), getConfig().getInt("herd-book.track-seconds", 120), getConfig().getInt("herd-book.max-animals", Herd.MAX));
         raceTracker.configure(on(Feature.RACES), getConfig().getInt("races.max-minutes", 10),
                 getConfig().getDouble("races.default-radius", 4), on(Feature.RECORD_ANNOUNCEMENTS), on(Feature.CHECKPOINTS));
+        if (rankingsReady) applyRankings();   // rankings.enabled, races.enabled and claims.enabled apply without a restart
         // help and tab completion ask the switches live; only send online players their command list again
         if (before != null && !before.equals(switches)) {
             try { core.command().refresh(); }

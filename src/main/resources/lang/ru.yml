@@ -409,6 +409,7 @@ switches:
   bet-log: "Журнал ставок с отметкой подозрительных"
   training: "Тренировка скорости и прыжка"
   trade: "Продавать или дарить животных другим игрокам"
+  rankings: "Рейтинги paddock:race-records и paddock:courses-finished для досок и плейсхолдеров (нужен Vystorm Core 0.67.0)"
   tutorial: "Обучение в главном меню (нужен перезапуск)"
 placeholder:
   stable_slots: "Места в конюшне игрока"
@@ -446,6 +447,14 @@ switch-names:
   bet-log: "Журнал ставок"
   training: "Дрессировка"
   trade: "Торговля животными"
+  rankings: "Рейтинги"
   tutorial: "Обучение"
 feature-needs: "<red>Для этого нужна функция «{name}» ({switch}), а она отключена на этом сервере."
 config-broken: "<red>{file} не перезагружен: ошибка YAML в {problem}. Файл не изменён; действуют последние рабочие настройки."
+rankings:
+  race-records:
+    label: "Рекорды трасс"
+    description: "Трассы, на которых всадник держит рекорд"
+  courses-finished:
+    label: "Пройденные трассы"
+    description: "Трассы, которые всадник прошёл хотя бы раз"

@@ -409,6 +409,7 @@ switches:
   bet-log: "Registro das apostas com as suspeitas"
   training: "Treino de velocidade e salto"
   trade: "Vender ou dar animais a outros jogadores"
+  rankings: "Rankings paddock:race-records e paddock:courses-finished para quadros e placeholders (requer Vystorm Core 0.67.0)"
   tutorial: "Tutorial no menu principal (precisa reiniciar)"
 placeholder:
   stable_slots: "Vagas de estábulo do jogador"
@@ -446,6 +447,14 @@ switch-names:
   bet-log: "Registro de apostas"
   training: "Treino de animais"
   trade: "Comércio de animais"
+  rankings: "Rankings"
   tutorial: "Tutorial"
 feature-needs: "<red>Isto precisa de “{name}” ({switch}), que está desligado neste servidor."
 config-broken: "<red>{file} não foi recarregado: erro de YAML em {problem}. O arquivo não foi alterado; as últimas configurações válidas continuam em uso."
+rankings:
+  race-records:
+    label: "Recordes de percurso"
+    description: "Percursos de corrida em que um cavaleiro tem o recorde"
+  courses-finished:
+    label: "Percursos concluídos"
+    description: "Percursos de corrida que um cavaleiro concluiu pelo menos uma vez"

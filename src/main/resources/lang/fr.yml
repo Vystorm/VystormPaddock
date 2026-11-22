@@ -411,6 +411,7 @@ switches:
   bet-log: "Journal des paris réglés avec les cas suspects"
   training: "Entraînement de vitesse et de saut"
   trade: "Vendre ou donner des animaux à d'autres joueurs"
+  rankings: "Classements paddock:race-records et paddock:courses-finished pour les tableaux et les placeholders (nécessite Vystorm Core 0.67.0)"
   tutorial: "Tutoriel dans le menu principal (redémarrage nécessaire)"
 placeholder:
   stable_slots: "Places d'écurie du joueur"
@@ -448,6 +449,14 @@ switch-names:
   bet-log: "Journal des paris"
   training: "Dressage"
   trade: "Commerce d'animaux"
+  rankings: "Classements"
   tutorial: "Tutoriel"
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
 config-broken: "<red>{file} n'a pas été rechargé : erreur YAML à {problem}. Le fichier n'a pas été modifié ; les derniers réglages valides restent actifs."
+rankings:
+  race-records:
+    label: "Records de parcours"
+    description: "Parcours de course dont un cavalier détient le record"
+  courses-finished:
+    label: "Parcours terminés"
+    description: "Parcours de course qu'un cavalier a terminés au moins une fois"

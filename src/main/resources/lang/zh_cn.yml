@@ -410,6 +410,7 @@ switches:
   bet-log: "记录已结算投注并标出可疑的"
   training: "速度和跳跃训练"
   trade: "把动物卖给或送给其他玩家"
+  rankings: "用于看板和占位符的排行榜 paddock:race-records 和 paddock:courses-finished（需要 Vystorm Core 0.67.0）"
   tutorial: "主菜单中的教程（需要重启）"
 placeholder:
   stable_slots: "玩家的马厩格数"
@@ -447,6 +448,14 @@ switch-names:
   bet-log: "投注记录"
   training: "动物训练"
   trade: "动物交易"
+  rankings: "排行榜"
   tutorial: "教程"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 config-broken: "<red>{file} 未重新加载：YAML 错误位于 {problem}。文件保持不变，继续使用上次有效的设置。"
+rankings:
+  race-records:
+    label: "赛道纪录"
+    description: "骑手保持纪录的赛道数"
+  courses-finished:
+    label: "完成的赛道"
+    description: "骑手至少完成过一次的赛道数"
