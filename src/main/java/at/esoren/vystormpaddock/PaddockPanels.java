@@ -27,6 +27,8 @@ final class PaddockPanels implements PaddockPanel.Actions {
     private final RaceTracker races;
     private final Panels panels;
     private final Map<String, PaddockPanel> views = new LinkedHashMap<>();
+    /** The riders panel is registered (1.20.0). */
+    private boolean riders;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM. HH:mm").withZone(ZoneId.systemDefault());
 
     /** @param panelsPart Core's panel part, {@code api.gui().panels()} */
@@ -43,6 +45,9 @@ final class PaddockPanels implements PaddockPanel.Actions {
                         PaddockPanel.icon(name), plugin.lang().ref("vmenu-" + name + "-desc"));
                 panels.register(name, spec.build());
             }
+            // 1.20.0: the trusted riders of one horse, reached from the herd book's horse view
+            panels.register(RidersMenu.PANEL, new RidersMenu(plugin).spec());
+            riders = true;
         } catch (RuntimeException failure) {
             close();
             throw failure;
@@ -79,12 +84,25 @@ final class PaddockPanels implements PaddockPanel.Actions {
 
     void forget(UUID player) { views.values().forEach(view -> view.forget(player)); }
 
+    /** The trusted riders menu of a horse; false when the player ends up nowhere (the caller opens the chest). */
+    boolean openRiders(Player player, String horseId) {
+        if (!riders) return false;
+        try { return panels.open(player, RidersMenu.PANEL, horseId) != PanelOpenResult.NONE; }
+        catch (RuntimeException failure) {
+            plugin.getLogger().fine("Could not open riders panel: " + failure);
+            return false;
+        }
+    }
+
     void close() {
-        for (String name : views.keySet()) {
+        List<String> names = new ArrayList<>(views.keySet());
+        if (riders) names.add(RidersMenu.PANEL);
+        for (String name : names) {
             try { panels.unregister(name); }
             catch (RuntimeException failure) { plugin.getLogger().fine("Could not unregister panel: " + failure); }
         }
         views.clear();
+        riders = false;
     }
 
     private String text(Player player, String key, Object... args) { return plugin.lang().plain(player, key, args); }
@@ -143,7 +161,8 @@ final class PaddockPanels implements PaddockPanel.Actions {
         }
         List<String> navigation = List.of("stable", "herd", "races").stream().filter(n -> !n.equals(name) && allowed(player, n)).toList();
         return new PaddockPanel.Data(name, text(player, PaddockPanel.titleKey(name)), text(player, "panel.entries", "count", count),
-                PaddockPanel.icon(name), List.copyOf(rows), page, pages, count, capacity, navigation, empty);
+                PaddockPanel.icon(name), List.copyOf(rows), page, pages, count, capacity, navigation, empty,
+                riders && name.equals("herd") && plugin.ridersAllowed(player));
     }
 
     private String type(Player player, String type) {

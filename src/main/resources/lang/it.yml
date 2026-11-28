@@ -52,6 +52,7 @@ herd-lore:
 - '<yellow>Clicca a sinistra: mostrami la via'
 - '<yellow>Clic destro: chiamalo qui'
 - '<red>Shift + click destro: rimuovere l''entrata'
+- '<yellow>Shift + click sinistro: cavalieri fidati'
 herd-away: '{distance} distanza'
 herd-elsewhere: in un altro mondo
 herd-loaded: nelle vicinanze
@@ -459,3 +460,33 @@ rankings:
   courses-finished:
     label: "Percorsi completati"
     description: "Percorsi di gara che un cavaliere ha completato almeno una volta"
+riders-button: "Cavalieri fidati"
+riders-button-hint: "Chi altro può cavalcare questo animale"
+riders-title: "Cavalieri fidati: {name}"
+riders-section: "Cavalieri fidati ({count})"
+riders-not-loaded: "<gray>Questo animale non è caricato al momento. Avvicinati, poi riapri i suoi cavalieri fidati."
+riders-add: "Fidati di un giocatore"
+riders-add-hint: "Il giocatore potrà poi cavalcare {name}"
+riders-none: "Nessun altro può ancora cavalcare {name}."
+riders-remove-hint: "Clicca per ritirare la fiducia"
+riders-remove-title: "Ritirare la fiducia?"
+riders-remove-text: "{player} non potrà più cavalcare {name}."
+riders-pick-title: "Fidati di un giocatore"
+riders-pick-subtitle: "Chi può cavalcare questo animale?"
+riders-prompt-title: "Fidati di un giocatore"
+riders-prompt: "Nome del giocatore che può cavalcare questo animale:"
+riders-prompt-failed: "<gray>Guarda il tuo animale e scrivi /paddock trust GIOCATORE."
+riders-chest-title: "Cavalieri fidati: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>Può cavalcare {name}"
+  - "<red>Due clic destri: ritira la fiducia"
+riders-armed-lore:
+  - "<red>Ancora un clic destro: {player} non potrà più cavalcare"
+  - "<gray>Ogni altro clic mantiene la fiducia"
+riders-back-item: "<yellow>Torna al libro della mandria"
+riders-add-item: "<green>Fidati di un giocatore"
+riders-add-lore:
+  - "<gray>Il giocatore potrà poi cavalcare {name}"
+  - "<yellow>Clicca per scegliere"
+riders-close-item: "<red>Chiudi"

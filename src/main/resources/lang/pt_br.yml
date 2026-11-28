@@ -52,6 +52,7 @@ herd-lore:
 - '<yellow>Clique esquerdo: mostre-me o caminho'
 - '<yellow>Clique com o botão direito: chame aqui'
 - '<red>Shift + clique direito: remover a entrada'
+- '<yellow>Shift + clique esquerdo: cavaleiros de confiança'
 herd-away: '{distance} de distância'
 herd-elsewhere: em outro mundo
 herd-loaded: Perto agora
@@ -458,3 +459,33 @@ rankings:
   courses-finished:
     label: "Percursos concluídos"
     description: "Percursos de corrida que um cavaleiro concluiu pelo menos uma vez"
+riders-button: "Cavaleiros de confiança"
+riders-button-hint: "Quem mais pode montar este animal"
+riders-title: "Cavaleiros de confiança: {name}"
+riders-section: "Cavaleiros de confiança ({count})"
+riders-not-loaded: "<gray>Este animal não está carregado agora. Vá até perto dele e abra os cavaleiros de confiança de novo."
+riders-add: "Confiar em um jogador"
+riders-add-hint: "O jogador poderá então montar {name}"
+riders-none: "Ninguém mais pode montar {name} ainda."
+riders-remove-hint: "Clique para retirar a confiança"
+riders-remove-title: "Retirar a confiança?"
+riders-remove-text: "{player} não poderá mais montar {name}."
+riders-pick-title: "Confiar em um jogador"
+riders-pick-subtitle: "Quem pode montar este animal?"
+riders-prompt-title: "Confiar em um jogador"
+riders-prompt: "Nome do jogador que pode montar este animal:"
+riders-prompt-failed: "<gray>Olhe para o seu animal e digite /paddock trust JOGADOR."
+riders-chest-title: "Cavaleiros de confiança: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>Pode montar {name}"
+  - "<red>Dois cliques direitos: retirar a confiança"
+riders-armed-lore:
+  - "<red>Mais um clique direito: {player} não poderá mais montar"
+  - "<gray>Qualquer outro clique mantém a confiança"
+riders-back-item: "<yellow>Voltar ao livro do rebanho"
+riders-add-item: "<green>Confiar em um jogador"
+riders-add-lore:
+  - "<gray>O jogador poderá então montar {name}"
+  - "<yellow>Clique para escolher"
+riders-close-item: "<red>Fechar"

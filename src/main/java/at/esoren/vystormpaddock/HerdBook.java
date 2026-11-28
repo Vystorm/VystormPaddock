@@ -232,8 +232,11 @@ final class HerdBook implements Listener {
         Herd.Entry entry = menu.entries.get(slot);
         boolean remove = event.getClick().isShiftClick() && event.getClick().isRightClick();
         boolean call = !remove && event.getClick().isRightClick();
+        // 1.20.0: shift + left click opens the trusted riders of this animal (with trust off it shows the way as before)
+        boolean riders = event.getClick().isShiftClick() && event.getClick().isLeftClick() && plugin.ridersAllowed(player);
         Bukkit.getScheduler().runTask(plugin, () -> {
             player.closeInventory();
+            if (riders) { plugin.openRiders(player, entry.id().toString()); return; }
             String error = act(player, entry.id().toString(), remove ? "remove" : call ? "call" : "track");
             if (error != null) plugin.lang().send(player, error);
         });

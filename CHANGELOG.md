@@ -1,3 +1,10 @@
+## 1.20.0 — 2026-11-27
+
+- Trusted riders in the menu: the herd book (`/paddock herd` or `/vmenu`) has a "Trusted riders" button in each animal's view (in the chest menu: shift + left click on the animal). It lists the players who may ride that animal, each with a remove button and a confirmation, and "Trust a player". Nobody has to look at the animal and type `/paddock trust NAME` any more; the buttons run the same code with the same messages, and the commands stay.
+- "Trust a player" opens Vystorm Core's player picker (online, nearby, recent and search) with Core 0.71.0 or newer, and comes back to the same animal's riders. With an older Core it asks for the name in a text window. The menu works as a Vystorm Screen and as a chest menu (Spigot, Paper 1.20.6, screens off); in the chest a rider is removed with a second right click.
+- Trust is kept on the animal itself, so the animal must be loaded (a player nearby) to change its riders; animals in the stable keep theirs unchanged. With `trust.enabled` off the button is not shown and shift + left click shows the way as before.
+- Still runs with Vystorm Core 0.65.0 or newer; your files are unchanged.
+
 ## 1.19.0 — 2026-11-22
 
 - Two new rankings from the horse races: `paddock:race-records`, the riders who hold the record on the most courses, and `paddock:courses-finished`, the riders who have a time on the most courses. Vystorm Boards shows them on a board with `{type: top, source: "paddock:race-records", rows: 10}`, and the same values are placeholders, for example `%vystorm_paddock_top_race-records_1_name%` and `%vystorm_paddock_rank_courses-finished%`. They are counted from the best times that `races.yml` already holds, so riders who are offline are listed from the first start. Only courses with a start and a finish count; when two riders have the same time, the one who rode it first holds the record, as in `/paddock race`.

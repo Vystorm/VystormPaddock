@@ -52,6 +52,7 @@ herd-lore:
 - '<yellow>Оригинальное название: Show Me the Way'
 - '<yellow>Правильный клик: позвоните сюда'
 - '<red>Сдвиг + правый клик: удалить запись'
+- '<yellow>Сдвиг + левый клик: доверенные всадники'
 herd-away: На расстоянии {distance}
 herd-elsewhere: В другом мире
 herd-loaded: Сейчас рядом
@@ -458,3 +459,33 @@ rankings:
   courses-finished:
     label: "Пройденные трассы"
     description: "Трассы, которые всадник прошёл хотя бы раз"
+riders-button: "Доверенные всадники"
+riders-button-hint: "Кто ещё может ездить на этом животном"
+riders-title: "Доверенные всадники: {name}"
+riders-section: "Доверенные всадники ({count})"
+riders-not-loaded: "<gray>Это животное сейчас не загружено. Подойди к нему и снова открой его доверенных всадников."
+riders-add: "Доверять игроку"
+riders-add-hint: "Тогда игрок сможет ездить на {name}"
+riders-none: "Пока никто другой не может ездить на {name}."
+riders-remove-hint: "Нажми, чтобы отозвать доверие"
+riders-remove-title: "Отозвать доверие?"
+riders-remove-text: "{player} больше не сможет ездить на {name}."
+riders-pick-title: "Доверять игроку"
+riders-pick-subtitle: "Кто может ездить на этом животном?"
+riders-prompt-title: "Доверять игроку"
+riders-prompt: "Имя игрока, который может ездить на этом животном:"
+riders-prompt-failed: "<gray>Посмотри на своё животное и введи /paddock trust ИГРОК."
+riders-chest-title: "Доверенные всадники: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>Может ездить на {name}"
+  - "<red>Два правых клика: отозвать доверие"
+riders-armed-lore:
+  - "<red>Ещё один правый клик: {player} больше не сможет ездить"
+  - "<gray>Любой другой клик сохранит доверие"
+riders-back-item: "<yellow>Назад к книге табуна"
+riders-add-item: "<green>Доверять игроку"
+riders-add-lore:
+  - "<gray>Тогда игрок сможет ездить на {name}"
+  - "<yellow>Нажми, чтобы выбрать"
+riders-close-item: "<red>Закрыть"

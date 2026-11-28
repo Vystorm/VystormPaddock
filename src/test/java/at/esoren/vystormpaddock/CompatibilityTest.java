@@ -35,7 +35,7 @@ class CompatibilityTest {
     void givenCoreWithoutPanelClasses_whenPluginAndChestListenersLoad_thenOptionalPanelsDoNotBreakLinkage() throws Exception {
         try (var loader = legacy(true)) {
             assertThrows(ClassNotFoundException.class, () -> loader.loadClass("Vystorm.vystorm_core.panel.Panels"));
-            for (String name : new String[]{"PaddockPlugin", "StableMenu", "StableMenu$Clicks", "HerdBook", "RaceTracker"}) {
+            for (String name : new String[]{"PaddockPlugin", "StableMenu", "StableMenu$Clicks", "HerdBook", "RaceTracker", "Riders", "RidersChest", "RidersChest$Clicks"}) {
                 Class<?> type = loader.loadClass("at.esoren.vystormpaddock." + name);
                 assertDoesNotThrow(() -> type.getDeclaredMethods());
                 assertDoesNotThrow(() -> type.getDeclaredFields());

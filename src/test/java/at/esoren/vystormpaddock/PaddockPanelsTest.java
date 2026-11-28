@@ -34,6 +34,7 @@ class PaddockPanelsTest {
         when(player.hasPermission(anyString())).thenReturn(true);
         when(herd.enabled()).thenReturn(true);
         when(races.enabled()).thenReturn(true);
+        when(plugin.ridersAllowed(any())).thenCallRealMethod();
         doAnswer(call -> { specs.put(call.getArgument(0), call.getArgument(1)); return null; }).when(core).register(anyString(), any());
         try (var factory = mockStatic(Panels.class)) {
             factory.when(() -> Panels.of(plugin)).thenReturn(core);
@@ -43,7 +44,8 @@ class PaddockPanelsTest {
 
     @Test void givenMenus_whenRegistered_thenAllHaveAccessChecksAndChestFallbacksWithoutDuplicateMenuEntries() throws Exception {
         create();
-        assertEquals(java.util.Set.of("stable", "herd", "races"), specs.keySet());
+        assertEquals(java.util.Set.of("stable", "herd", "races", "riders"), specs.keySet());
+        assertNull(specs.get("riders").menuCategory());
         assertNull(specs.get("stable").menuCategory());
         assertNotNull(specs.get("herd").menuCategory());
         assertNotNull(specs.get("races").menuCategory());
@@ -107,6 +109,6 @@ class PaddockPanelsTest {
         assertTrue(document.contains("track7"));
         assertFalse(document.contains("track8"));
         bridge.close();
-        for (String name : List.of("stable", "herd", "races")) verify(core).unregister(name);
+        for (String name : List.of("stable", "herd", "races", "riders")) verify(core).unregister(name);
     }
 }

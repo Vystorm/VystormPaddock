@@ -48,6 +48,7 @@ Lost your horse somewhere in the wild? `/paddock herd` (or the Vystorm Core main
 - **Left click**: an arrow and the distance in your action bar lead you to the animal (to its live position if its area is loaded). `/paddock herd stop` ends it.
 - **Right click**: calls a loaded animal to you – same rules and cooldown as `/paddock call`.
 - **Shift + right click**: removes an entry (e.g. an animal that died while nobody was near).
+- **Shift + left click** (on a screen: the "Trusted riders" button): the trusted riders of a loaded animal, with a remove button each and "Trust a player" (Vystorm Core's player picker with Core 0.71.0 or newer, else a typed name). The same as `/paddock trust|untrust <player>` without looking at the animal.
 - The chest button opens your stable.
 
 Positions are noted when an animal is claimed, dismounted, renamed or summoned and whenever its chunk loads or unloads – animals claimed with older versions join the book by themselves. One small file per player in `plugins/VystormPaddock/herd/`.

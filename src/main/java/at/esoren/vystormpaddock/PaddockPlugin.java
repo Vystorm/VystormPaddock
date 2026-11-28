@@ -126,6 +126,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         load();
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new StableMenu.Clicks(this, core.compat().inventory()), this);
+        getServer().getPluginManager().registerEvents(new RidersChest.Clicks(this, core.compat().inventory()), this);
         getServer().getPluginManager().registerEvents(herdBook, this);
         getServer().getPluginManager().registerEvents(raceTracker, this);
         getServer().getPluginManager().registerEvents(training, this);
@@ -304,6 +305,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     }
 
     Claims claims() { return claims; }
+    HerdBook herdBook() { return herdBook; }
     AnimalTraining training() { return training; }
     boolean trainingWorld(org.bukkit.World world) { return !disabledWorlds.contains(world.getName().toLowerCase(Locale.ROOT)); }
 
@@ -978,14 +980,88 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (args.length < 2) { lang.send(player, "usage-trust"); return; }
         AbstractHorse horse = ownTarget(player);
         if (horse == null) return;
-        OfflinePlayer other = core.compat().platform().getOfflinePlayerIfCached(args[1]);
-        if (other == null) { lang.send(player, "unknown-player", "player", args[1]); return; }
-        Set<UUID> trusted = claims.trusted(horse);
-        if (add) trusted.add(other.getUniqueId());
-        else trusted.remove(other.getUniqueId());
-        claims.trusted(horse, trusted);
-        lang.send(player, add ? "trusted" : "untrusted", "player", other.getName() == null ? args[1] : other.getName(), "name", name(horse));
+        Msg msg = trustByName(horse, args[1], add);
+        lang.send(player, msg.key(), msg.args());
     }
+
+    /**
+     * An answer of the trust actions (1.20.0): the language key with its placeholder pairs. The command sends it as the
+     * chat line, the trusted riders menu shows it as its status, so both run the same code.
+     */
+    record Msg(boolean ok, String key, Object... args) {}
+
+    /** {@code /paddock trust|untrust NAME} for a horse already checked: the name must be a player who joined before. */
+    Msg trustByName(AbstractHorse horse, String name, boolean add) {
+        OfflinePlayer other = core.compat().platform().getOfflinePlayerIfCached(name);
+        if (other == null) return new Msg(false, "unknown-player", "player", name);
+        return trustMsg(horse, other.getUniqueId(), other.getName() == null ? name : other.getName(), add);
+    }
+
+    /** Adds or removes one trusted rider of a horse whose owner (or a bypass admin) was checked by the caller. */
+    Msg trustMsg(AbstractHorse horse, UUID other, String otherName, boolean add) {
+        Set<UUID> trusted = claims.trusted(horse);
+        if (add) trusted.add(other);
+        else trusted.remove(other);
+        claims.trusted(horse, trusted);
+        return new Msg(true, add ? "trusted" : "untrusted", "player", otherName, "name", name(horse));
+    }
+
+    /** Trusted riders may be changed now: claims.enabled and trust.enabled on, permission vystormpaddock.use. */
+    boolean ridersAllowed(Player player) {
+        return isEnabled() && player.isOnline() && on(Feature.TRUST) && player.hasPermission("vystormpaddock.use");
+    }
+
+    /**
+     * The loaded horse of a herd book or menu id that the player owns (or may manage with vystormpaddock.bypass), else
+     * null; the same ownership rule as the looked-at horse of {@code /paddock trust}. The id comes back from the client.
+     */
+    AbstractHorse ownedHorse(Player player, String id) {
+        UUID uuid;
+        try { uuid = UUID.fromString(id == null ? "" : id); } catch (IllegalArgumentException bad) { return null; }
+        if (!(Bukkit.getEntity(uuid) instanceof AbstractHorse horse) || !horse.isValid()) return null;
+        UUID owner = claims.owner(horse);
+        if (owner == null || !owner.equals(player.getUniqueId()) && !player.hasPermission("vystormpaddock.bypass")) return null;
+        return horse;
+    }
+
+    /** The horse a player's trusted riders menu was last opened for (the chest of a Core before 0.71.0 gets no argument). */
+    private final Map<UUID, String> riderTargets = new HashMap<>();
+
+    String riderTarget(Player player) { return riderTargets.getOrDefault(player.getUniqueId(), ""); }
+
+    /** Opens the trusted riders menu of a horse: as a screen when the player can get one, else as the chest. */
+    void openRiders(Player player, String horseId) {
+        if (!ridersAllowed(player)) { lang.send(player, on(Feature.TRUST) ? "denied" : "feature-off"); return; }
+        riderTargets.put(player.getUniqueId(), horseId);
+        if (panels != null && panels.openRiders(player, horseId)) return;
+        RidersChest.open(this, player, horseId);
+    }
+
+    @EventHandler
+    public void forgetRiderTarget(org.bukkit.event.player.PlayerQuitEvent event) { riderTargets.remove(event.getPlayer().getUniqueId()); }
+
+    /** "Trust a player" without the player picker: a typed name in a Core text prompt, then the riders menu again. */
+    void promptRider(Player player, String horseId) {
+        try {
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof RidersChest) player.closeInventory();
+            core.dialogs().prompt(this, player, lang.ref("riders-prompt-title"), lang.ref("riders-prompt"), "",
+                    text -> {
+                        if (!text.isBlank()) {
+                            AbstractHorse horse = ridersAllowed(player) ? ownedHorse(player, horseId) : null;
+                            Msg msg = horse == null ? new Msg(false, "riders-not-loaded") : trustByName(horse, text.strip(), true);
+                            lang.send(player, msg.key(), msg.args());
+                        }
+                        if (player.isOnline()) openRiders(player, horseId);
+                    },
+                    () -> { if (player.isOnline()) openRiders(player, horseId); }, Player::isOnline);
+        } catch (RuntimeException | LinkageError noDialog) {
+            // Core 0.65.0 to 0.66.1 on Spigot and Paper 1.20.6 cannot show the prompt: name the command instead
+            getLogger().fine("Text prompt not available: " + noDialog);
+            lang.send(player, "riders-prompt-failed");
+        }
+    }
+
+    API core() { return core; }
 
     void compare(Player player) { if (off(player, Feature.INFO)) return; HorseComparison.show(core.compat(), player, lang, (int) Math.ceil(reach)); }
 

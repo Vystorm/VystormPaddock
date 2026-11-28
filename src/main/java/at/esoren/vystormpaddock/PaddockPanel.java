@@ -16,8 +16,14 @@ final class PaddockPanel {
     static final int PAGE_SIZE = 8;
     record Field(String key, String value) {}
     record Row(String id, String name, Material icon, String subtitle, List<Field> fields, List<String> records) {}
+    /** {@code riders} (1.20.0): the herd book's horse view leads to the trusted riders menu. */
     record Data(String name, String title, String subtitle, Material icon, List<Row> rows,
-                int page, int pages, int count, int capacity, List<String> navigation, String empty) {}
+                int page, int pages, int count, int capacity, List<String> navigation, String empty, boolean riders) {
+        Data(String name, String title, String subtitle, Material icon, List<Row> rows,
+             int page, int pages, int count, int capacity, List<String> navigation, String empty) {
+            this(name, title, subtitle, icon, rows, page, pages, count, capacity, navigation, empty, false);
+        }
+    }
     record State(String search, int page, StablePage.Sort sort) {
         static final State DEFAULT = new State("", 0, StablePage.Sort.OLDEST);
     }
@@ -76,10 +82,14 @@ final class PaddockPanel {
             } else detail.child(fields);
             switch (data.name()) {
                 case "stable" -> detail.child(action(ctx, actions, "summon", chosen).primary());
-                case "herd" -> detail.children(action(ctx, actions, "track", chosen).primary(),
+                case "herd" -> {
+                    detail.children(action(ctx, actions, "track", chosen).primary(),
                         action(ctx, actions, "call", chosen),
                         action(ctx, actions, "remove", chosen).danger().confirm(ctx.text("panel.remove"),
                                 ctx.text("panel.remove-confirm", "name", chosen.name())));
+                    if (data.riders()) detail.child(Ui.button("riders").label(ctx.text("riders-button")).icon(Ui.item(Material.SADDLE))
+                            .tooltip(ctx.text("riders-button-hint")).navigate(RidersMenu.PANEL, chosen.id()));
+                }
                 case "races" -> detail.child(action(ctx, actions, "race-info", chosen).primary());
                 default -> throw new IllegalArgumentException(data.name());
             }
