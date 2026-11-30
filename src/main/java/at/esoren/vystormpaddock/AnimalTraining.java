@@ -71,6 +71,8 @@ final class AnimalTraining implements Listener {
             plugin.lang().send(player, "training-stopped");
             return;
         }
+        if (("ride".equals(action) || "jump".equals(action))
+                && !plugin.flags().allowedOrTell(PaddockFlags.Key.HORSE_TRAINING, player, player.getLocation())) return;
         if (!(player.getVehicle() instanceof AbstractHorse horse) || !may(player, horse)) {
             plugin.lang().send(player, "training-requirements");
             return;
@@ -108,6 +110,10 @@ final class AnimalTraining implements Listener {
             Session session = entry.getValue();
             AbstractHorse horse = session.animal;
             if (player == null || !player.isOnline() || player.getVehicle() != horse || !horse.isValid() || horse.isDead() || !may(player, horse) || now - session.started > 600000) {
+                sessions.remove(entry.getKey());
+                continue;
+            }
+            if (!plugin.flags().allowed(PaddockFlags.Key.HORSE_TRAINING, player, player.getLocation())) {
                 sessions.remove(entry.getKey());
                 continue;
             }

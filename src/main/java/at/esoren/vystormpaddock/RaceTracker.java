@@ -50,6 +50,8 @@ final class RaceTracker implements Listener {
     private final Races races;
     private final Map<UUID, Run> runs = new HashMap<>();
     private final Map<UUID, Races.Course> ready = new HashMap<>();
+    private record AreaSample(Location at, long tick, boolean allowed) {}
+    private final Map<UUID, AreaSample> areaSamples = new HashMap<>();
     private TaskGroup tasks;
     private long ticks;
     private boolean enabled = true, announceRecords = true, showCheckpoints = true;
@@ -74,6 +76,7 @@ final class RaceTracker implements Listener {
         plugin.betsRefundAll();
         runs.clear();
         ready.clear();
+        areaSamples.clear();
     }
 
     boolean enabled() { return enabled; }
@@ -90,6 +93,7 @@ final class RaceTracker implements Listener {
         if (tasks != null) tasks.close();
         runs.clear();
         ready.clear();
+        areaSamples.clear();
     }
 
     private Lang lang() { return plugin.lang(); }
@@ -108,6 +112,11 @@ final class RaceTracker implements Listener {
             Location at = player.getLocation();
             if (run != null) {
                 if (!riding || !at.getWorld().getName().equals(run.course.world())) { cancel(player, "race-cancelled"); continue; }
+                if (!racingAllowed(player, at)) {
+                    runs.remove(id);
+                    plugin.refundRace(id);
+                    continue;
+                }
                 if (now - run.started > maxMillis) { cancel(player, "race-timeout"); continue; }
                 int next = Races.advance(run.course, run.next, at.getX(), at.getY(), at.getZ());
                 if (next != run.next) {
@@ -126,6 +135,10 @@ final class RaceTracker implements Listener {
             if (!riding || !player.hasPermission("vystormpaddock.race")) { if (ready.remove(id) != null) plugin.betsCancelled(id); continue; }
             Races.Course start = Races.startAt(races.courses(), at.getWorld().getName(), at.getX(), at.getY(), at.getZ());
             Races.Course was = ready.get(id);
+            if ((start != null || was != null) && !racingAllowed(player, at)) {
+                if (ready.remove(id) != null) plugin.betsCancelled(id);
+                continue;
+            }
             if (start != null) {
                 if (start != was || ticks % 20 == 0) lang().actionBar(player, "race-ready", "course", start.name());
                 ready.put(id, start);
@@ -138,6 +151,17 @@ final class RaceTracker implements Listener {
                 lang().send(player, "race-go", "course", was.name(), "total", Integer.toString(was.points().size() - 1));
             }
         }
+    }
+
+    private boolean racingAllowed(Player player, Location at) {
+        UUID id = player.getUniqueId();
+        AreaSample last = areaSamples.get(id);
+        if (last != null && ticks - last.tick() < 5 && last.at().getWorld() == at.getWorld()
+                && last.at().getBlockX() == at.getBlockX() && last.at().getBlockY() == at.getBlockY()
+                && last.at().getBlockZ() == at.getBlockZ()) return last.allowed();
+        boolean allowed = plugin.flags().allowed(PaddockFlags.Key.HORSE_RACES, player, at);
+        areaSamples.put(id, new AreaSample(at, ticks, allowed));
+        return allowed;
     }
 
     private void cancel(Player player, String key) {
@@ -181,6 +205,7 @@ final class RaceTracker implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        areaSamples.remove(event.getPlayer().getUniqueId());
         if (runs.remove(event.getPlayer().getUniqueId()) != null) plugin.betsSettled(event.getPlayer().getUniqueId(), -1);
         if (ready.remove(event.getPlayer().getUniqueId()) != null) plugin.betsCancelled(event.getPlayer().getUniqueId());
     }

@@ -96,6 +96,18 @@ elements:
 
 Placeholders, with `<key>` = `race-records` or `courses-finished` and `<n>` = 1 to 100: `%vystorm_paddock_top_<key>_<n>_name%`, `%vystorm_paddock_top_<key>_<n>_value%` (formatted in the viewer's language; `_raw` for the plain number), `%vystorm_paddock_rank_<key>%` and `%vystorm_paddock_value_<key>%` for the viewer (`-` if none). Short form in Vystorm texts: `{paddock:top_race-records:1:name}`, `{paddock:rank_courses-finished}`. `/vadmin placeholders rankings` lists them. Switch: `rankings.enabled` (also off while `races.enabled` is off). With an older Core the plugin offers no rankings and works as before.
 
+## Area flags
+
+With Vystorm Protect and Core 0.74.0 or newer, the **Plugins** section of an area's menu can turn off individual Paddock features. Global feature switches still apply.
+
+| Flags | Where they apply |
+|---|---|
+| `animal-protection`, `environment-protection` | At the claimed animal when Paddock would prevent a player's action or environmental damage. |
+| `auto-claim`, `claim-foals` | At the animal being tamed or the newborn foal. Pedigree recording is independent. |
+| `stable-store`, `stable-summon`, `call-animal` | At the player storing, summoning or calling an animal. |
+| `horse-races`, `horse-training` | At the rider. Entering a denied area ends the time trial or training session. Wagers on an interrupted trial are refunded. |
+| `race-betting` | At the player placing a bet. |
+
 ## Switches
 
 Every feature has an on/off switch in `config.yml` (listed in Vystorm Core's `/vadmin features`, applied without a restart except `tutorial.enabled`; all on by default except `protect-from-environment` and `call-across-worlds`, which shipped off): `claims.enabled` (the whole plugin), `auto-claim-on-tame`, `protect-from-environment`, `trust.enabled`, `stable.enabled`, `stable-menu.enabled`, `stable-rest.enabled`, `mount-on-summon`, `info.enabled`, `death-notices.enabled`, `call.enabled`, `call-across-worlds`, `rename.enabled`, `breeding-records.enabled`, `claim-foals`, `pets-protection.enabled`, `herd-book.enabled`, `races.enabled`, `races.course-editor.enabled`, `races.announce-records`, `races.show-checkpoints`, `betting.enabled`, `betting.log`, `training.enabled`, `trade.enabled`, `rankings.enabled` (the race rankings below), `tutorial.enabled`. A switched-off feature answers "This feature is switched off on this server."; a command whose own switch is on but which needs another one names that switch (`/paddock course` and `/paddock bet` need `races.enabled`, the stable menu needs `stable.enabled`); claims, stables, herd books, races and training stay saved.

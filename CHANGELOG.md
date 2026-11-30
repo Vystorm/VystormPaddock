@@ -1,3 +1,7 @@
+## 1.21.0 (2026-11-29)
+
+- With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in the Protect area menu to control animal and environmental protection, automatic claims on taming and breeding, stable storage and summoning, animal calls, races, training and bet placement. Without these area controls Paddock follows its existing settings as before.
+
 ## 1.20.0 — 2026-11-27
 
 - Trusted riders in the menu: the herd book (`/paddock herd` or `/vmenu`) has a "Trusted riders" button in each animal's view (in the chest menu: shift + left click on the animal). It lists the players who may ride that animal, each with a remove button and a confirmation, and "Trust a player". Nobody has to look at the animal and type `/paddock trust NAME` any more; the buttons run the same code with the same messages, and the commands stay.

@@ -7,6 +7,7 @@ import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages;
 import Vystorm.vystorm_core.commands.Arg;
 import Vystorm.vystorm_core.commands.CommandSpec;
 import Vystorm.vystorm_core.lang.Lang;
+import at.esoren.vystormpaddock.PaddockFlags.Key;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,6 +55,9 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     /** The Core hub; set first thing in onEnable. */
     private API core;
     private Lang lang;
+    private PaddockFlags flags;
+
+    PaddockFlags flags() { return flags == null ? PaddockFlags.NONE : flags; }
     private Claims claims;
     private Stable stable;
     private HerdBook herdBook;
@@ -117,6 +121,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         core.admin().updates().spigot(this, 140050);
         saveDefaultConfig();
         lang = core.lang().register(this);
+        flags = PaddockFlags.create(CoreApi.has("area-flags"), this, core, lang);
         registerTutorial();
         claims = new Claims(this);
         stable = new Stable(getDataFolder().toPath().resolve("stables"), getLogger(), core.data().files());
@@ -348,7 +353,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (!on(Feature.CLAIMS)) return; // claims.enabled off: claimed animals are not protected
         if (!(event.getEntity() instanceof AbstractHorse horse) || !claims.claimed(horse)) return;
         Player attacker = playerBehind(event.getDamager());
-        if (attacker != null && !claims.allowed(horse, attacker)) {
+        if (attacker != null && !claims.allowed(horse, attacker) && flags().allowed(Key.ANIMAL_PROTECTION, attacker, horse.getLocation())) {
             event.setCancelled(true);
             deny(attacker, horse);
         }
@@ -360,6 +365,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (!(event.getEntity() instanceof AbstractHorse horse) || !claims.claimed(horse)) return;
         EntityDamageEvent.DamageCause cause = event.getCause();
         if (cause == EntityDamageEvent.DamageCause.VOID || cause == EntityDamageEvent.DamageCause.KILL) return;
+        if (!flags().allowed(Key.ENVIRONMENT_PROTECTION, horse.getLocation())) return;
         event.setCancelled(true);
     }
 
@@ -367,7 +373,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     public void onMount(EntityMountEvent event) {
         if (!on(Feature.CLAIMS)) return;
         if (!(event.getMount() instanceof AbstractHorse horse) || !(event.getEntity() instanceof Player player)) return;
-        if (!claims.allowed(horse, player)) {
+        if (!claims.allowed(horse, player) && flags().allowed(Key.ANIMAL_PROTECTION, player, horse.getLocation())) {
             event.setCancelled(true);
             deny(player, horse);
         }
@@ -383,6 +389,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     public void onInteract(PlayerInteractEntityEvent event) {
         if (!on(Feature.CLAIMS)) return;
         if (!(event.getRightClicked() instanceof AbstractHorse horse) || claims.allowed(horse, event.getPlayer())) return;
+        if (!flags().allowed(Key.ANIMAL_PROTECTION, event.getPlayer(), horse.getLocation())) return;
         event.setCancelled(true);
         deny(event.getPlayer(), horse);
     }
@@ -391,6 +398,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     public void onLeash(PlayerLeashEntityEvent event) {
         if (!on(Feature.CLAIMS)) return;
         if (!(event.getEntity() instanceof AbstractHorse horse) || claims.allowed(horse, event.getPlayer())) return;
+        if (!flags().allowed(Key.ANIMAL_PROTECTION, event.getPlayer(), horse.getLocation())) return;
         event.setCancelled(true);
         deny(event.getPlayer(), horse);
     }
@@ -399,6 +407,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     public void onTame(EntityTameEvent event) {
         if (!autoClaim || !(event.getEntity() instanceof AbstractHorse horse) || !(event.getOwner() instanceof Player player)) return;
         if (!player.hasPermission("vystormpaddock.use") || claims.claimed(horse) || petsHandle(horse)) return;
+        if (!flags().allowed(Key.AUTO_CLAIM, player, horse.getLocation())) return;
         claims.claim(horse, player);
         core.compat().platform().sendMessage(player, lang.component(player, "claimed", "name", name(horse)));
         herdBook.seen(horse);
@@ -500,6 +509,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (on(Feature.BREEDING)) claims.pedigree(foal, name(sire), name(dam), Math.max(claims.generation(sire), claims.generation(dam)));
         if (!claimFoals || !(event.getBreeder() instanceof Player breeder) || petsHandle(foal)) return;
         if (breeder.getUniqueId().equals(claims.owner(sire)) && breeder.getUniqueId().equals(claims.owner(dam))) {
+            if (!flags().allowed(Key.CLAIM_FOALS, foal.getLocation())) return;
             claims.claim(foal, breeder);
             herdBook.seen(foal);
             int score = rating(attribute(foal, core.compat().server().attribute("MOVEMENT_SPEED", "GENERIC_MOVEMENT_SPEED")), attribute(foal, core.compat().server().attribute("JUMP_STRENGTH", "GENERIC_JUMP_STRENGTH")), attribute(foal, core.compat().server().attribute("MAX_HEALTH", "GENERIC_MAX_HEALTH")));
@@ -524,15 +534,21 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     /** Whistle: the animal you last rode comes to you if it is loaded (same world unless configured). */
     void call(Player player) {
         if (off(player, Feature.CALL)) return;
+        if (!flags().allowedOrTell(Key.CALL_ANIMAL, player, player.getLocation())) return;
         UUID id = lastRidden.get(player.getUniqueId());
         Entity entity = id == null ? null : Bukkit.getEntity(id);
         if (!(entity instanceof AbstractHorse horse) || !horse.isValid() || !player.getUniqueId().equals(claims.owner(horse))) { lang.send(player, "call-not-found"); return; }
-        callAnimal(player, horse);
+        bringAnimal(player, horse);
     }
 
     /** Brings an owned, loaded animal to the player (/paddock call and the herd book). */
     void callAnimal(Player player, AbstractHorse horse) {
         if (off(player, Feature.CALL)) return;
+        if (!flags().allowedOrTell(Key.CALL_ANIMAL, player, player.getLocation())) return;
+        bringAnimal(player, horse);
+    }
+
+    private void bringAnimal(Player player, AbstractHorse horse) {
         if (Claims.pet(horse)) { lang.send(player, "pet-managed"); return; }
         if (!callAcrossWorlds && !horse.getWorld().equals(player.getWorld())) { lang.send(player, "call-other-world"); return; }
         if (disabledWorlds.contains(player.getWorld().getName().toLowerCase(Locale.ROOT))) { lang.send(player, "world-disabled"); return; }
@@ -580,13 +596,11 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
 
     /** Called by the stable menu. */
     void summonNumber(Player player, int number) {
-        player.closeInventory();
-        summon(player, new String[]{"summon", Integer.toString(number)});
+        summon(player, new String[]{"summon", Integer.toString(number)}, null, true);
     }
 
     void summonId(Player player, String id) {
-        player.closeInventory();
-        summon(player, new String[]{"summon"}, id);
+        summon(player, new String[]{"summon"}, id, true);
     }
 
     /** /paddock herd: the herd book menu; /paddock herd stop ends the way-finder. */
@@ -804,6 +818,8 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (book != null && !book.locked) refund(bets.remove(rider), "bet.refund");
     }
 
+    void refundRace(UUID rider) { refund(bets.remove(rider), "bet.refund"); }
+
     void betsRefundAll() { for (RaceBets.Book book : bets.books()) refund(bets.remove(book.rider), "bet.refund"); }
 
     private void refund(RaceBets.Book book, String key) {
@@ -821,6 +837,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     void bet(Player player, String riderName, String sideText, String amountText) {
         if (!on(Feature.BETTING) || !getConfig().getBoolean(Feature.BETTING.path, true)) { lang.send(player, "feature-off"); return; }
         if (needs(player, Feature.RACES)) return; // bets are placed on races
+        if (riderName != null && !flags().allowedOrTell(Key.RACE_BETTING, player, player.getLocation())) return;
         var economy = economy();
         if (economy == null) { lang.send(player, "bet.no-economy"); return; }
         double cut = houseCut();
@@ -1083,6 +1100,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
 
     void store(Player player) {
         if (off(player, Feature.STABLE)) return;
+        if (!flags().allowedOrTell(Key.STABLE_STORE, player, player.getLocation())) return;
         AbstractHorse horse = ownTarget(player);
         if (horse == null) return;
         if (Claims.pet(horse)) { lang.send(player, "pet-managed"); return; }
@@ -1128,11 +1146,13 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     }
 
     void summon(Player player, String[] args) {
-        summon(player, args, null);
+        summon(player, args, null, false);
     }
 
-    private void summon(Player player, String[] args, String id) {
+    private void summon(Player player, String[] args, String id, boolean fromMenu) {
         if (off(player, Feature.STABLE)) return;
+        if (!flags().allowedOrTell(Key.STABLE_SUMMON, player, player.getLocation())) return;
+        if (fromMenu) player.closeInventory();
         if (!player.hasPermission("vystormpaddock.use")) { lang.send(player, "denied"); return; }
         if (id == null && args.length < 2) {
             // no argument: a single stabled animal comes right away, several open the stable menu
