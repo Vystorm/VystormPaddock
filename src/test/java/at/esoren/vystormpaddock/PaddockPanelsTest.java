@@ -17,7 +17,7 @@ import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
 
 class PaddockPanelsTest {
-    private final PaddockPlugin plugin = mock(PaddockPlugin.class);
+    private final PaddockPlugin plugin = mock(PaddockPlugin.class, org.mockito.Mockito.withSettings().useConstructor(mock(PaddockBootstrap.class)));
     private final Stable stable = mock(Stable.class);
     private final HerdBook herd = mock(HerdBook.class);
     private final RaceTracker races = mock(RaceTracker.class);
@@ -37,7 +37,7 @@ class PaddockPanelsTest {
         when(plugin.ridersAllowed(any())).thenCallRealMethod();
         doAnswer(call -> { specs.put(call.getArgument(0), call.getArgument(1)); return null; }).when(core).register(anyString(), any());
         try (var factory = mockStatic(Panels.class)) {
-            factory.when(() -> Panels.of(plugin)).thenReturn(core);
+            factory.when(() -> Panels.of(plugin.host)).thenReturn(core);
             return new PaddockPanels(plugin, Vystorm.vystorm_core.panel.PanelsInterface.DEFAULT, stable, herd, races);
         }
     }
@@ -46,7 +46,7 @@ class PaddockPanelsTest {
         create();
         assertEquals(java.util.Set.of("stable", "herd", "races", "riders"), specs.keySet());
         assertNull(specs.get("riders").menuCategory());
-        assertNull(specs.get("stable").menuCategory());
+        assertEquals(Vystorm.vystorm_core._uiMethods.menu.MenuCategory.CHARACTER, specs.get("stable").menuCategory());
         assertNotNull(specs.get("herd").menuCategory());
         assertNotNull(specs.get("races").menuCategory());
         for (PanelSpec spec : specs.values()) assertTrue(spec.access().test(player));
@@ -87,6 +87,24 @@ class PaddockPanelsTest {
         when(races.enabled()).thenReturn(false);
         assertFalse(bridge.act(player, "race-info", "course").success());
         verify(races, never()).showCourse(any(), anyString());
+    }
+
+    @Test void stableAndRaceControlsRouteToServices() throws Exception {
+        var bridge = create();
+        UUID animal = UUID.randomUUID();
+        when(plugin.store(player, animal)).thenReturn(true);
+        assertTrue(bridge.act(player, "store", animal.toString()).success());
+        verify(plugin).store(player, animal);
+        bridge.navigate(player, "hub");
+        verify(plugin).openHub(player);
+        when(plugin.canTrain(player)).thenReturn(true);
+        AnimalTraining training = mock(AnimalTraining.class);
+        when(plugin.training()).thenReturn(training);
+        bridge.navigate(player, "training");
+        verify(training).open(player);
+        when(plugin.canBet(player)).thenReturn(true);
+        bridge.navigate(player, "bets");
+        verify(plugin).openBets(player);
     }
 
     @Test void givenRaceNamedStop_whenDetailsRequested_thenItIsResolvedAsACourse() throws Exception {

@@ -115,7 +115,7 @@ class SwitchesTest {
     private final HerdBook herdBook = mock(HerdBook.class);
 
     private PaddockPlugin plugin(Feature... off) throws Exception {
-        PaddockPlugin paddock = mock(PaddockPlugin.class, CALLS_REAL_METHODS);
+        PaddockPlugin paddock = mock(PaddockPlugin.class, org.mockito.Mockito.withSettings().useConstructor(mock(PaddockBootstrap.class)).defaultAnswer(CALLS_REAL_METHODS));
         Map<String, Object> fields = new HashMap<>();
         fields.put("core", mock(API.class, RETURNS_DEEP_STUBS));
         fields.put("lang", mock(Lang.class));
@@ -123,12 +123,11 @@ class SwitchesTest {
         fields.put("herdBook", herdBook);
         fields.put("training", mock(AnimalTraining.class));
         fields.put("raceTracker", mock(RaceTracker.class));
-        fields.put("lastRidden", new HashMap<UUID, UUID>());
         fields.put("lastWarning", new HashMap<UUID, Long>());
         fields.put("switches", Feature.Switches.without(off));
         for (var entry : fields.entrySet()) field(paddock, entry.getKey(), entry.getValue());
-        doReturn("VystormPaddock").when(paddock).getName();
-        doReturn(true).when(paddock).isEnabled();
+        doReturn("VystormPaddock").when(paddock.host).getName();
+        doReturn(true).when(paddock.host).isEnabled();
         doReturn(new YamlConfiguration()).when(paddock).getConfig();
         return paddock;
     }
@@ -338,7 +337,7 @@ class SwitchesTest {
 
     @Test void givenTutorialOff_whenThePluginStarts_thenNoTutorialIsRegistered() throws Exception {
         for (boolean enabled : List.of(true, false)) {
-            PaddockPlugin plugin = mock(PaddockPlugin.class);
+            PaddockPlugin plugin = mock(PaddockPlugin.class, org.mockito.Mockito.withSettings().useConstructor(mock(PaddockBootstrap.class)));
             API core = mock(API.class);
             field(plugin, "core", core);
             YamlConfiguration config = new YamlConfiguration();
@@ -346,7 +345,7 @@ class SwitchesTest {
             when(plugin.getConfig()).thenReturn(config);
             doCallRealMethod().when(plugin).registerTutorial();
             plugin.registerTutorial();
-            verify(core, times(enabled ? 1 : 0)).registerTutorial(plugin);
+            verify(core, times(enabled ? 1 : 0)).registerTutorial(plugin.host);
         }
     }
 
@@ -376,7 +375,7 @@ class SwitchesTest {
             @Override public Races races() { return spy; }
         }, key -> key);
         String text = "{paddock:stable_slots} {paddock:stable_stored} {paddock:race_best:Meadow} {paddock:race_rank:Meadow} {paddock:race_record:Meadow} {paddock:race_courses}";
-        assertEquals("3 2 1:02.35 2 1:00.00 1", testing.resolve(player, text));
+        assertEquals("3 2 1:02.350 2 1:00.000 1", testing.resolve(player, text));
         off.add(Feature.RACES);
         assertEquals("3 2    ", testing.resolve(player, text));
         off.add(Feature.CLAIMS);

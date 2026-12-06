@@ -48,7 +48,6 @@ enum Feature {
     TRADE("trade.enabled", true),
     /** The rankings paddock:race-records and paddock:courses-finished in Core's placeholders (1.19.0; needs Core 0.67.0 and races). */
     RANKINGS("rankings.enabled", true),
-    /** Read once when the plugin starts. */
     TUTORIAL("tutorial.enabled", true);
 
     final String path;
@@ -61,9 +60,6 @@ enum Feature {
 
     /** Language key of the readable name shown in {@code /vadmin features}. */
     String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
-
-    /** Applies only after a server restart. */
-    boolean needsRestart() { return this == TUTORIAL; }
 
     /** The switches as read from a config; a missing key keeps the feature's default. */
     static final class Switches {

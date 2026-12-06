@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 
 import Vystorm.vystorm_core.lang.Lang;
 import Vystorm.vystorm_core.panel.Panel;
+import Vystorm.vystorm_core.panel.Result;
 import Vystorm.vystorm_core.panel.PanelAction;
 import Vystorm.vystorm_core.panel.PanelContext;
 import Vystorm.vystorm_core.panel.PanelSession;
@@ -148,6 +149,19 @@ class PaddockPanelTest {
         ((Ui.Click) handler(panel("stable", "b"), "summon")).handle(action);
         verify(action).closeAndThen(any());
         verifyNoInteractions(actions);
+    }
+
+    @Test void emptyStableCanStoreTheDisplayedTargetAndRefresh() throws Exception {
+        var horse = new PaddockPanel.Target(UUID.randomUUID(), "Comet");
+        var data = new PaddockPanel.Data("stable", "Stable", "", Material.CHEST, List.of(),
+                0, 1, 0, 3, List.of(), "Empty", false, horse);
+        Panel stable = PaddockPanel.panel(context("en"), data, PaddockPanel.State.DEFAULT, null, actions, changes);
+        assertTrue(PanelTesting.render(stable).toString().contains("Store Comet"));
+        PanelAction click = mock(PanelAction.class);
+        when(click.player()).thenReturn(player);
+        when(actions.act(player, "store", horse.id().toString())).thenReturn(Result.ok());
+        assertTrue(((Ui.Click) handler(stable, "store")).handle(click).success());
+        verify(click).refresh();
     }
 
     @Test void givenSuccessfulRemoval_whenClicked_thenOnlySelectedEntryIsRemovedAndPanelRefreshes() throws Exception {

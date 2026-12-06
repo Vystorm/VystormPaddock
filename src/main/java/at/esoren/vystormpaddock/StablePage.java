@@ -8,6 +8,18 @@ import java.util.Comparator;
 record StablePage(List<Stable.Stored> animals, String search, int number, int pages, int matches, Sort sort) {
     static final int SIZE = 45;
 
+    private static final org.bukkit.NamespacedKey SORT = new org.bukkit.NamespacedKey("vystormpaddock", "stable_sort");
+    static Sort preferred(org.bukkit.entity.Player player) {
+        var data = player.getPersistentDataContainer();
+        String value = data.get(SORT, org.bukkit.persistence.PersistentDataType.STRING);
+        try { return value == null ? Sort.OLDEST : Sort.valueOf(value); }
+        catch (IllegalArgumentException unknown) { return Sort.OLDEST; }
+    }
+
+    static void remember(org.bukkit.entity.Player player, Sort sort) {
+        player.getPersistentDataContainer().set(SORT, org.bukkit.persistence.PersistentDataType.STRING, sort.name());
+    }
+
     enum Sort {
         OLDEST, NEWEST, NAME, TYPE;
 
@@ -33,10 +45,16 @@ record StablePage(List<Stable.Stored> animals, String search, int number, int pa
     }
 
     static StablePage of(List<Stable.Stored> animals, String search, int requested, Sort sort, int size) {
+        return of(animals, search, requested, sort, size, type -> type);
+    }
+
+    static StablePage of(List<Stable.Stored> animals, String search, int requested, Sort sort, int size,
+                         java.util.function.Function<String, String> typeLabel) {
         String query = search == null ? "" : search.strip();
         String wanted = query.toLowerCase(Locale.ROOT).replace('_', ' ');
         List<Stable.Stored> found = animals.stream().filter(a ->
                 a.name().toLowerCase(Locale.ROOT).contains(wanted)
+                        || typeLabel.apply(a.type()).toLowerCase(Locale.ROOT).contains(wanted)
                         || a.type().toLowerCase(Locale.ROOT).replace('_', ' ').contains(wanted))
                 .sorted(sort.comparator()).toList();
         int pages = Math.max(1, (found.size() + size - 1) / size);

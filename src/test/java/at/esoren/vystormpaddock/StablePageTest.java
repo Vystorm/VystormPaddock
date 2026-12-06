@@ -20,6 +20,16 @@ class StablePageTest {
         return new Stable.Stored("id-" + i, "Silver " + i, i % 2 == 0 ? "HORSE" : "SKELETON_HORSE", i, new byte[]{1});
     }
 
+    @Test void clickedListRowSurvivesReorderingAndNeverFallsBackToAnotherAnimal() {
+        var animals = new ArrayList<>(List.of(animal(1), animal(2), animal(3)));
+        String clicked = "--id " + animals.get(1).id();
+        animals.removeFirst();
+        assertSame(animals.getFirst(), Stable.find(animals, clicked));
+        assertTrue(Stable.completions(animals, "--id id-2").contains(clicked));
+        animals.removeFirst();
+        assertNull(Stable.find(animals, clicked));
+    }
+
     @Test
     void everyAnimalIsReachableAcrossPages() {
         List<Stable.Stored> all = IntStream.range(0, 137).mapToObj(StablePageTest::animal).toList();

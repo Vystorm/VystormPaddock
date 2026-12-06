@@ -42,7 +42,7 @@ final class HerdBook implements Listener {
     /** Close enough to count as "found" while tracking (blocks). */
     private static final double FOUND = 6;
 
-    private record Tracking(UUID animal, String name, String world, double x, double z, long until) {}
+    private record Tracking(UUID animal, String name, String world, double x, double y, double z, long until) {}
 
     private final PaddockPlugin plugin;
     private final API core;
@@ -72,7 +72,7 @@ final class HerdBook implements Listener {
     boolean enabled() { return enabled; }
 
     void start() {
-        tasks = core.tasks().of(plugin, "herd");
+        tasks = core.tasks().of(plugin.host, "herd");
         tasks.timer(10, 10, this::tick);
     }
 
@@ -91,8 +91,12 @@ final class HerdBook implements Listener {
         if (owner == null) return;
         Location at = horse.getLocation();
         try {
-            herd.put(owner, new Herd.Entry(horse.getUniqueId(), PaddockPlugin.name(horse), horse.getType().name(), at.getWorld().getName(),
-                    at.getX(), at.getY(), at.getZ(), System.currentTimeMillis()));
+            herd.putAndArchive(owner, new Herd.Entry(horse.getUniqueId(), PaddockPlugin.name(horse), horse.getType().name(), at.getWorld().getName(),
+                    at.getX(), at.getY(), at.getZ(), System.currentTimeMillis(), horse.getCustomName() == null), removed -> {
+                Player online = Bukkit.getPlayer(owner);
+                if (online != null) plugin.lang().send(online, "herd-archived", "name", removed.name(), "id", removed.id().toString());
+                else core.message().inbox().send(plugin.host, owner, "herd-archived", "name", removed.name(), "id", removed.id().toString());
+            });
         } catch (IOException failure) {
             plugin.getLogger().log(Level.WARNING, "Could not update herd book of " + owner, failure);
         }
@@ -124,6 +128,7 @@ final class HerdBook implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        pages.remove(event.getPlayer().getUniqueId());
         tracking.remove(event.getPlayer().getUniqueId());
         try { herd.flush(event.getPlayer().getUniqueId()); }
         catch (IOException failure) { plugin.getLogger().log(Level.WARNING, "Could not save herd book of " + event.getPlayer().getName(), failure); }
@@ -159,14 +164,20 @@ final class HerdBook implements Listener {
         }
     }
 
+    private final java.util.Map<UUID, Integer> pages = new java.util.HashMap<>();
+
     void openChest(Player player) {
+        openChest(player, pages.getOrDefault(player.getUniqueId(), 0));
+    }
+
+    private void openChest(Player player, int requested) {
         Lang lang = plugin.lang();
         if (!player.hasPermission("vystormpaddock.use")) { lang.send(player, "denied"); return; }
         if (!enabled) { lang.send(player, "feature-off"); return; }
         try {
             List<Herd.Entry> entries = herd.list(player.getUniqueId());
             if (entries.isEmpty()) { lang.send(player, "herd-empty"); return; }
-            player.openInventory(build(lang, player, entries));
+            player.openInventory(build(lang, player, entries, requested));
         } catch (IOException failure) {
             plugin.getLogger().log(Level.WARNING, "Could not read herd book of " + player.getName(), failure);
             lang.send(player, "failed");
@@ -177,15 +188,18 @@ final class HerdBook implements Listener {
         private Inventory inventory;
         private List<Herd.Entry> entries;
         private int stableSlot;
+        private ChestPage<Herd.Entry> page;
 
         @Override
         public Inventory getInventory() { return inventory; }
     }
 
-    private Inventory build(Lang lang, Player player, List<Herd.Entry> all) {
+    private Inventory build(Lang lang, Player player, List<Herd.Entry> all, int requested) {
         var platform = core.compat().platform();
         Menu holder = new Menu();
-        holder.entries = all.subList(0, Math.min(all.size(), 45));
+        holder.page = ChestPage.of(all, requested);
+        holder.entries = holder.page.entries();
+        pages.put(player.getUniqueId(), holder.page.number());
         int size = Math.min(54, (holder.entries.size() + 8) / 9 * 9 + 9);
         Inventory inventory = platform.createInventory(holder, size, lang.component(player, "herd-title", "count", Integer.toString(all.size())));
         holder.inventory = inventory;
@@ -200,14 +214,16 @@ final class HerdBook implements Listener {
             String status = lang.plain(player, live != null && live.isValid() ? "herd-loaded" : "herd-unloaded");
             ItemStack item = new ItemStack(StableMenu.icon(entry.type()));
             platform.editMeta(item, meta -> {
-                platform.displayName(meta, lang.component(player, "menu-name", "name", entry.name()).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
-                platform.lore(meta, lang.lines(player, "herd-lore", "type", entry.type().toLowerCase(Locale.ROOT).replace('_', ' '), "world", entry.world(),
+                platform.displayName(meta, lang.component(player, "menu-name", "name", name(player, entry)).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+                platform.lore(meta, lang.lines(player, "herd-lore", "type", StableMenu.label(lang, player, entry.type()), "world", entry.world(),
                                 "place", Math.round(entry.x()) + " " + Math.round(entry.y()) + " " + Math.round(entry.z()), "where", where, "status", status,
                                 "date", date.format(Instant.ofEpochMilli(entry.seen()))).stream()
                         .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)).toList());
             });
             inventory.setItem(i, item);
         }
+        if (holder.page.number() > 0) inventory.setItem(size - 9, StableMenu.button(platform, lang, player, Material.ARROW, "menu-previous"));
+        if (holder.page.hasNext()) inventory.setItem(size - 2, StableMenu.button(platform, lang, player, Material.ARROW, "menu-next"));
         holder.stableSlot = size - 1;
         ItemStack stable = new ItemStack(Material.CHEST);
         platform.editMeta(stable, meta -> {
@@ -224,8 +240,13 @@ final class HerdBook implements Listener {
         event.setCancelled(true);
         if (event.getClickedInventory() != core.compat().inventory().top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
         int slot = event.getSlot();
+        if ((slot == menu.stableSlot - 8 && menu.page.number() > 0) || (slot == menu.stableSlot - 1 && menu.page.hasNext())) {
+            int next = menu.page.number() + (slot == menu.stableSlot - 8 ? -1 : 1);
+            Bukkit.getScheduler().runTask(plugin.host, () -> openChest(player, next));
+            return;
+        }
         if (slot == menu.stableSlot) {
-            Bukkit.getScheduler().runTask(plugin, () -> plugin.openStable(player));
+            Bukkit.getScheduler().runTask(plugin.host, () -> plugin.openStable(player));
             return;
         }
         if (slot >= menu.entries.size()) return;
@@ -234,11 +255,17 @@ final class HerdBook implements Listener {
         boolean call = !remove && event.getClick().isRightClick();
         // 1.20.0: shift + left click opens the trusted riders of this animal (with trust off it shows the way as before)
         boolean riders = event.getClick().isShiftClick() && event.getClick().isLeftClick() && plugin.ridersAllowed(player);
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Bukkit.getScheduler().runTask(plugin.host, () -> {
+            if (!player.isOnline() || core.compat().inventory().top(player.getOpenInventory()) != menu.inventory) return;
             player.closeInventory();
+            if (remove) {
+                confirmRemoval(player, entry);
+                return;
+            }
             if (riders) { plugin.openRiders(player, entry.id().toString()); return; }
-            String error = act(player, entry.id().toString(), remove ? "remove" : call ? "call" : "track");
+            String error = act(player, entry.id().toString(), call ? "call" : "track");
             if (error != null) plugin.lang().send(player, error);
+            openChest(player);
         });
     }
 
@@ -247,9 +274,21 @@ final class HerdBook implements Listener {
         if (core.compat().inventory().top(event.getView()).getHolder() instanceof Menu) event.setCancelled(true);
     }
 
+    void confirmRemoval(Player player, Herd.Entry entry) {
+        plugin.confirm(player, plugin.lang().plain(player, "panel.remove-confirm", "name", name(player, entry)), () -> {
+            String error = act(player, entry.id().toString(), "remove");
+            if (error != null) plugin.lang().send(player, error);
+            openChest(player);
+        });
+    }
+
+    String name(Player player, Herd.Entry entry) {
+        return entry.unnamed() ? StableMenu.label(plugin.lang(), player, entry.type()) : entry.name();
+    }
+
     private void remove(Player player, Herd.Entry entry) throws IOException {
         herd.remove(player.getUniqueId(), entry.id());
-        plugin.lang().send(player, "herd-removed", "name", entry.name());
+        plugin.lang().send(player, "herd-removed", "name", name(player, entry));
     }
 
     /** The live animal of an entry, or null if it is not loaded; entries of animals that changed hands are dropped. */
@@ -266,7 +305,7 @@ final class HerdBook implements Listener {
     private void call(Player player, Herd.Entry entry) {
         AbstractHorse horse = live(player, entry);
         if (horse == null) {
-            plugin.lang().send(player, "herd-not-loaded", "name", entry.name());
+            plugin.lang().send(player, "herd-not-loaded", "name", name(player, entry));
             track(player, entry);
             return;
         }
@@ -278,12 +317,12 @@ final class HerdBook implements Listener {
         Location at = horse != null ? horse.getLocation() : null;
         String world = at != null ? at.getWorld().getName() : entry.world();
         if (!player.getWorld().getName().equals(world)) {
-            plugin.lang().send(player, "herd-other-world", "name", entry.name(), "world", world);
+            plugin.lang().send(player, "herd-other-world", "name", name(player, entry), "world", world);
             return;
         }
-        tracking.put(player.getUniqueId(), new Tracking(entry.id(), entry.name(), world, at != null ? at.getX() : entry.x(), at != null ? at.getZ() : entry.z(),
+        tracking.put(player.getUniqueId(), new Tracking(entry.id(), name(player, entry), world, at != null ? at.getX() : entry.x(), at != null ? at.getY() : entry.y(), at != null ? at.getZ() : entry.z(),
                 System.currentTimeMillis() + trackMillis));
-        plugin.lang().send(player, "herd-tracking", "name", entry.name());
+        plugin.lang().send(player, "herd-tracking", "name", name(player, entry));
     }
 
     /** Action bar compass for every player who is tracking an animal. */
@@ -294,15 +333,16 @@ final class HerdBook implements Listener {
             Player player = Bukkit.getPlayer(next.getKey());
             Tracking target = next.getValue();
             if (player == null || !player.getWorld().getName().equals(target.world())) { it.remove(); continue; }
-            double x = target.x(), z = target.z();
+            double x = target.x(), y = target.y(), z = target.z();
             boolean live = false;
             if (Bukkit.getEntity(target.animal()) instanceof AbstractHorse horse && horse.isValid() && horse.getWorld().equals(player.getWorld())) {
                 x = horse.getLocation().getX();
+                y = horse.getLocation().getY();
                 z = horse.getLocation().getZ();
                 live = true;
             }
             Location here = player.getLocation();
-            double dx = x - here.getX(), dz = z - here.getZ(), blocks = Math.hypot(dx, dz);
+            double dx = x - here.getX(), dz = z - here.getZ(), dy = y - here.getY(), blocks = Math.hypot(Math.hypot(dx, dz), dy);
             if (blocks <= FOUND) {
                 it.remove();
                 plugin.lang().actionBar(player, live ? "herd-found" : "herd-arrived", "name", target.name());
@@ -310,7 +350,7 @@ final class HerdBook implements Listener {
                 it.remove();
                 plugin.lang().actionBar(player, "herd-track-end");
             } else {
-                plugin.lang().actionBar(player, "herd-track", "arrow", Herd.arrow(here.getYaw(), dx, dz), "name", target.name(), "distance", Herd.distance(blocks));
+                plugin.lang().actionBar(player, "herd-track", "arrow", Herd.arrow(here.getYaw(), dx, dz) + (dy > FOUND ? " ↑" : dy < -FOUND ? " ↓" : ""), "name", target.name(), "distance", Herd.distance(blocks));
             }
         }
     }

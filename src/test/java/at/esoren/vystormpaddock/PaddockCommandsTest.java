@@ -57,6 +57,39 @@ class PaddockCommandsTest {
         return p;
     }
 
+    @Test void tradeButtonsAndBetCompletionUseDisplayedContext() throws Exception {
+        PaddockPlugin handlers = mock(PaddockPlugin.class);
+        Player player = player(Locale.US, "vystormpaddock.trade", "vystormpaddock.bet");
+        var commands = registration(handlers);
+        commands.execute(player, "paddock", new String[]{"accept", "a1"});
+        commands.execute(player, "paddock", new String[]{"decline", "b2"});
+        verify(handlers).accept(player, "a1");
+        verify(handlers).decline(player, "b2");
+        when(handlers.eligibleRiders(player, "Ri")).thenReturn(List.of("Rider"));
+        assertEquals(List.of("Rider"), commands.suggest(player, "paddock", new String[]{"bet", "Ri"}));
+    }
+
+    @Test void raceOnlyPermissionIncludesRaceInExecutionHelpAndCompletion() throws Exception {
+        PaddockPlugin handlers = mock(PaddockPlugin.class);
+        Player rider = player(Locale.US, "vystormpaddock.race");
+        var commands = registration(handlers);
+        assertTrue(commands.suggest(rider, "paddock", new String[]{""}).contains("race"));
+        commands.execute(rider, "paddock", new String[]{"race"});
+        verify(handlers).race(rider, null, false);
+        commands.execute(rider, "paddock", new String[]{"help"});
+        assertTrue(String.join("\n", chat).contains("/paddock race"));
+    }
+
+    @Test void priceCourseAndStableSearchHaveCompletions() throws Exception {
+        PaddockPlugin handlers = mock(PaddockPlugin.class);
+        Player player = player(Locale.US, "vystormpaddock.trade", "vystormpaddock.course", "vystormpaddock.use");
+        var commands = registration(handlers);
+        when(handlers.stableSearch(player, "Sil")).thenReturn(List.of("Silver Star"));
+        assertTrue(commands.suggest(player, "paddock", new String[]{"offer", "Buyer", ""}).contains("0"));
+        assertEquals(List.of("Derby"), commands.suggest(player, "paddock", new String[]{"course", "create", ""}));
+        assertEquals(List.of("Silver Star"), commands.suggest(player, "paddock", new String[]{"stable", "Sil"}));
+    }
+
     @Test
     void givenBetConfig_whenCompletingAmount_thenMinAndMaxStake() throws Exception {
         assertEquals(List.of("10", "1000"), PaddockPlugin.betAmounts(10, 1000, ""));
@@ -75,12 +108,12 @@ class PaddockCommandsTest {
     void givenLanguages_whenCompleting_thenSubcommandsInPlayersLanguage() throws Exception {
         CommandRegistration r = registration(null);
         String[] none = {""};
-        assertEquals(List.of("claim", "release", "trust", "untrust", "info", "compare", "rename", "store", "list", "stable", "summon", "call", "herd", "race", "help"),
+        assertEquals(List.of("claim", "release", "trust", "untrust", "info", "compare", "rename", "store", "list", "stable", "summon", "call", "herd", "race", "alerts", "help"),
                 r.suggest(player(Locale.US, PLAYER), "paddock", none));
         assertEquals(List.of("beanspruchen", "freigeben", "vertrauen", "misstrauen", "info", "vergleichen", "umbenennen", "einstallen", "liste", "stall",
-                "herbeirufen", "pfeifen", "herde", "rennen", "strecke", "neuladen", "hilfe"),
+                "herbeirufen", "pfeifen", "herde", "strecke", "meldungen", "neuladen", "hilfe"),
                 r.suggest(player(Locale.GERMANY, "vystormpaddock.use", "vystormpaddock.course", "vystormpaddock.admin"), "pferdekoppel", none));
-        assertEquals(List.of("创建", "检查点", "撤销", "半径", "重置", "删除"),
+        assertEquals(List.of("创建", "显示名", "检查点", "撤销", "半径", "重置", "删除"),
                 r.suggest(player(Locale.SIMPLIFIED_CHINESE, "vystormpaddock.use", "vystormpaddock.course"), "马场", new String[]{"赛道", ""}));
         assertTrue(r.suggest(player(Locale.GERMANY, PLAYER), "paddock", new String[]{"herde", ""}).contains("stopp"));
     }

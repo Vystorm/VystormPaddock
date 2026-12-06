@@ -96,7 +96,7 @@ race-top-empty: <gray>Nenhuma hora ainda - ser o primeiro!
 race-your-rank: '<gray>Você: coloque {rank} com {time}'
 race-ready: '<yellow>{course}: passeio fora do círculo de início para iniciar o relógio'
 race-go: <green>{course} - {total} portões para o fim.
-race-progress: <gold>⏱ {time}</gold> <gray>Portão {checkpoint}/{total}
+race-progress: <gold>⏱ {time}</gold> <gray>Portão {checkpoint}/{total} · {arrow} {distance}
 race-cancelled: <red>Corrida em {course} cancelada.
 race-timeout: '<red>Corrida em {course} cancelada: o tempo acabou.'
 race-finish: <green>{course} terminou em <white>{time}</white>. Seu melhor fica {best} (lugar {rank}).
@@ -160,10 +160,14 @@ commands:
         name: accept
         aliases: []
         description: "Aceitar a oferta de animal recebida"
+        args:
+          offer: "ID DA OFERTA"
       decline:
         name: decline
         aliases: []
         description: "Recusar a oferta de animal recebida"
+        args:
+          offer: "ID DA OFERTA"
       trust:
         name: trust
         aliases: []
@@ -209,7 +213,7 @@ commands:
         aliases: []
         description: Traga um animal para fora do seu estábulo
         args:
-          animal: NUMBER|NAME
+          animal: "NÚMERO|NOME|--id ID"
       call:
         name: call
         aliases: []
@@ -226,7 +230,7 @@ commands:
         description: "Apostar em um cavaleiro na largada: bate ou não o próprio recorde"
         args:
           rider: "RIDER"
-          side: "beat|miss"
+          side: "bater|errar"
           amount: "AMOUNT"
       race:
         name: race
@@ -245,6 +249,11 @@ commands:
             description: Novo curso começando onde você está
             args:
               course: COURSE
+          label:
+            name: label
+            description: "Definir o nome de exibição da pista"
+            args:
+              label: "Nome"
           point:
             name: point
             aliases: []
@@ -276,6 +285,11 @@ commands:
             description: Apague o curso
             args:
               course: COURSE
+      alerts:
+        name: alerts
+        description: "Alternar avisos de recordes ou apostas"
+        args:
+          kind: "records|bets"
       reload:
         name: reload
         aliases: []
@@ -299,19 +313,19 @@ training-level: "Melhoria! Velocidade {speed}/{max}, salto {jump}/{max}. O anima
 bet:
   suspicious-party: "<gold>⚠ Verificação de apostas: {player} (grupo de {rider}) ganhou {amount} apostando que {rider} erra em {course}."
   suspicious-abort: "<gold>⚠ Verificação de apostas: {player} ganhou {amount} em “erra” porque {rider} abandonou a corrida em {course}."
-  open: "<gold>🏇 Apostas abertas: {rider} está na largada de {course}. Vai bater {target}? <yellow>/paddock bet {rider} beat|miss VALOR"
+  open: "<gold>🏇 Apostas abertas: {rider} está na largada de {course}. Vai bater {target}? <yellow>/paddock bet {rider} bater|errar VALOR"
   target-finish: "a chegada"
   closed-rider: "<gold>🏇 {count} apostas correm com você – bolo {pool}. Vai!"
   closed: "<gray>🏇 Apostas em {rider} fechadas – bolo {pool}."
-  won: "<green>🏇 {rider} conseguiu – você ganha {amount}!"
-  returned: "<gray>🏇 Aposta em {rider} devolvida: {amount}."
-  lost: "<red>🏇 Sua aposta em {rider} foi perdida."
-  refund: "<gray>🏇 A corrida de {rider} não começou – seus {amount} voltaram."
+  won: "<green>🏇 {rider} conseguiu – você ganha {amount}! · {course} · aposta {stake} · crédito {amount}"
+  returned: "<gray>🏇 Aposta em {rider} devolvida: {amount}. · {course} · aposta {stake} · crédito {amount}"
+  lost: "<red>🏇 Sua aposta em {rider} foi perdida. · {course} · aposta {stake} · crédito {amount}"
+  refund: "<gray>🏇 A corrida de {rider} não começou – seus {amount} voltaram. · {course} · aposta {stake} · crédito {amount}"
   disabled: "<gray>Apostas em corridas estão desligadas neste servidor."
   no-economy: "<red>Apostas precisam de um plugin de economia."
   none-open: "<gray>Nenhum cavaleiro está esperando numa largada."
   row: "<yellow>{rider}</yellow> <gray>em {course} · bolo {pool} · bate ×{beat} · erra ×{miss}"
-  usage: "<gray>/paddock bet [CAVALEIRO beat|miss VALOR]"
+  usage: "<gray>/paddock bet [CAVALEIRO bater|errar VALOR]"
   placed: "<green>🏇 {amount} em {rider} – {side} (cotação atual ×{odds})."
   on-you: "<gold>🏇 {player} apostou na sua corrida – bolo {pool}."
   side-beat: "bate o recorde"
@@ -411,7 +425,7 @@ switches:
   training: "Treino de velocidade e salto"
   trade: "Vender ou dar animais a outros jogadores"
   rankings: "Rankings paddock:race-records e paddock:courses-finished para quadros e placeholders (requer Vystorm Core 0.67.0)"
-  tutorial: "Tutorial no menu principal (precisa reiniciar)"
+  tutorial: "Tutorial no menu principal"
 placeholder:
   stable_slots: "Vagas de estábulo do jogador"
   stable_stored: "Animais no estábulo do jogador"
@@ -511,3 +525,56 @@ area-flag:
   horse-training-desc: "Quando negado, os cavaleiros não acumulam progresso de treinamento aqui."
   race-betting: "Apostas em corridas"
   race-betting-desc: "Quando negadas, impedem que jogadores façam apostas em corridas aqui."
+
+offer-stale: "Esta oferta expirou ou foi substituída."
+release-check: "Soltar {name} e apagar os cavaleiros autorizados e o registro no rebanho?"
+selection-changed: "A seleção mudou. Abra novamente."
+confirm-title: "Confirmar"
+course-check: "{action} na pista {course}? Isso apaga {count} recordes."
+vmenu-stable-desc: "Guarde e convoque seus animais."
+store-target: "Guardar a montaria ou o animal na mira"
+store-animal: "Guardar {name}"
+hub-menu: "Menu principal"
+bet-menu: "Apostar em um cavaleiro"
+stake-menu: "Escolher o valor da aposta"
+bet-check: "Apostar {amount} em {rider} ({side})?"
+
+mount-occupied: "<red>O animal tem um passageiro."
+no-landing: "<red>Nenhum espaço livre e seguro por perto."
+payment-pending: "Pagamento pendente. Referência {id}."
+bet-review: "Verificar apostas · {course} · {rider} · aposta → pagamento (ganho líquido): {details}"
+race-join: "Entre em {course} montado na largada"
+race-boundary: "Corrida {course} encerrada no limite da área."
+alerts-setting: "Avisos {state}"
+trade-location: "Rastrear em {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f blocos/s, salto %.1f"
+herd-archived: "Registro cheio. Posição de {name} ({id}) arquivada."
+stable-unavailable: "Registro indisponível · {id}"
+revoke-herd: "Revogar o acesso de {player} a todo o rebanho?"
+race-overlap: "A largada coincide com {course}. Escolha a pista."
+remove-time: "Remover o tempo {time} de {player} em {course}?"
+radius-preview: "{course}: raio {old} → {new}, arquivar {count} tempos?"
+record-pending: "{course} · {time} aguardando gravação."
+training-timeout: "Tempo de treino esgotado."
+training-boundary: "Treino encerrado no limite da área."
+training-teleport: "Teletransporte encerrou o treino."
+training-ready: "Recuperação concluída."
+offline-capacity: "Dono offline. Use /paddock store override para registrar uma exceção."
+pool-refundable: "Apostas de um lado só: os valores serão devolvidos."
+boundary-refund: "{rider} cruzou o limite. Reembolso: {amount}. · {course} · aposta {stake} · crédito {amount}"
+race-already-running: "Termine ou pare a corrida atual."
+trade-refunded: "Compra reembolsada: {amount}. · {course} · aposta {stake} · crédito {amount}"
+ride-rights: "somente montar"
+legacy-rights: "montar, manejar, abrir inventário e ferir"
+trade-permission: "{player} não tem permissão para negociar."
+call-unloaded: "Sua última montaria ({id}) está indisponível. Consulte o estábulo ou o registro."
+course-label: "Nome · {course} → {label}"
+call-disabled-worlds: "Mundos sem chamado"
+call-disabled-worlds-desc: "Mundos onde o assobio não chama a montaria."
+training-disabled-worlds: "Mundos sem treino"
+training-disabled-worlds-desc: "Mundos onde os exercícios estão desativados."
+alerts-usage: "Alternar avisos de recordes ou apostas · /paddock alerts records|bets"
+call-unknown: "Monte primeiro em um dos seus animais."
+training-jump-height: "Salte pelo menos 0,6 bloco de altura."
+training-jump-distance: "Percorra pelo menos 2 blocos no ar."
+training-jump-landing: "Pouse a até 1 bloco da altura inicial."

@@ -1,3 +1,19 @@
+## 1.22.1 — 2026-12-06
+
+- Mounts check for safe ground before a call or summon. Calls respect passengers, and failed retrievals leave the stable browser open. Herd tracking now shows elevation.
+- New riding grants cover riding alone. Owners can revoke access across their herd. Animal sales transfer tame ownership and herd records, and refuse Pets-managed animals before payment.
+- Riders choose their course at the start. Race guidance shows the next gate, times include milliseconds, and edited courses refund affected betting books. Staff can correct individual times and archive standings before changing the checkpoint radius.
+- Outstanding stakes and credits survive restarts. Vault failures retain a reference for retry or staff review, and offline bettors receive settlement receipts.
+- Invalid settings keep features closed at startup. Broken course data stays available for repair, and the herd book archives displaced locations.
+- Training reports recovery, progress and interruptions. Stable sort choices and the last ridden animal persist. The setup wizard accepts the runtime stable capacity range.
+
+## 1.22.0 (2026-12-03)
+
+- Stable is now in the Character section of the Core hub. Both Stable views let players store the animal they are riding or looking at, open training while mounted, and return to the hub.
+- Trade buttons and clickable stable listings now remember the displayed offer or animal. Releasing an animal, removing a herd entry, and course edits that erase records ask for confirmation. Invalid edits leave races running.
+- The Herd Book, trusted rider list, and race course chest menus now have page controls. Races lets players choose an eligible rider, outcome and stake before confirming a bet. The race command and its help and completion use the race permission.
+- Paddock now starts even if Vystorm Core is missing or older than 0.65.0. In Lite mode, taming a mount claims it, and existing claims and trusted riders still work. Install Core 0.65.0 or newer to access stored animals, commands, menus and races.
+
 ## 1.21.0 (2026-11-29)
 
 - With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in the Protect area menu to control animal and environmental protection, automatic claims on taming and breeding, stable storage and summoning, animal calls, races, training and bet placement. Without these area controls Paddock follows its existing settings as before.

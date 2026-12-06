@@ -26,4 +26,10 @@ class TrainingProgressTest {
             assertThrows(IllegalArgumentException.class,()->TrainingProgress.decode(raw));
         assertEquals(TrainingProgress.EMPTY,TrainingProgress.decode(null));
     }
+    @Test void landingFeedbackNamesTheFirstMissedRequirement() {
+        assertEquals("training-jump-height", AnimalTraining.jumpIssue(0.5, 3, 0));
+        assertEquals("training-jump-distance", AnimalTraining.jumpIssue(0.6, 1.9, 0));
+        assertEquals("training-jump-landing", AnimalTraining.jumpIssue(0.8, 2, -1.1));
+        assertEquals(null, AnimalTraining.jumpIssue(0.6, 2, 1));
+    }
 }

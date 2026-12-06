@@ -175,9 +175,9 @@ class HerdAndRacesTest {
 
     @Test
     void timesReadLikeAStopwatch() {
-        assertEquals("0:05.43", Races.time(5_437));
-        assertEquals("1:02.35", Races.time(62_350));
-        assertEquals("12:00.00", Races.time(720_000));
+        assertEquals("0:05.437", Races.time(5_437));
+        assertEquals("1:02.350", Races.time(62_350));
+        assertEquals("12:00.000", Races.time(720_000));
     }
 
     @Test

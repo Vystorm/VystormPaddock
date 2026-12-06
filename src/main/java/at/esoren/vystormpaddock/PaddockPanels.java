@@ -34,21 +34,22 @@ final class PaddockPanels implements PaddockPanel.Actions {
     /** @param panelsPart Core's panel part, {@code api.gui().panels()} */
     PaddockPanels(PaddockPlugin plugin, PanelsInterface panelsPart, Stable stable, HerdBook herd, RaceTracker races) {
         this.plugin = plugin; this.stable = stable; this.herd = herd; this.races = races;
-        panels = panelsPart.of(plugin);
+        panels = panelsPart.of(plugin.host);
         try {
             for (String name : List.of("stable", "herd", "races")) {
-                PaddockPanel view = new PaddockPanel((player, state) -> data(player, name, state), this);
+                PaddockPanel view = new PaddockPanel((player, state) -> data(player, name, state), this,
+                        player -> name.equals("stable") ? new PaddockPanel.State("", 0, StablePage.preferred(player)) : PaddockPanel.State.DEFAULT);
                 views.put(name, view);
                 PanelSpec.Builder spec = PanelSpec.builder(plugin.lang().ref(PaddockPanel.titleKey(name)))
-                        .access(p -> allowed(p, name)).render(view::render).fallback(p -> fallback(p, name));
-                if (!name.equals("stable")) spec.menu(name.equals("herd") ? MenuCategory.CHARACTER : MenuCategory.COMMUNITY,
+                        .dialogFallback(true).access(p -> allowed(p, name)).render(view::render).fallback(p -> fallback(p, name));
+                spec.menu(name.equals("races") ? MenuCategory.COMMUNITY : MenuCategory.CHARACTER,
                         PaddockPanel.icon(name), plugin.lang().ref("vmenu-" + name + "-desc"));
                 panels.register(name, spec.build());
             }
             // 1.20.0: the trusted riders of one horse, reached from the herd book's horse view
             panels.register(RidersMenu.PANEL, new RidersMenu(plugin).spec());
             riders = true;
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | LinkageError failure) {
             close();
             throw failure;
         }
@@ -115,9 +116,9 @@ final class PaddockPanels implements PaddockPanel.Actions {
         try {
             if (name.equals("stable")) {
                 List<Stable.Stored> animals = stable.list(player.getUniqueId());
-                StablePage found = StablePage.of(animals, state.search(), state.page(), state.sort(), PaddockPanel.PAGE_SIZE);
+                StablePage found = StablePage.of(animals, state.search(), state.page(), state.sort(), PaddockPanel.PAGE_SIZE, type -> type(player, type));
                 count = animals.size(); capacity = plugin.slots(player); page = found.number(); pages = found.pages();
-                for (Stable.Stored animal : found.animals()) rows.add(new PaddockPanel.Row(animal.id(), animal.name(), StableMenu.icon(animal.type()),
+                for (Stable.Stored animal : found.animals()) rows.add(new PaddockPanel.Row(animal.id(), StableMenu.name(plugin.lang(), player, animal), StableMenu.icon(animal.type()),
                         type(player, animal.type()), List.of(field("type", type(player, animal.type())),
                         field("stored", DATE.format(Instant.ofEpochMilli(animal.storedAt())))), List.of()));
             } else if (name.equals("herd")) {
@@ -127,7 +128,7 @@ final class PaddockPanels implements PaddockPanel.Actions {
                     String where = here.getWorld().getName().equals(entry.world())
                             ? text(player, "herd-away", "distance", Herd.distance(Math.hypot(entry.x() - here.getX(), entry.z() - here.getZ())))
                             : text(player, "herd-elsewhere");
-                    rows.add(new PaddockPanel.Row(entry.id().toString(), entry.name(), StableMenu.icon(entry.type()), where,
+                    rows.add(new PaddockPanel.Row(entry.id().toString(), herd.name(player, entry), StableMenu.icon(entry.type()), where,
                             List.of(field("type", type(player, entry.type())), field("world", entry.world()),
                                     field("place", Math.round(entry.x()) + " " + Math.round(entry.y()) + " " + Math.round(entry.z())),
                                     field("seen", DATE.format(Instant.ofEpochMilli(entry.seen()))),
@@ -144,7 +145,7 @@ final class PaddockPanels implements PaddockPanel.Actions {
                     for (int i = 0; i < top.size(); i++) records.add(text(player, "race-top-entry", "rank", i + 1,
                             "player", top.get(i).name(), "time", Races.time(top.get(i).millis())));
                     double[] start = course.points().getFirst();
-                    rows.add(new PaddockPanel.Row(course.name(), course.name(), PaddockPanel.icon(name), course.world(),
+                    rows.add(new PaddockPanel.Row(course.name(), course.display(), PaddockPanel.icon(name), course.world(),
                             List.of(field("world", course.world()), field("place", Math.round(start[0]) + " " + Math.round(start[1]) + " " + Math.round(start[2])),
                                     field("checkpoints", Integer.toString(course.points().size() - 2)), field("record", record), field("best", best)), records));
                 }
@@ -159,10 +160,16 @@ final class PaddockPanels implements PaddockPanel.Actions {
             plugin.getLogger().log(Level.WARNING, "Could not read " + name + " panel", failure);
             rows.clear(); empty = text(player, "failed");
         }
-        List<String> navigation = List.of("stable", "herd", "races").stream().filter(n -> !n.equals(name) && allowed(player, n)).toList();
+        List<String> navigation = new ArrayList<>(List.of("stable", "herd", "races").stream().filter(n -> !n.equals(name) && allowed(player, n)).toList());
+        if (name.equals("stable")) {
+            navigation.add("hub");
+            if (plugin.canTrain(player)) navigation.add("training");
+        }
+        if (name.equals("races") && plugin.canBet(player)) navigation.add("bets");
+        var horse = name.equals("stable") ? plugin.target(player) : null;
         return new PaddockPanel.Data(name, text(player, PaddockPanel.titleKey(name)), text(player, "panel.entries", "count", count),
                 PaddockPanel.icon(name), List.copyOf(rows), page, pages, count, capacity, navigation, empty,
-                riders && name.equals("herd") && plugin.ridersAllowed(player));
+                riders && name.equals("herd") && plugin.ridersAllowed(player), horse == null ? null : new PaddockPanel.Target(horse.getUniqueId(), PaddockPlugin.name(horse)));
     }
 
     private String type(Player player, String type) {
@@ -171,12 +178,15 @@ final class PaddockPanels implements PaddockPanel.Actions {
     }
 
     @Override public Result act(Player player, String action, String id) {
-        String name = action.equals("summon") ? "stable" : action.equals("race-info") ? "races" : "herd";
+        String name = (action.equals("summon") || action.equals("store")) ? "stable" : action.equals("race-info") ? "races" : "herd";
         if (!allowed(player, name)) {
             plugin.lang().send(player, "denied");
             return Result.error(text(player, "denied"));
         }
         if (action.equals("summon")) plugin.summonId(player, id);
+        else if (action.equals("store")) {
+            if (!plugin.store(player, UUID.fromString(id))) return Result.error(text(player, "failed"));
+        }
         else if (action.equals("race-info")) races.showCourse(player, id);
         else {
             String error = herd.act(player, id, action);
@@ -189,8 +199,17 @@ final class PaddockPanels implements PaddockPanel.Actions {
     }
 
     @Override public void navigate(Player player, String destination) {
-        if (!allowed(player, destination)) { plugin.lang().send(player, "denied"); return; }
+        boolean accessible = switch (destination) {
+            case "hub" -> allowed(player, "stable");
+            case "training" -> allowed(player, "stable") && plugin.canTrain(player);
+            case "bets" -> allowed(player, "races") && plugin.canBet(player);
+            default -> allowed(player, destination);
+        };
+        if (!accessible) { plugin.lang().send(player, "denied"); return; }
         switch (destination) {
+            case "hub" -> plugin.openHub(player);
+            case "training" -> plugin.training().open(player);
+            case "bets" -> plugin.openBets(player);
             case "stable" -> plugin.openStable(player);
             case "herd" -> herd.open(player);
             case "races" -> races.open(player);

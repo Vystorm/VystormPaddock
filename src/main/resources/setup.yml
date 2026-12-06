@@ -23,8 +23,8 @@
       },
       "type": "number",
       "target": "config.yml:stable-slots",
-      "min": 1,
-      "max": 54
+      "min": 0,
+      "max": 2147483647
     },
     {
       "id": "races",
@@ -43,16 +43,33 @@
         {
           "id": "on",
           "label": {
-            "en": "On",
-            "de": "An",
-            "fr": "Activé",
-            "it": "Attivo",
-            "pt_br": "Ligado",
-            "ru": "Вкл.",
-            "zh_cn": "开启"
+            "en": "Enable races without betting",
+            "de": "Rennen ohne Wetten aktivieren",
+            "fr": "Activer les courses sans paris",
+            "it": "Attiva le gare senza scommesse",
+            "pt_br": "Ativar corridas sem apostas",
+            "ru": "Включить гонки без ставок",
+            "zh_cn": "启用比赛，不启用押注"
           },
           "set": {
-            "config.yml:races.enabled": true
+            "config.yml:races.enabled": true,
+            "config.yml:betting.enabled": false
+          }
+        },
+        {
+          "id": "bets",
+          "label": {
+            "en": "Enable races with betting",
+            "de": "Rennen mit Wetten aktivieren",
+            "fr": "Activer les courses avec paris",
+            "it": "Attiva le gare con scommesse",
+            "pt_br": "Ativar corridas com apostas",
+            "ru": "Включить гонки со ставками",
+            "zh_cn": "启用比赛和押注"
+          },
+          "set": {
+            "config.yml:races.enabled": true,
+            "config.yml:betting.enabled": true
           }
         },
         {
@@ -206,52 +223,6 @@
           },
           "set": {
             "config.yml:trade.enabled": false
-          }
-        }
-      ]
-    },
-    {
-      "id": "betting",
-      "text": {
-        "en": "Allow race betting (needs a Vault economy)?",
-        "de": "Rennwetten erlauben (braucht eine Vault-Economy)?",
-        "fr": "Autoriser les paris de course (économie Vault requise) ?",
-        "it": "Consentire le scommesse sulle corse (serve un’economia Vault)?",
-        "pt_br": "Permitir apostas em corridas (precisa de economia Vault)?",
-        "ru": "Разрешить ставки на скачки (нужна экономика Vault)?",
-        "zh_cn": "允许赛马押注（需要 Vault 经济）？"
-      },
-      "type": "choice",
-      "recommended": "on",
-      "options": [
-        {
-          "id": "on",
-          "label": {
-            "en": "On",
-            "de": "An",
-            "fr": "Activé",
-            "it": "Attivo",
-            "pt_br": "Ligado",
-            "ru": "Вкл.",
-            "zh_cn": "开启"
-          },
-          "set": {
-            "config.yml:betting.enabled": true
-          }
-        },
-        {
-          "id": "off",
-          "label": {
-            "en": "Off",
-            "de": "Aus",
-            "fr": "Désactivé",
-            "it": "Disattivo",
-            "pt_br": "Desligado",
-            "ru": "Выкл.",
-            "zh_cn": "关闭"
-          },
-          "set": {
-            "config.yml:betting.enabled": false
           }
         }
       ]

@@ -50,7 +50,16 @@ import org.bukkit.plugin.java.JavaPlugin;
  * hurt, leashed or opened by their owner and trusted players. Owners store them in a virtual stable and summon them
  * anywhere; ownership travels with the animal.
  */
-public final class PaddockPlugin extends JavaPlugin implements Listener {
+public final class PaddockPlugin implements Listener {
+    final JavaPlugin host;
+
+    PaddockPlugin(JavaPlugin host) { this.host = host; }
+
+    org.bukkit.configuration.file.FileConfiguration getConfig() { return host.getConfig(); }
+    java.io.File getDataFolder() { return host.getDataFolder(); }
+    java.util.logging.Logger getLogger() { return host.getLogger(); }
+    boolean isEnabled() { return host.isEnabled(); }
+    void reloadConfig() { host.reloadConfig(); }
 
     /** The Core hub; set first thing in onEnable. */
     private API core;
@@ -70,13 +79,13 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     private long summonCooldownMillis = 10_000;
     private long stableRestMillis = 600_000;
     private double reach = 6;
-    private Set<String> disabledWorlds = Set.of();
+    private Set<String> disabledWorlds = Set.of(), callDisabledWorlds = Set.of(), trainingDisabledWorlds = Set.of();
     private final Map<UUID, Long> lastSummon = new HashMap<>();
     private final Map<UUID, Long> lastWarning = new HashMap<>();
-    private final Map<UUID, UUID> lastRidden = new HashMap<>();
+    private static final org.bukkit.NamespacedKey LAST_RIDDEN = new org.bukkit.NamespacedKey("vystormpaddock", "last_ridden");
     private boolean mountOnSummon = true, callAcrossWorlds = false, claimFoals = true;
     /** Minimum Vystorm Core: placeholders through api.placeholders(). */
-    static final String MIN_CORE = "0.65.0";
+    static final String MIN_CORE = PaddockBootstrap.MIN_CORE;
     /** Every feature switch as read in load(); null (= defaults) until then and in tests that build the plugin by hand. */
     private Feature.Switches switches;
 
@@ -105,42 +114,37 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
-    /** Animal types Vystorm Pets takes over on taming; with Pets installed Paddock leaves them to Pets. */
-    private static final Set<org.bukkit.entity.EntityType> PET_TYPES = Set.of(org.bukkit.entity.EntityType.HORSE, org.bukkit.entity.EntityType.DONKEY,
-            org.bukkit.entity.EntityType.LLAMA, org.bukkit.entity.EntityType.CAMEL);
-
-    @Override
     public void onEnable() {
-        if (!CoreApi.atLeast(MIN_CORE)) {
-            getLogger().severe("Vystorm Core " + MIN_CORE + " or newer is required; please update Core first.");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
         core = CoreApi.api().orElseThrow();
 
-        core.admin().updates().spigot(this, 140050);
-        saveDefaultConfig();
-        lang = core.lang().register(this);
-        flags = PaddockFlags.create(CoreApi.has("area-flags"), this, core, lang);
-        registerTutorial();
-        claims = new Claims(this);
+        core.admin().updates().spigot(host, 140050);
+        host.saveDefaultConfig();
+        lang = core.lang().register(host);
+        flags = PaddockFlags.create(CoreApi.has("area-flags"), host, core, lang);
+        claims = new Claims(host);
+        claims.loadRevocations(host);
         stable = new Stable(getDataFolder().toPath().resolve("stables"), getLogger(), core.data().files());
         herdBook = new HerdBook(this, core, new Herd(getDataFolder().toPath().resolve("herd"), core.data().files()));
         training = new AnimalTraining(this, core.compat());
         raceTracker = new RaceTracker(this, core, new Races(getDataFolder().toPath().resolve("races.yml"), core.data().files()));
+        try {
+            payments = new Payments(getDataFolder().toPath().resolve("payments.yml"), core.data().files());
+            payments.recover();
+        } catch (IOException failure) { paymentError(failure); }
         load();
-        getServer().getPluginManager().registerEvents(this, this);
-        getServer().getPluginManager().registerEvents(new StableMenu.Clicks(this, core.compat().inventory()), this);
-        getServer().getPluginManager().registerEvents(new RidersChest.Clicks(this, core.compat().inventory()), this);
-        getServer().getPluginManager().registerEvents(herdBook, this);
-        getServer().getPluginManager().registerEvents(raceTracker, this);
-        getServer().getPluginManager().registerEvents(training, this);
+        host.getServer().getPluginManager().registerEvents(this, host);
+        host.getServer().getPluginManager().registerEvents(new StableMenu.Clicks(this, core.compat().inventory()), host);
+        host.getServer().getPluginManager().registerEvents(new RidersChest.Clicks(this, core.compat().inventory()), host);
+        host.getServer().getPluginManager().registerEvents(new ChoiceMenu.Clicks(this), host);
+        host.getServer().getPluginManager().registerEvents(herdBook, host);
+        host.getServer().getPluginManager().registerEvents(raceTracker, host);
+        host.getServer().getPluginManager().registerEvents(training, host);
         handleSharedEvents(core.priority().stages());
         herdBook.start();
         raceTracker.start();
         registerMenus();
-        core.settings().config().register(this, "config.yml", this::load);
-        declareSwitches(core.settings().config(), this, lang);
+        core.settings().config().register(host, "config.yml", this::load);
+        declareSwitches(core.settings().config(), host, lang);
         try { registerPlaceholders(core.placeholders()); }
         catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Placeholders not registered", failure); }
         rankingsReady = true;
@@ -156,7 +160,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     /** Offers or removes the rankings after the switches were read; nothing at all on a Core older than 0.67.0. */
     void applyRankings() {
         if (core == null) return;
-        Throwable refused = rankings(CoreApi.has("placeholder-rankings"), this, core::placeholders,
+        Throwable refused = rankings(CoreApi.has("placeholder-rankings"), host, core::placeholders,
                 on(Feature.RANKINGS) && on(Feature.RACES), () -> raceTracker == null ? null : raceTracker.races(),
                 key -> lang == null ? key : lang.ref(key));
         if (refused != null && !rankingsRefused) {
@@ -182,28 +186,29 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** The tutorial in /vmenu unless tutorial.enabled is false; read once, because Core lists tutorials when a plugin starts. */
+    /** Register the tutorial in the Core menu when enabled. */
     void registerTutorial() {
         if (!getConfig().getBoolean(Feature.TUTORIAL.path, true)) return;
-        try { core.registerTutorial(this); } catch (RuntimeException noTutorial) { getLogger().fine("Tutorial not registered: " + noTutorial); }
+        try { core.registerTutorial(host); } catch (RuntimeException noTutorial) { getLogger().fine("Tutorial not registered: " + noTutorial); }
     }
 
     /** Every switch in /vadmin features with its one-line description in the admin's language. */
     static void declareSwitches(Vystorm.vystorm_core._uiMethods.settings.ConfigEditorInterface config, org.bukkit.plugin.Plugin plugin, Lang lang) {
+        for (String key : List.of("call-disabled-worlds", "training-disabled-worlds"))
+            config.label(plugin, key, lang.ref(key), lang.ref(key + "-desc"));
         for (Feature feature : Feature.values()) {
             config.feature(plugin, feature.path, lang.ref(feature.label()), lang.ref(feature.description()));
-            if (feature.needsRestart()) config.activation(plugin, feature.path, Vystorm.vystorm_core._uiMethods.settings.SettingPolicy.Activation.RESTART);
         }
     }
 
     /** Registers /paddock once; the subcommands of switched-off features stay out of help and tab completion (asked live). */
     private void registerCommands() {
-        core.command().register(this, lang, commandSpec(this));
+        core.command().register(host, lang, commandSpec(this));
     }
 
     /** The namespace {@code paddock}: stable, ridden animal and races (server thread; empty while switched off). */
     void registerPlaceholders(Vystorm.vystorm_core._advancedMethods.placeholderHandler.PlaceholderInterface registry) {
-        PaddockPlaceholders.register(registry, this, new PaddockPlaceholders.Source() {
+        PaddockPlaceholders.register(registry, host, new PaddockPlaceholders.Source() {
             @Override public boolean on(Feature feature) { return PaddockPlugin.this.on(feature); }
             @Override public int slots(Player player) { return PaddockPlugin.this.slots(player); }
             @Override public int stored(UUID player) {
@@ -226,7 +231,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         configProblem = YamlCheck.problem(new java.io.File(getDataFolder(), "config.yml"));
         if (configProblem != null) {
             getLogger().severe("config.yml has a YAML error at " + configProblem + ". The file was left unchanged; "
-                    + (configLoaded ? "the last working settings stay in use." : "the default settings are used.") + " Fix it and run /paddock reload.");
+                    + (configLoaded ? "the last working settings stay in use." : "features are inactive until repair.") + " Fix it and run /paddock reload.");
             return false;
         }
         reloadConfig();
@@ -234,11 +239,29 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     }
 
     private void load() {
-        if (!readConfig() && configLoaded) return;
+        if (!readConfig()) {
+            if (!configLoaded) {
+                switches = Feature.Switches.without(Feature.CLAIMS);
+                autoClaim = false;
+                claimFoals = false;
+                protectEnvironment = true;
+                raceTracker.configure(false, 10, 4, false, false);
+                herdBook.configure(false, 120);
+                claims.switches(false, false);
+            }
+            return;
+        }
         configLoaded = true;
         Feature.Switches before = switches;
         switches = Feature.Switches.read(getConfig());
         if (lang != null) lang.reload();
+        if (before == null || before.on(Feature.TUTORIAL) != switches.on(Feature.TUTORIAL)) {
+            if (on(Feature.TUTORIAL)) registerTutorial();
+            else if (before != null) {
+                try { core.gui().unregisterMenu(host, "tutorial"); }
+                catch (LinkageError olderCore) { getLogger().warning("This Core version needs a restart to hide the tutorial"); }
+            }
+        }
         autoClaim = on(Feature.AUTO_CLAIM);
         protectEnvironment = on(Feature.ENVIRONMENT);
         defaultSlots = Math.max(0, getConfig().getInt("stable-slots", 3));
@@ -253,10 +276,13 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         Set<String> worlds = new LinkedHashSet<>();
         for (String world : getConfig().getStringList("disabled-worlds")) worlds.add(world.toLowerCase(Locale.ROOT));
         disabledWorlds = Set.copyOf(worlds);
+        callDisabledWorlds = worldRule("call-disabled-worlds");
+        trainingDisabledWorlds = worldRule("training-disabled-worlds");
         training.configure();
         herdBook.configure(on(Feature.HERD), getConfig().getInt("herd-book.track-seconds", 120), getConfig().getInt("herd-book.max-animals", Herd.MAX));
         raceTracker.configure(on(Feature.RACES), getConfig().getInt("races.max-minutes", 10),
                 getConfig().getDouble("races.default-radius", 4), on(Feature.RECORD_ANNOUNCEMENTS), on(Feature.CHECKPOINTS));
+        if (before != null && before.on(Feature.BETTING) && !on(Feature.BETTING)) betsRefundAll();
         if (rankingsReady) applyRankings();   // rankings.enabled, races.enabled and claims.enabled apply without a restart
         // help and tab completion ask the switches live; only send online players their command list again
         if (before != null && !before.equals(switches)) {
@@ -265,7 +291,6 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    @Override
     public void onDisable() {
         if (panels != null) { panels.close(); panels = null; }
         betsRefundAll();
@@ -279,19 +304,22 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (training != null) training.close();
     }
 
-    /** Herd book and races in the Vystorm Core main menu (/vmenu): panels, or chest menu entries if the panels cannot be registered. */
+    /** Stable, herd book and races in the Vystorm Core main menu (/vmenu): panels, or chest menu entries if the panels cannot be registered. */
     private void registerMenus() {
         try {
             panels = new PaddockPanels(this, core.gui().panels(), stable, herdBook, raceTracker);
             return;
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | LinkageError failure) {
             getLogger().fine("Panels unavailable, using chest menus: " + failure);
         }
         try {
             var gui = core.gui();
-            gui.registerMenu(this, "herd", lang.ref("vmenu-herd"), org.bukkit.Material.LEAD, p -> p.hasPermission("vystormpaddock.use") && herdBook.enabled(),
+            gui.registerMenu(host, "stable", lang.ref("herd-stable"), org.bukkit.Material.CHEST,
+                    p -> p.hasPermission("vystormpaddock.use") && on(Feature.STABLE) && on(Feature.STABLE_MENU),
+                    this::openStable, Vystorm.vystorm_core._uiMethods.menu.MenuCategory.CHARACTER.group(), lang.ref("vmenu-stable-desc"));
+            gui.registerMenu(host, "herd", lang.ref("vmenu-herd"), org.bukkit.Material.LEAD, p -> p.hasPermission("vystormpaddock.use") && herdBook.enabled(),
                     herdBook::open, Vystorm.vystorm_core._uiMethods.menu.MenuCategory.CHARACTER.group(), lang.ref("vmenu-herd-desc"));
-            gui.registerMenu(this, "races", lang.ref("vmenu-races"), org.bukkit.Material.GOLDEN_HORSE_ARMOR, p -> p.hasPermission("vystormpaddock.race") && raceTracker.enabled(),
+            gui.registerMenu(host, "races", lang.ref("vmenu-races"), org.bukkit.Material.GOLDEN_HORSE_ARMOR, p -> p.hasPermission("vystormpaddock.race") && raceTracker.enabled(),
                     raceTracker::open, Vystorm.vystorm_core._uiMethods.menu.MenuCategory.COMMUNITY.group(), lang.ref("vmenu-races-desc"));
         } catch (RuntimeException failure) {
             getLogger().fine("Main menu entries not available: " + failure);
@@ -312,7 +340,11 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     Claims claims() { return claims; }
     HerdBook herdBook() { return herdBook; }
     AnimalTraining training() { return training; }
-    boolean trainingWorld(org.bukkit.World world) { return !disabledWorlds.contains(world.getName().toLowerCase(Locale.ROOT)); }
+    private Set<String> worldRule(String key) {
+        if (!getConfig().contains(key, true) || !getConfig().isList(key)) return disabledWorlds;
+        return getConfig().getStringList(key).stream().map(s -> s.toLowerCase(Locale.ROOT)).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+    boolean trainingWorld(org.bukkit.World world) { return !trainingDisabledWorlds.contains(world.getName().toLowerCase(Locale.ROOT)); }
 
     // ------------------------------------------------------------------ protection
 
@@ -323,15 +355,20 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
      * OBSERVE. All of them are skipped while the event is cancelled, except the death notice, which never was.
      */
     void handleSharedEvents(EventStages stages) {
-        stages.handle(this, EntityDamageByEntityEvent.class, EventStage.PROTECT, this::onDamage);
-        stages.handle(this, EntityDamageEvent.class, EventStage.PROTECT, this::onEnvironment);
-        stages.handle(this, EntityMountEvent.class, EventStage.PROTECT, this::onMount);
-        stages.handle(this, EntityMountEvent.class, EventStage.OBSERVE, this::onMounted);
-        stages.handle(this, PlayerInteractEntityEvent.class, EventStage.PROTECT, this::onInteract);
-        stages.handle(this, PlayerLeashEntityEvent.class, EventStage.PROTECT, this::onLeash);
-        stages.handle(this, EntityDeathEvent.class, EventStage.OBSERVE, true, this::onDeath);
-        stages.handle(this, PlayerTeleportEvent.class, EventStage.OBSERVE, training::teleported);
-        stages.handle(this, PlayerTeleportEvent.class, EventStage.OBSERVE, raceTracker::onTeleport);
+        stages.handle(host, EntityDamageByEntityEvent.class, EventStage.PROTECT, this::onDamage);
+        stages.handle(host, EntityDamageEvent.class, EventStage.PROTECT, this::onEnvironment);
+        stages.handle(host, EntityMountEvent.class, EventStage.PROTECT, this::onMount);
+        stages.handle(host, EntityMountEvent.class, EventStage.OBSERVE, this::onMounted);
+        stages.handle(host, PlayerInteractEntityEvent.class, EventStage.PROTECT, this::onInteract);
+        stages.handle(host, PlayerLeashEntityEvent.class, EventStage.PROTECT, this::onLeash);
+        stages.handle(host, org.bukkit.event.inventory.InventoryOpenEvent.class, EventStage.PROTECT, event -> {
+            if (on(Feature.CLAIMS) && event.getInventory().getHolder() instanceof AbstractHorse horse && event.getPlayer() instanceof Player player
+                    && (!claims.allowed(horse, player) || claims.ridingOnly(horse, player))
+                    && flags().allowed(Key.ANIMAL_PROTECTION, player, horse.getLocation())) event.setCancelled(true);
+        });
+        stages.handle(host, EntityDeathEvent.class, EventStage.OBSERVE, true, this::onDeath);
+        stages.handle(host, PlayerTeleportEvent.class, EventStage.OBSERVE, training::teleported);
+        stages.handle(host, PlayerTeleportEvent.class, EventStage.OBSERVE, raceTracker::onTeleport);
     }
 
     private static Player playerBehind(Entity damager) {
@@ -353,7 +390,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (!on(Feature.CLAIMS)) return; // claims.enabled off: claimed animals are not protected
         if (!(event.getEntity() instanceof AbstractHorse horse) || !claims.claimed(horse)) return;
         Player attacker = playerBehind(event.getDamager());
-        if (attacker != null && !claims.allowed(horse, attacker) && flags().allowed(Key.ANIMAL_PROTECTION, attacker, horse.getLocation())) {
+        if (attacker != null && (!claims.allowed(horse, attacker) || claims.ridingOnly(horse, attacker)) && flags().allowed(Key.ANIMAL_PROTECTION, attacker, horse.getLocation())) {
             event.setCancelled(true);
             deny(attacker, horse);
         }
@@ -361,7 +398,9 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
 
     /** Stage PROTECT, registered in {@link #handleSharedEvents}. */
     public void onEnvironment(EntityDamageEvent event) {
-        if (!protectEnvironment || event instanceof EntityDamageByEntityEvent) return;
+        if (!protectEnvironment) return;
+        if (event instanceof EntityDamageByEntityEvent hit && !(hit.getDamager() instanceof org.bukkit.entity.Mob
+                || hit.getDamager() instanceof Projectile shot && shot.getShooter() instanceof org.bukkit.entity.Mob)) return;
         if (!(event.getEntity() instanceof AbstractHorse horse) || !claims.claimed(horse)) return;
         EntityDamageEvent.DamageCause cause = event.getCause();
         if (cause == EntityDamageEvent.DamageCause.VOID || cause == EntityDamageEvent.DamageCause.KILL) return;
@@ -382,13 +421,16 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     /** Stage OBSERVE, registered in {@link #handleSharedEvents}: the owner really sits on the animal, it is the last ridden one. */
     public void onMounted(EntityMountEvent event) {
         if (!(event.getMount() instanceof AbstractHorse horse) || !(event.getEntity() instanceof Player player)) return;
-        if (player.getUniqueId().equals(claims.owner(horse))) lastRidden.put(player.getUniqueId(), horse.getUniqueId());
+        if (player.getUniqueId().equals(claims.owner(horse))) player.getPersistentDataContainer().set(LAST_RIDDEN, org.bukkit.persistence.PersistentDataType.STRING, horse.getUniqueId().toString());
     }
 
     /** Stage PROTECT, registered in {@link #handleSharedEvents}. */
     public void onInteract(PlayerInteractEntityEvent event) {
         if (!on(Feature.CLAIMS)) return;
-        if (!(event.getRightClicked() instanceof AbstractHorse horse) || claims.allowed(horse, event.getPlayer())) return;
+        if (!(event.getRightClicked() instanceof AbstractHorse horse)) return;
+        Player player = event.getPlayer();
+        if (claims.allowed(horse, player) && (!claims.ridingOnly(horse, player)
+                || !player.isSneaking() && player.getInventory().getItem(event.getHand()).getType().isAir())) return;
         if (!flags().allowed(Key.ANIMAL_PROTECTION, event.getPlayer(), horse.getLocation())) return;
         event.setCancelled(true);
         deny(event.getPlayer(), horse);
@@ -397,7 +439,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     /** Stage PROTECT, registered in {@link #handleSharedEvents}. */
     public void onLeash(PlayerLeashEntityEvent event) {
         if (!on(Feature.CLAIMS)) return;
-        if (!(event.getEntity() instanceof AbstractHorse horse) || claims.allowed(horse, event.getPlayer())) return;
+        if (!(event.getEntity() instanceof AbstractHorse horse) || claims.allowed(horse, event.getPlayer()) && !claims.ridingOnly(horse, event.getPlayer())) return;
         if (!flags().allowed(Key.ANIMAL_PROTECTION, event.getPlayer(), horse.getLocation())) return;
         event.setCancelled(true);
         deny(event.getPlayer(), horse);
@@ -409,7 +451,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (!player.hasPermission("vystormpaddock.use") || claims.claimed(horse) || petsHandle(horse)) return;
         if (!flags().allowed(Key.AUTO_CLAIM, player, horse.getLocation())) return;
         claims.claim(horse, player);
-        core.compat().platform().sendMessage(player, lang.component(player, "claimed", "name", name(horse)));
+        core.compat().platform().sendMessage(player, lang.component(player, "claimed", "name", name(player, horse)));
         herdBook.seen(horse);
     }
 
@@ -417,15 +459,24 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     public void onDeath(EntityDeathEvent event) {
         if (!(event.getEntity() instanceof AbstractHorse horse) || Claims.pet(horse)) return;
         UUID owner = claims.owner(horse);
+        invalidateOffers(horse.getUniqueId());
         herdBook.forget(owner, horse.getUniqueId());
         if (!on(Feature.DEATH_NOTICES)) return; // death-notices.enabled off: no message
         Player player = owner == null ? null : Bukkit.getPlayer(owner);
-        if (player == null) return;
+        if (owner == null) return;
         Location at = horse.getLocation();
-        Player killer = horse.getKiller();
-        if (killer != null && !killer.equals(player))
-            lang.send(player, "died-killed", "name", name(horse), "player", killer.getName(), "place", coords(at), "world", at.getWorld().getName());
-        else lang.send(player, "died-at", "name", name(horse), "place", coords(at), "world", at.getWorld().getName());
+        Entity killer = horse.getKiller();
+        if (killer == null && horse.getLastDamageCause() instanceof EntityDamageByEntityEvent hit) {
+            Entity attacker = hit.getDamager();
+            if (attacker instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) killer = shooter;
+            else if (attacker instanceof LivingEntity) killer = attacker;
+        }
+        if (player == null) {
+            if (killer != null) core.message().inbox().send(host, owner, "died-killed", "name", name(horse), "player", killer.getName(), "place", coords(at), "world", at.getWorld().getName());
+            else core.message().inbox().send(host, owner, "died-at", "name", name(horse), "place", coords(at), "world", at.getWorld().getName());
+        } else if (killer != null)
+            lang.send(player, "died-killed", "name", name(player, horse), "player", killer.getName(), "place", coords(at), "world", at.getWorld().getName());
+        else lang.send(player, "died-at", "name", name(player, horse), "place", coords(at), "world", at.getWorld().getName());
     }
 
     /** Healing time in the stable: stable-rest-minutes, or none while stable-rest.enabled is off. */
@@ -444,6 +495,10 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     static String name(Entity entity) {
         String custom = entity.getCustomName() == null ? null : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(Vystorm.vystorm_core.compat.PlatformCompat.customName(entity));
         return custom != null && !custom.isBlank() ? custom : type(entity);
+    }
+
+    String name(Player viewer, Entity entity) {
+        return entity.getCustomName() == null ? StableMenu.label(lang, viewer, entity.getType().name()) : name(entity);
     }
 
     /** Jump strength attribute → jump height in blocks (well-known fit of vanilla horse physics). */
@@ -469,7 +524,19 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         return instance == null ? 0 : instance.getValue();
     }
 
-    private AbstractHorse target(Player player) {
+    int breedingRating(AbstractHorse animal) {
+        var server = core.compat().server();
+        return rating(baseAttribute(animal, server.attribute("MOVEMENT_SPEED", "GENERIC_MOVEMENT_SPEED")),
+                baseAttribute(animal, server.attribute("JUMP_STRENGTH", "GENERIC_JUMP_STRENGTH")),
+                baseAttribute(animal, server.attribute("MAX_HEALTH", "GENERIC_MAX_HEALTH")));
+    }
+
+    private static double baseAttribute(LivingEntity entity, Attribute attribute) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        return instance == null ? 0 : instance.getBaseValue();
+    }
+
+    AbstractHorse target(Player player) {
         if (player.getVehicle() instanceof AbstractHorse riding) return riding;
         Entity looked = core.compat().gameplay().getTargetEntity(player, (int) Math.ceil(reach));
         return looked instanceof AbstractHorse horse ? horse : null;
@@ -482,14 +549,14 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         return Stable.slots(granted, defaultSlots);
     }
 
-    private String stats(AbstractHorse horse) {
-        return String.format(Locale.ROOT, "%.0f/%.0f ❤, %.1f blocks/s, jump %.1f", horse.getHealth() / 2, attribute(horse, core.compat().server().attribute("MAX_HEALTH", "GENERIC_MAX_HEALTH")) / 2,
+    private String stats(Player player, AbstractHorse horse) {
+        return String.format(Locale.ROOT, lang.plain(player, "mount-stats"), horse.getHealth() / 2, attribute(horse, core.compat().server().attribute("MAX_HEALTH", "GENERIC_MAX_HEALTH")) / 2,
                 blocksPerSecond(attribute(horse, core.compat().server().attribute("MOVEMENT_SPEED", "GENERIC_MOVEMENT_SPEED"))), jumpHeight(attribute(horse, core.compat().server().attribute("JUMP_STRENGTH", "GENERIC_JUMP_STRENGTH"))));
     }
 
     /** Vystorm Pets is installed and takes over this animal type on taming. */
     private boolean petsHandle(Entity entity) {
-        return PET_TYPES.contains(entity.getType()) && Bukkit.getPluginManager().isPluginEnabled("VystormPets");
+        return Claims.petsType(entity) && Bukkit.getPluginManager().isPluginEnabled("VystormPets");
     }
 
     /**
@@ -512,8 +579,8 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
             if (!flags().allowed(Key.CLAIM_FOALS, foal.getLocation())) return;
             claims.claim(foal, breeder);
             herdBook.seen(foal);
-            int score = rating(attribute(foal, core.compat().server().attribute("MOVEMENT_SPEED", "GENERIC_MOVEMENT_SPEED")), attribute(foal, core.compat().server().attribute("JUMP_STRENGTH", "GENERIC_JUMP_STRENGTH")), attribute(foal, core.compat().server().attribute("MAX_HEALTH", "GENERIC_MAX_HEALTH")));
-            lang.send(breeder, "foal", "sire", name(sire), "dam", name(dam), "rating", Integer.toString(score));
+            int score = breedingRating(foal);
+            lang.send(breeder, "foal", "sire", name(breeder, sire), "dam", name(breeder, dam), "rating", Integer.toString(score));
         }
     }
 
@@ -535,8 +602,12 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     void call(Player player) {
         if (off(player, Feature.CALL)) return;
         if (!flags().allowedOrTell(Key.CALL_ANIMAL, player, player.getLocation())) return;
-        UUID id = lastRidden.get(player.getUniqueId());
-        Entity entity = id == null ? null : Bukkit.getEntity(id);
+        String stored = player.getPersistentDataContainer().get(LAST_RIDDEN, org.bukkit.persistence.PersistentDataType.STRING);
+        if (stored == null) { lang.send(player, "call-unknown"); return; }
+        UUID id;
+        try { id = UUID.fromString(stored); } catch (IllegalArgumentException invalid) { lang.send(player, "no-target"); return; }
+        Entity entity = Bukkit.getEntity(id);
+        if (entity == null) { lang.send(player, "call-unloaded", "id", id.toString()); return; }
         if (!(entity instanceof AbstractHorse horse) || !horse.isValid() || !player.getUniqueId().equals(claims.owner(horse))) { lang.send(player, "call-not-found"); return; }
         bringAnimal(player, horse);
     }
@@ -551,22 +622,68 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     private void bringAnimal(Player player, AbstractHorse horse) {
         if (Claims.pet(horse)) { lang.send(player, "pet-managed"); return; }
         if (!callAcrossWorlds && !horse.getWorld().equals(player.getWorld())) { lang.send(player, "call-other-world"); return; }
-        if (disabledWorlds.contains(player.getWorld().getName().toLowerCase(Locale.ROOT))) { lang.send(player, "world-disabled"); return; }
+        if (callDisabledWorlds.contains(player.getWorld().getName().toLowerCase(Locale.ROOT))) { lang.send(player, "world-disabled"); return; }
         long now = System.currentTimeMillis();
         Long last = lastSummon.get(player.getUniqueId());
         if (last != null && now - last < summonCooldownMillis && !player.hasPermission("vystormpaddock.bypass")) {
             lang.send(player, "cooldown", "seconds", Long.toString((summonCooldownMillis - (now - last) + 999) / 1000));
             return;
         }
+        if (!horse.getPassengers().isEmpty()) { lang.send(player, "mount-occupied"); return; }
+        Location at = landing(player.getLocation(), horse, false);
+        if (at == null) { lang.send(player, "no-landing"); return; }
+        Entity leash = horse.isLeashed() ? horse.getLeashHolder() : null;
+        if (!horse.teleport(at)) {
+            if (leash != null && !horse.isLeashed()) horse.setLeashHolder(leash);
+            lang.send(player, "failed");
+            return;
+        }
+        if (horse.isLeashed()) horse.setLeashHolder(null);
         player.getWorld().playSound(player.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_0, 0.8f, 1.4f);
-        Location at = player.getLocation().add(player.getLocation().getDirection().setY(0).normalize().multiply(1.5));
-        at.setY(player.getLocation().getY());
-        horse.eject();
-        horse.setLeashHolder(null);
-        horse.teleport(at);
         lastSummon.put(player.getUniqueId(), now);
         herdBook.seen(horse);
-        lang.send(player, "called", "name", name(horse));
+        lang.send(player, "called", "name", name(player, horse));
+    }
+
+    /** Search loaded blocks close to the rider, checking the full footprint and headroom. */
+    static Location landing(Location origin, Entity mount, boolean ridden) {
+        org.bukkit.World world = origin.getWorld();
+        double yaw = Math.toRadians(origin.getYaw());
+        int frontX = (int) Math.round(-2 * Math.sin(yaw)), frontZ = (int) Math.round(2 * Math.cos(yaw));
+        double half = Math.max(0.5, mount.getWidth() / 2);
+        int height = Math.max(1, (int) Math.ceil(mount.getHeight() + (ridden ? 1.8 : 0)));
+        for (int ring = 0; ring <= 3; ring++) for (int dx = -ring; dx <= ring; dx++) for (int dz = -ring; dz <= ring; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+            double x = origin.getBlockX() + frontX + dx + 0.5, z = origin.getBlockZ() + frontZ + dz + 0.5;
+            for (int dy : new int[]{0, 1, -1}) {
+                int y = origin.getBlockY() + dy;
+                if (y <= world.getMinHeight() || y + height > world.getMaxHeight()) continue;
+                boolean safe = true;
+                for (int bx = (int) Math.floor(x - half); safe && bx < x + half; bx++) {
+                    for (int bz = (int) Math.floor(z - half); safe && bz < z + half; bz++) {
+                        if (!world.isChunkLoaded(bx >> 4, bz >> 4)) { safe = false; break; }
+                        var floor = world.getBlockAt(bx, y - 1, bz);
+                        safe = floor.getType() != org.bukkit.Material.MAGMA_BLOCK
+                                && floor.getBlockData().isFaceSturdy(org.bukkit.block.BlockFace.UP, org.bukkit.block.BlockSupport.FULL);
+                        for (int h = 0; safe && h < height; h++) safe = world.getBlockAt(bx, y + h, bz).isEmpty();
+                    }
+                }
+                Location candidate = new Location(world, x, y, z, origin.getYaw(), 0);
+                if (safe && world.getNearbyEntities(new org.bukkit.util.BoundingBox(x - half, y, z - half, x + half, y + height, z + half),
+                        other -> other instanceof LivingEntity && !other.equals(mount)).isEmpty() && world.getWorldBorder().isInside(candidate.clone().add(-half, 0, -half))
+                        && world.getWorldBorder().isInside(candidate.clone().add(half, 0, half))) return candidate;
+            }
+        }
+        return null;
+    }
+
+    void openHub(Player player) {
+        try { core.gui().hub().open(player, null); }
+        catch (LinkageError olderCore) { core.gui().openDirectory(player, 0); }
+    }
+
+    boolean canTrain(Player player) {
+        return on(Feature.TRAINING) && player.hasPermission("vystormpaddock.train") && player.getVehicle() instanceof AbstractHorse;
     }
 
     void openStable(Player player) {
@@ -574,12 +691,15 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     }
 
     void openStable(Player player, String search, int page) {
-        openStable(player, search, page, StablePage.Sort.OLDEST);
+        if (off(player, Feature.STABLE_MENU) || needs(player, Feature.STABLE)) return;
+        openStable(player, search, page, StablePage.preferred(player));
     }
 
     void openStable(Player player, String search, int page, StablePage.Sort sort) {
         if (off(player, Feature.STABLE_MENU) || needs(player, Feature.STABLE)) return;
         if (!player.hasPermission("vystormpaddock.use")) { lang.send(player, "denied"); return; }
+        try { showUnavailable(player); } catch (IOException failure) { lang.send(player, "failed"); return; }
+        StablePage.remember(player, sort);
         if (panels != null && panels.openStable(player, search, page, sort)) return;
         openStableChest(player, search, page, sort);
     }
@@ -587,7 +707,9 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     void openStableChest(Player player, String search, int page, StablePage.Sort sort) {
         if (!player.hasPermission("vystormpaddock.use")) { lang.send(player, "denied"); return; }
         try {
-            player.openInventory(StableMenu.build(core.compat().platform(), lang, player, stable.list(player.getUniqueId()), slots(player), search, page, sort));
+            var inventory = StableMenu.build(core.compat().platform(), lang, player, stable.list(player.getUniqueId()), slots(player), search, page, sort);
+            StableMenu.controls(this, player, inventory);
+            player.openInventory(inventory);
         } catch (IOException failure) {
             getLogger().log(Level.WARNING, "Could not read stable of " + player.getName(), failure);
             lang.send(player, "failed");
@@ -606,6 +728,11 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     /** /paddock herd: the herd book menu; /paddock herd stop ends the way-finder. */
     void herd(Player player, String[] args) {
         if (off(player, Feature.HERD)) return;
+        if (args.length >= 2 && args[1].startsWith("track ")) {
+            String problem = herdBook.act(player, args[1].substring(6), "track");
+            if (problem != null) lang.send(player, problem);
+            return;
+        }
         if (args.length >= 2 && args[1].equalsIgnoreCase("stop")) {
             lang.send(player, herdBook.stopTracking(player) ? "herd-track-stopped" : "herd-not-tracking");
             return;
@@ -626,24 +753,33 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
                 .executes(ctx -> { if (ctx.sender() instanceof org.bukkit.entity.Player player && player.hasPermission("vystormpaddock.use")) p.openStable(player); else ctx.sender().sendMessage("/paddock help"); })
                 .sub("claim", s -> gate(s, p, Feature.CLAIMS).permission("vystormpaddock.use").playerOnly().executes(ctx -> p.claim(ctx.player())))
                 .sub("release", s -> gate(s, p, Feature.CLAIMS).permission("vystormpaddock.use").playerOnly().executes(ctx -> p.release(ctx.player())))
-                .sub("offer", s -> gate(s, p, Feature.TRADE).permission("vystormpaddock.trade").playerOnly().arg(Arg.playerName("player")).arg(Arg.word("price").optional())
+                .sub("offer", s -> gate(s, p, Feature.TRADE).permission("vystormpaddock.trade").playerOnly().arg(Arg.playerName("player")).arg(Arg.word("price").optional().suggests(List.of("0", "10", "100")))
                         .executes(ctx -> p.offer(ctx.player(), ctx.get("player"), ctx.get("price"))))
-                .sub("accept", s -> gate(s, p, Feature.TRADE).permission("vystormpaddock.trade").playerOnly().executes(ctx -> p.accept(ctx.player())))
-                .sub("decline", s -> gate(s, p, Feature.TRADE).permission("vystormpaddock.trade").playerOnly().executes(ctx -> p.decline(ctx.player())))
+                .sub("accept", s -> gate(s, p, Feature.TRADE).permission("vystormpaddock.trade").playerOnly().arg(offerArg(p)).executes(ctx -> p.accept(ctx.player(), ctx.get("offer"))))
+                .sub("decline", s -> gate(s, p, Feature.TRADE).permission("vystormpaddock.trade").playerOnly().arg(offerArg(p)).executes(ctx -> p.decline(ctx.player(), ctx.get("offer"))))
                 .sub("trust", s -> gate(s, p, Feature.TRUST).permission("vystormpaddock.use").playerOnly().arg(Arg.playerName("player"))
                         .executes(ctx -> p.trust(ctx.player(), new String[]{"trust", ctx.get("player")}, true)))
                 .sub("untrust", s -> gate(s, p, Feature.TRUST).permission("vystormpaddock.use").playerOnly().arg(Arg.playerName("player"))
-                        .executes(ctx -> p.trust(ctx.player(), new String[]{"untrust", ctx.get("player")}, false)))
+                        .arg(Arg.word("scope").optional().suggests(List.of("herd")))
+                        .executes(ctx -> {
+                            if ("herd".equalsIgnoreCase(ctx.get("scope"))) p.revokeHerd(ctx.player(), ctx.get("player"));
+                            else p.trust(ctx.player(), new String[]{"untrust", ctx.get("player")}, false);
+                        }))
                 .sub("info", s -> gate(s, p, Feature.INFO).permission("vystormpaddock.use").playerOnly().executes(ctx -> p.info(ctx.player())))
                 .sub("train",s->gate(s, p, Feature.TRAINING).permission("vystormpaddock.train").playerOnly().arg(Arg.word("exercise").optional().suggests((ctx,prefix)->List.of(ctx.valueName("ride"),ctx.valueName("jump"),ctx.valueName("status"),ctx.valueName("stop"))))
                         .executes(ctx->{String value=ctx.get("exercise");String translated=value==null?null:ctx.keyword(value,"ride","jump","status","stop");p.training.command(ctx.player(),translated==null?value:translated);}))
                 .sub("compare", s -> gate(s, p, Feature.INFO).permission("vystormpaddock.use").playerOnly().executes(ctx -> p.compare(ctx.player())))
-                .sub("rename", s -> gate(s, p, Feature.RENAME).permission("vystormpaddock.use").playerOnly().arg(Arg.greedy("name"))
+                .sub("rename", s -> gate(s, p, Feature.RENAME).permission("vystormpaddock.use").playerOnly().arg(Arg.greedy("name").suggests((ctx, prefix) -> {
+                    var horse = p.target(ctx.player());
+                    return horse == null ? List.of() : List.of(name(horse));
+                }))
                         .executes(ctx -> p.rename(ctx.player(), new String[]{"rename", ctx.get("name")})))
-                .sub("store", s -> gate(s, p, Feature.STABLE).permission("vystormpaddock.use").playerOnly().executes(ctx -> p.store(ctx.player())))
+                .sub("store", s -> gate(s, p, Feature.STABLE).permission("vystormpaddock.use").playerOnly()
+                        .arg(Arg.word("capacity").optional().suggests(List.of("override")))
+                        .executes(ctx -> { if ("override".equalsIgnoreCase(ctx.get("capacity"))) p.store(ctx.player(), null, true); else p.store(ctx.player()); }))
                 .sub("list", s -> gate(s, p, Feature.STABLE).permission("vystormpaddock.use").playerOnly().executes(ctx -> p.list(ctx.player())))
                 // stable and course are listed while their own switch is on, so that they can name the switch they need
-                .sub("stable", s -> gate(s, p, Feature.STABLE_MENU).permission("vystormpaddock.use").playerOnly().arg(Arg.greedy("search").optional())
+                .sub("stable", s -> gate(s, p, Feature.STABLE_MENU).permission("vystormpaddock.use").playerOnly().arg(Arg.greedy("search").optional().suggests((ctx, prefix) -> p.stableSearch(ctx.player(), prefix)))
                         .executes(ctx -> {
                             if (ctx.get("search") == null) p.openStable(ctx.player());
                             else p.openStable(ctx.player(), ctx.get("search"), 0);
@@ -657,25 +793,43 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
                 .sub("call", s -> gate(s, p, Feature.CALL).permission("vystormpaddock.use").playerOnly().executes(ctx -> p.call(ctx.player())))
                 .sub("herd", s -> gate(s, p, Feature.HERD).permission("vystormpaddock.use").playerOnly()
                         .arg(Arg.greedy("stop").optional().suggests((ctx, prefix) -> List.of(ctx.valueName("stop"))))
-                        .executes(ctx -> p.herd(ctx.player(), ctx.get("stop") != null && ctx.keyword(ctx.get("stop"), "stop") != null)))
+                        .executes(ctx -> {
+                            String value = ctx.get("stop");
+                            if (value != null && value.startsWith("track ")) p.herd(ctx.player(), new String[]{"herd", value});
+                            else p.herd(ctx.player(), value != null && ctx.keyword(value, "stop") != null);
+                        }))
                 .sub("bet", s -> gate(s, p, Feature.BETTING).permission("vystormpaddock.bet").playerOnly()
-                        .arg(Arg.playerName("rider").optional()).arg(Arg.word("side").optional().suggests(List.of("beat", "miss"))).arg(Arg.word("amount").optional().suggests((ctx, prefix) -> betAmounts(p.getConfig().getDouble("betting.min", 10), p.getConfig().getDouble("betting.max", 1000), prefix)))
+                        .arg(Arg.word("rider").optional().suggests((ctx, prefix) -> p.eligibleRiders(ctx.player(), prefix))).arg(Arg.word("side").optional().suggests((ctx, prefix) -> List.of(p.lang.plain(ctx.player(), "bet.word-beat"), p.lang.plain(ctx.player(), "bet.word-miss")))).arg(Arg.word("amount").optional().suggests((ctx, prefix) -> betAmounts(p.getConfig().getDouble("betting.min", 10), p.getConfig().getDouble("betting.max", 1000), prefix)))
                         .executes(ctx -> p.bet(ctx.player(), ctx.get("rider"), ctx.get("side"), ctx.get("amount"))))
-                .sub("race", s -> gate(s, p, Feature.RACES).permission("vystormpaddock.use").playerOnly()
+                .sub("race", s -> gate(s, p, Feature.RACES).permission("vystormpaddock.race").playerOnly()
                         .arg(Arg.greedy("course").optional().suggests((ctx, prefix) -> {
                             List<String> out = new ArrayList<>(p.courseNames(prefix, true));
+                            if (prefix.startsWith("join ")) p.courseNames(prefix.substring(5), true).forEach(name -> out.add("join " + name));
+                            else if ("join ".startsWith(prefix)) out.add("join ");
                             out.add(ctx.valueName("stop"));
                             return out;
                         }))
                         .executes(ctx -> p.race(ctx.player(), ctx.get("course"), ctx.keyword(ctx.get("course"), "stop") != null)))
                 .sub("course", s -> gate(s, p, Feature.COURSES).permission("vystormpaddock.course").playerOnly()
-                        .sub("create", c -> c.arg(Arg.word("course")).executes(ctx -> p.course(ctx.player(), "create", ctx.get("course"), null)))
+                        .sub("create", c -> c.arg(Arg.word("course").suggests((ctx, prefix) -> {
+                            String candidate = prefix.isEmpty() ? "Derby" : prefix;
+                            return Races.NAME.matcher(candidate).matches() && !p.courseNames(candidate, false).stream().anyMatch(candidate::equalsIgnoreCase)
+                                    ? List.of(candidate) : List.of();
+                        })).arg(Arg.greedy("label").optional()).executes(ctx -> p.course(ctx.player(), "create", ctx.get("course"), ctx.get("label"))))
+                        .sub("label", c -> c.arg(courseArg(p)).arg(Arg.greedy("label"))
+                                .executes(ctx -> p.course(ctx.player(), "label", ctx.get("course"), ctx.get("label"))))
                         .sub("point", c -> c.arg(courseArg(p)).executes(ctx -> p.course(ctx.player(), "point", ctx.get("course"), null)))
                         .sub("undo", c -> c.arg(courseArg(p)).executes(ctx -> p.course(ctx.player(), "undo", ctx.get("course"), null)))
                         .sub("radius", c -> c.arg(courseArg(p)).arg(Arg.word("blocks").optional().suggests(List.of("2", "4", "6", "8")))
                                 .executes(ctx -> p.course(ctx.player(), "radius", ctx.get("course"), ctx.get("blocks"))))
-                        .sub("reset", c -> c.arg(courseArg(p)).executes(ctx -> p.course(ctx.player(), "reset", ctx.get("course"), null)))
+                        .sub("reset", c -> c.arg(courseArg(p)).arg(Arg.word("rider").optional()).executes(ctx -> p.course(ctx.player(), "reset", ctx.get("course"), ctx.get("rider"))))
                         .sub("delete", c -> c.arg(courseArg(p)).executes(ctx -> p.course(ctx.player(), "delete", ctx.get("course"), null))))
+                .sub("alerts", s -> gate(s, p, Feature.RACES).playerOnly().arg(Arg.word("kind").suggests(List.of("records", "bets")))
+                        .executes(ctx -> {
+                            String kind = ctx.get("kind");
+                            if ("records".equals(kind) || "bets".equals(kind)) p.toggleAlerts(ctx.player(), kind);
+                            else p.lang.send(ctx.player(), "alerts-usage");
+                        }))
                 .sub("reload", s -> s.permission("vystormpaddock.admin").executes(ctx -> p.reload(ctx.sender())))
                 .build();
     }
@@ -699,6 +853,11 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         return out;
     }
 
+    private static Arg<String> offerArg(PaddockPlugin plugin) {
+        return Arg.word("offer").optional().suggests((ctx, prefix) -> plugin.offers.peek(ctx.player().getUniqueId(), System.currentTimeMillis())
+                .map(offer -> offer.id().toString()).filter(id -> id.startsWith(prefix)).stream().toList());
+    }
+
     private static Arg<String> courseArg(PaddockPlugin p) {
         return Arg.word("course").suggests((ctx, prefix) -> p.courseNames(prefix, false));
     }
@@ -706,6 +865,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     void reload(CommandSender sender) {
         load();
         if (configProblem != null) { lang.send(sender, "config-broken", "file", "config.yml", "problem", configProblem); return; }
+        if (raceTracker.races().broken()) { lang.send(sender, "config-broken", "file", "races.yml", "problem", raceTracker.races().problem()); return; }
         lang.send(sender, "reloaded");
     }
 
@@ -713,6 +873,14 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     List<String> stableNames(Player player, String prefix) {
         try { return Stable.completions(stable.list(player.getUniqueId()), prefix); }
         catch (IOException failure) { return List.of(); }
+    }
+
+    List<String> stableSearch(Player player, String prefix) {
+        try {
+            return stable.list(player.getUniqueId()).stream()
+                    .flatMap(a -> java.util.stream.Stream.of(a.name(), StableMenu.label(lang, player, a.type()), a.type().toLowerCase(Locale.ROOT).replace('_', ' ')))
+                    .distinct().filter(value -> value.regionMatches(true, 0, prefix, 0, prefix.length())).toList();
+        } catch (IOException failure) { return List.of(); }
     }
 
     List<String> courseNames(String prefix, boolean onlyReady) { return raceTracker.courseNames(prefix, onlyReady); }
@@ -745,19 +913,94 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     private static long best(Races.Course course, UUID rider) { Races.Time time = course.times().get(rider); return time == null ? -1 : time.millis(); }
     private String target(Player viewer, long best) { return best < 0 ? lang.plain(viewer, "bet.target-finish") : Races.time(best); }
 
+    boolean canBet(Player player) {
+        return player.hasPermission("vystormpaddock.bet") && on(Feature.RACES) && betsEnabled();
+    }
+
+    List<String> eligibleRiders(Player player, String prefix) {
+        return eligibleBooks(player).stream().map(book -> book.riderName)
+                .filter(name -> name.regionMatches(true, 0, prefix, 0, prefix.length())).toList();
+    }
+
+    private List<RaceBets.Book> eligibleBooks(Player player) {
+        if (!canBet(player)) return List.of();
+        int limit = Math.clamp(getConfig().getInt("betting.max-bets", 20), 1, 200);
+        return bets.books().stream().filter(book -> bets.availability(book.rider, player.getUniqueId(), limit).equals("ok"))
+                .filter(book -> {
+                    Player rider = Bukkit.getPlayer(book.rider);
+                    return rider != null && player.canSee(rider);
+                }).sorted(java.util.Comparator.comparing(book -> book.riderName, String.CASE_INSENSITIVE_ORDER)).toList();
+    }
+
+    void openBets(Player player) {
+        List<ChoiceMenu.Choice> choices = new ArrayList<>();
+        for (RaceBets.Book book : eligibleBooks(player)) {
+            choices.add(new ChoiceMenu.Choice(org.bukkit.Material.PLAYER_HEAD, book.riderName + " (" + book.course + ")",
+                    () -> chooseSide(player, book)));
+        }
+        if (choices.isEmpty()) { lang.send(player, "bet.none-open"); return; }
+        ChoiceMenu.open(this, player, lang.plain(player, "bet-menu"), choices, 0);
+    }
+
+    private void chooseSide(Player player, RaceBets.Book book) {
+        List<ChoiceMenu.Choice> sides = new ArrayList<>();
+        for (String side : List.of("beat", "miss")) {
+            String label = lang.plain(player, "bet.side-" + side);
+            sides.add(new ChoiceMenu.Choice(org.bukkit.Material.GOLD_INGOT, label, () -> chooseStake(player, book, side, label)));
+        }
+        ChoiceMenu.open(this, player, book.riderName, sides, 0);
+    }
+
+    private void chooseStake(Player player, RaceBets.Book book, String side, String label) {
+        var amounts = betAmounts(getConfig().getDouble("betting.min", 10), getConfig().getDouble("betting.max", 1000), "");
+        java.util.function.Consumer<String> confirmStake = amount -> confirm(player, lang.plain(player, "bet-check",
+                "amount", amount, "rider", book.riderName, "side", label), () -> {
+            if (!canBet(player) || bets.book(book.rider) != book) { lang.send(player, "selection-changed"); return; }
+            bet(player, book.riderName, side, amount);
+        });
+        List<ChoiceMenu.Choice> choices = new ArrayList<>();
+        for (String amount : amounts) choices.add(new ChoiceMenu.Choice(org.bukkit.Material.GOLD_NUGGET, amount, () -> confirmStake.accept(amount)));
+        if (amounts.size() > 1) choices.add(new ChoiceMenu.Choice(org.bukkit.Material.NAME_TAG, lang.plain(player, "stake-menu"),
+                () -> {
+                    try {
+                        core.dialogs().prompt(host, player, lang.ref("stake-menu"), lang.ref("stake-menu"), amounts.getFirst(),
+                                confirmStake, () -> {}, Player::isOnline);
+                    } catch (RuntimeException | LinkageError unavailable) {
+                        lang.send(player, "bet.usage");
+                        chooseStake(player, book, side, label);
+                    }
+                }));
+        ChoiceMenu.open(this, player, lang.plain(player, "stake-menu"), choices, 0);
+    }
+
     /** Rider entered a start circle: open the book and tell players nearby. */
     void betsOpened(Player rider, Races.Course course) {
         if (!betsEnabled()) return;
+        RaceBets.Book previous = bets.book(rider.getUniqueId());
+        if (previous != null && !previous.course.equals(course.name())) refundRace(rider.getUniqueId());
         bets.open(rider.getUniqueId(), rider.getName(), course.name());
         double radius = Math.clamp(getConfig().getDouble("betting.announce-radius", 48), 4, 512);
         long best = best(course, rider.getUniqueId());
         for (Player other : rider.getWorld().getPlayers())
-            if (!other.equals(rider) && other.hasPermission("vystormpaddock.bet") && other.getLocation().distanceSquared(rider.getLocation()) <= radius * radius)
+            if (!other.equals(rider) && !muted(other, "bets") && other.hasPermission("vystormpaddock.bet") && other.getLocation().distanceSquared(rider.getLocation()) <= radius * radius)
                 core.compat().platform().sendMessage(other, lang.component(other, "bet.open", "rider", rider.getName(), "course", course.name(), "target", target(other, best)));
+    }
+
+    static boolean muted(Player player, String kind) {
+        return player.getPersistentDataContainer().has(new org.bukkit.NamespacedKey("vystormpaddock", "mute_" + kind), org.bukkit.persistence.PersistentDataType.BYTE);
+    }
+
+    private void toggleAlerts(Player player, String kind) {
+        var key = new org.bukkit.NamespacedKey("vystormpaddock", "mute_" + kind);
+        if (muted(player, kind)) player.getPersistentDataContainer().remove(key);
+        else player.getPersistentDataContainer().set(key, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+        lang.send(player, "alerts-setting", "state", muted(player, kind) ? "✗" : "✓");
     }
 
     /** The run started: no more bets. */
     void betsLocked(Player rider, Races.Course course) {
+        RaceBets.Book waiting = bets.book(rider.getUniqueId());
+        if (waiting != null && !waiting.course.equals(course.name())) { refundRace(rider.getUniqueId()); return; }
         RaceBets.Book book = bets.lock(rider.getUniqueId(), best(course, rider.getUniqueId()));
         if (book == null) return;
         var economy = economy();
@@ -773,18 +1016,8 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (!book.locked) { refund(book, "bet.refund"); return; }
         RaceBets.Side winner = RaceBets.outcome(book.target, millis);
         Map<UUID, Double> pay = RaceBets.payouts(book.bets, winner, houseCut());
-        var economy = economy();
         logBets(book, millis, winner, pay);
-        for (RaceBets.Bet bet : book.bets) {
-            Double amount = pay.get(bet.bettor());
-            Player p = Bukkit.getPlayer(bet.bettor());
-            if (amount != null && amount > 0) {
-                boolean paid = economy != null && economy.deposit(Bukkit.getOfflinePlayer(bet.bettor()), amount).successful();
-                if (!paid) getLogger().warning("Race bet payout of " + amount + " to " + bet.name() + " failed");
-                if (p != null) lang.send(p, bet.side() == winner ? "bet.won" : "bet.returned", "rider", book.riderName, "amount", economy == null ? String.valueOf(amount) : economy.format(amount));
-                pay.remove(bet.bettor());
-            } else if (p != null) lang.send(p, "bet.lost", "rider", book.riderName);
-        }
+        settle(book, pay, book.oneSided() ? "bet.returned" : "bet.won");
     }
 
     /** Writes every settled bet to data/bet-log.csv and tells admins online about bets that look arranged. Nothing is blocked. */
@@ -792,17 +1025,21 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (!getConfig().getBoolean(Feature.BET_LOG.path, true)) return;
         long now = System.currentTimeMillis();
         StringBuilder lines = new StringBuilder();
+        List<String> alerts = new ArrayList<>();
         for (RaceBets.Bet bet : book.bets) {
             boolean party;
             try { party = core.parties().sameParty(book.rider, bet.bettor()); } catch (RuntimeException none) { party = false; }
-            String flag = RaceBets.suspicion(bet, winner, millis, party);
             double payout = pay.getOrDefault(bet.bettor(), 0.0);
+            String flag = payout > bet.amount() ? RaceBets.suspicion(bet, winner, millis, party) : "";
             lines.append(RaceBets.logLine(now, book, millis, winner, bet, payout, flag)).append(System.lineSeparator());
-            if (flag.isEmpty()) continue;
-            String amount = String.format(java.util.Locale.ROOT, "%.2f", bet.amount());
-            getLogger().warning("Race bet looks arranged (" + flag + "): " + bet.name() + " bet " + amount + " that " + book.riderName + " misses on " + book.course);
+            if (!flag.isEmpty()) alerts.add(String.format(Locale.ROOT, "%s (%s): %.2f → %.2f (+%.2f)",
+                    bet.name(), flag, bet.amount(), payout, payout - bet.amount()));
+        }
+        if (!alerts.isEmpty()) {
+            String details = String.join(", ", alerts);
+            getLogger().warning("Race bet review " + book.course + " / " + book.riderName + ": " + details);
             for (Player admin : Bukkit.getOnlinePlayers()) if (admin.hasPermission("vystormpaddock.admin"))
-                lang.send(admin, "bet.suspicious-" + flag, "player", bet.name(), "rider", book.riderName, "course", book.course, "amount", amount);
+                lang.send(admin, "bet-review", "course", book.course, "rider", book.riderName, "details", details);
         }
         try {
             java.nio.file.Path file = getDataFolder().toPath().resolve("data").resolve("bet-log.csv");
@@ -818,19 +1055,71 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (book != null && !book.locked) refund(bets.remove(rider), "bet.refund");
     }
 
-    void refundRace(UUID rider) { refund(bets.remove(rider), "bet.refund"); }
+    void notifyRaceEnd(UUID id, String course) {
+        Player rider = Bukkit.getPlayer(id);
+        if (rider != null) lang.send(rider, "race-cancelled", "course", course);
+    }
 
-    void betsRefundAll() { for (RaceBets.Book book : bets.books()) refund(bets.remove(book.rider), "bet.refund"); }
+    void refundRace(UUID rider) { refund(bets.remove(rider), "bet.returned"); }
+
+    void refundBoundary(UUID rider) { refund(bets.remove(rider), "boundary-refund"); }
+
+    void betsRefundAll() { for (RaceBets.Book book : bets.books()) refund(bets.remove(book.rider), "bet.returned"); }
 
     private void refund(RaceBets.Book book, String key) {
-        if (book == null) return;
-        var economy = economy();
-        RaceBets.refunds(book.bets).forEach((id, amount) -> {
-            boolean paid = economy != null && economy.deposit(Bukkit.getOfflinePlayer(id), amount).successful();
-            if (!paid) getLogger().warning("Race bet refund of " + amount + " to " + id + " failed");
-            Player p = Bukkit.getPlayer(id);
-            if (p != null && lang != null) lang.send(p, key, "rider", book.riderName, "amount", economy == null ? String.valueOf(amount) : economy.format(amount));
-        });
+        if (book != null) settle(book, RaceBets.refunds(book.bets), key);
+    }
+
+    private Payments payments;
+
+    private void paymentError(IOException failure) {
+        payments = null;
+        getLogger().log(Level.SEVERE, "Payments paused. Check payments.yml and Vault history before restarting.", failure);
+    }
+
+    private void settle(RaceBets.Book book, Map<UUID, Double> amounts, String receipt) {
+        if (payments == null || book.bets.isEmpty()) return;
+        try {
+            payments.settle(book.rider, book.course, amounts, receipt);
+            retryPayments(false);
+        } catch (IOException failure) { paymentError(failure); }
+    }
+
+    private boolean paying;
+
+    void retryPayments(boolean remind) {
+        if (paying || payments == null || payments.entries().isEmpty()) return;
+        paying = true;
+        try {
+            var vault = economy();
+            var provider = vault == null ? null : vault.economySnapshot();
+            for (var item : payments.entries().entrySet()) {
+                UUID ref = item.getKey();
+                Payments.Entry row = item.getValue();
+                if (row.state() == Payments.State.HELD) continue;
+                if (row.state() == Payments.State.REVIEW || provider == null || !row.provider().equals(provider.economyName())) {
+                    if (remind) getLogger().warning("Unresolved payment " + ref + " for " + row.player() + " (" + row.amount() + ", " + row.provider() + ", " + row.operation() + ")");
+                    continue;
+                }
+                if (row.state() != Payments.State.CREDITED) {
+                    payments.review(ref, "credit " + row.receipt());
+                    if (row.amount() > 0 && !provider.deposit(Bukkit.getOfflinePlayer(row.player()), row.amount()).successful()) {
+                        payments.state(ref, Payments.State.DUE);
+                        if (remind) getLogger().warning("Vault refused payment " + ref + " for " + row.player());
+                        continue;
+                    }
+                    payments.state(ref, Payments.State.CREDITED);
+                }
+                Player player = Bukkit.getPlayer(row.player());
+                String rider = Bukkit.getOfflinePlayer(row.rider()).getName();
+                Object[] values = {"rider", rider == null ? row.course() : rider, "amount", provider.format(row.amount()), "stake", provider.format(row.stake()), "course", row.course()};
+                if (player == null) core.message().inbox().send(host, row.player(), row.receipt(), values);
+                else lang.send(player, row.receipt(), values);
+                payments.remove(ref);
+            }
+        } catch (IOException failure) { paymentError(failure); }
+        catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Payment processing interrupted. Check the retained references.", failure); }
+        finally { paying = false; }
     }
 
     /** {@code /paddock bet [rider beat|miss amount]}: without arguments lists open books. */
@@ -844,8 +1133,11 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (riderName == null) {
             List<RaceBets.Book> open = bets.books().stream().filter(b -> !b.locked).toList();
             if (open.isEmpty()) { lang.send(player, "bet.none-open"); return; }
-            for (RaceBets.Book b : open) lang.send(player, "bet.row", "rider", b.riderName, "course", b.course, "pool", economy.format(b.pool()),
+            for (RaceBets.Book b : open) {
+                if (b.oneSided()) lang.send(player, "pool-refundable");
+                lang.send(player, "bet.row", "rider", b.riderName, "course", b.course, "pool", economy.format(b.pool()),
                     "beat", String.format(java.util.Locale.ROOT, "%.2f", b.odds(RaceBets.Side.BEAT, cut)), "miss", String.format(java.util.Locale.ROOT, "%.2f", b.odds(RaceBets.Side.MISS, cut)));
+            }
             return;
         }
         Player rider = Bukkit.getPlayerExact(riderName);
@@ -861,12 +1153,23 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         double min = Math.max(0.01, getConfig().getDouble("betting.min", 10)), max = Math.max(min, getConfig().getDouble("betting.max", 1000));
         String code = bets.check(rider.getUniqueId(), player.getUniqueId(), amount, min, max, Math.clamp(getConfig().getInt("betting.max-bets", 20), 1, 200));
         if (!code.equals("ok")) { lang.send(player, "bet.error-" + code, "rider", rider.getName(), "min", economy.format(min), "max", economy.format(max)); return; }
-        if (!economy.has(player, amount) || !economy.withdraw(player, amount).successful()) { lang.send(player, "bet.error-money"); return; }
+        if (payments == null) { lang.send(player, "failed"); return; }
+        var bound = economy.economySnapshot();
+        if (!bound.has(player, amount)) { lang.send(player, "bet.error-money"); return; }
+        try {
+            UUID ref = payments.prepare(player.getUniqueId(), rider.getUniqueId(), bets.book(rider.getUniqueId()).course, amount, bound.economyName());
+            if (!bound.withdraw(player, amount).successful()) {
+                payments.remove(ref);
+                lang.send(player, "bet.error-money");
+                return;
+            }
+            payments.held(ref);
+        } catch (IOException failure) { paymentError(failure); lang.send(player, "failed"); return; }
         bets.place(rider.getUniqueId(), new RaceBets.Bet(player.getUniqueId(), player.getName(), side, amount));
         RaceBets.Book book = bets.book(rider.getUniqueId());
+        if (book.oneSided()) lang.send(player, "pool-refundable");
         lang.send(player, "bet.placed", "amount", economy.format(amount), "rider", rider.getName(), "side", lang.plain(player, side == RaceBets.Side.BEAT ? "bet.side-beat" : "bet.side-miss"),
                 "odds", String.format(java.util.Locale.ROOT, "%.2f", book.odds(side, cut)));
-        lang.send(rider, "bet.on-you", "player", player.getName(), "pool", economy.format(book.pool()));
     }
 
     // ---- animal trade ----
@@ -874,6 +1177,8 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     private final TradeOffers offers = new TradeOffers();
 
     boolean tradeEnabled() { return on(Feature.TRADE) && getConfig().getBoolean(Feature.TRADE.path, true); }
+
+    boolean hasEconomy() { return economy() != null; }
 
     private Vystorm.vystorm_core._integrations.vault.VaultInterface economy() {
         try { var vault = core.vault(); return vault != null && vault.isEconomyAvailable() ? vault : null; }
@@ -888,6 +1193,8 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (!seller.getUniqueId().equals(claims.owner(horse))) { lang.send(seller, "trade.not-owner"); return; }
         Player buyer = buyerName == null ? null : Bukkit.getPlayerExact(buyerName);
         if (buyer == null || !seller.canSee(buyer)) { lang.send(seller, "trade.buyer-offline", "player", buyerName == null ? "?" : buyerName); return; }
+        if (Claims.pet(horse)) { lang.send(seller, "pet-managed"); return; }
+        if (!buyer.hasPermission("vystormpaddock.trade")) { lang.send(seller, "trade-permission", "player", buyer.getName()); return; }
         if (buyer.equals(seller)) { lang.send(seller, "trade.self"); return; }
         if (!buyer.hasPermission("vystormpaddock.use")) { lang.send(seller, "trade.buyer-no-permission", "player", buyer.getName()); return; }
         Double price = TradeOffers.price(priceText);
@@ -895,55 +1202,103 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         var economy = economy();
         if (price > 0 && economy == null) { lang.send(seller, "trade.no-economy"); return; }
         int seconds = Math.clamp(getConfig().getInt("trade.offer-seconds", 120), 15, 3600);
-        offers.put(new TradeOffers.Offer(seller.getUniqueId(), seller.getName(), buyer.getUniqueId(), horse.getUniqueId(), name(horse), price,
-                System.currentTimeMillis() + seconds * 1000L));
+        var offer = new TradeOffers.Offer(seller.getUniqueId(), seller.getName(), buyer.getUniqueId(), horse.getUniqueId(), name(horse), price,
+                System.currentTimeMillis() + seconds * 1000L);
+        offers.put(offer);
         String shown = price > 0 ? economy.format(price) : lang.plain(buyer, "trade.free");
-        lang.send(seller, "trade.offered", "name", name(horse), "player", buyer.getName(), "price", price > 0 ? economy.format(price) : lang.plain(seller, "trade.free"));
-        core.compat().platform().sendMessage(buyer, lang.component(buyer, "trade.incoming", "player", seller.getName(), "name", name(horse),
-                "type", horse.getType().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '), "price", shown, "seconds", seconds)
+        lang.send(seller, "trade.offered", "name", name(seller, horse), "player", buyer.getName(), "price", price > 0 ? economy.format(price) : lang.plain(seller, "trade.free"));
+        core.compat().platform().sendMessage(buyer, lang.component(buyer, "trade.incoming", "player", seller.getName(), "name", name(buyer, horse),
+                "type", StableMenu.label(lang, buyer, horse.getType().name()), "price", shown, "seconds", seconds)
                 .append(net.kyori.adventure.text.Component.space())
-                .append(lang.component(buyer, "trade.accept-button").clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/paddock accept")))
+                .append(lang.component(buyer, "trade.accept-button").clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/paddock accept " + offer.id())))
                 .append(net.kyori.adventure.text.Component.space())
-                .append(lang.component(buyer, "trade.decline-button").clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/paddock decline"))));
+                .append(lang.component(buyer, "trade.decline-button").clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/paddock decline " + offer.id()))));
     }
 
     /** {@code /paddock accept}: takes the open offer, pays the price through Vault and moves the claim. */
-    void accept(Player buyer) {
+    void accept(Player buyer) { accept(buyer, null); }
+
+    void accept(Player buyer, String id) {
         if (!tradeEnabled()) { lang.send(buyer, "feature-off"); return; }
+        if (!buyer.hasPermission("vystormpaddock.use") || !buyer.hasPermission("vystormpaddock.trade")) { lang.send(buyer, "denied"); return; }
         long now = System.currentTimeMillis();
-        var open = offers.take(buyer.getUniqueId(), now);
-        if (open.isEmpty()) { lang.send(buyer, "trade.none"); return; }
+        var open = offers.peek(buyer.getUniqueId(), now).filter(o -> id == null || o.id().toString().equals(id));
+        if (open.isEmpty()) { lang.send(buyer, id == null ? "trade.none" : "offer-stale"); return; }
         TradeOffers.Offer offer = open.get();
         org.bukkit.entity.Entity entity = Bukkit.getEntity(offer.animal());
-        if (!(entity instanceof AbstractHorse horse) || !horse.isValid() || !offer.seller().equals(claims.owner(horse))) { lang.send(buyer, "trade.gone", "name", offer.animalName()); return; }
+        if (!(entity instanceof AbstractHorse horse) || !horse.isValid() || !offer.seller().equals(claims.owner(horse))) { offers.take(buyer.getUniqueId(), now, id); lang.send(buyer, "trade.gone", "name", offer.animalName()); return; }
+        if (Claims.pet(horse)) { offers.take(buyer.getUniqueId(), now, id); lang.send(buyer, "pet-managed"); return; }
+        UUID paidSale = null;
         if (offer.price() > 0) {
             var economy = economy();
             if (economy == null) { lang.send(buyer, "trade.no-economy"); return; }
             var bound = economy.economySnapshot();
             if (!bound.has(buyer, offer.price())) { lang.send(buyer, "trade.too-poor", "price", bound.format(offer.price())); return; }
-            var paid = bound.withdraw(buyer, offer.price());
-            if (!paid.successful()) { lang.send(buyer, "trade.payment-failed"); return; }
-            var received = bound.deposit(Bukkit.getOfflinePlayer(offer.seller()), offer.price());
-            if (!received.successful()) {
-                var refund = bound.deposit(buyer, offer.price());
-                if (!refund.successful()) getLogger().severe("Animal trade: refund of " + offer.price() + " to " + buyer.getName() + " failed; manual review required.");
-                lang.send(buyer, "trade.payment-failed");
-                return;
-            }
+            if (payments == null) { lang.send(buyer, "failed"); return; }
+            try {
+                UUID ref = payments.prepare(buyer.getUniqueId(), offer.seller(), offer.animalName(), offer.price(), bound.economyName());
+                if (offers.take(buyer.getUniqueId(), System.currentTimeMillis(), offer.id().toString()).isEmpty()) {
+                    payments.remove(ref);
+                    lang.send(buyer, "offer-stale");
+                    return;
+                }
+                if (!bound.withdraw(buyer, offer.price()).successful()) {
+                    offers.restore(offer);
+                    payments.remove(ref);
+                    lang.send(buyer, "trade.payment-failed");
+                    return;
+                }
+                payments.review(ref, "pay seller for " + offer.animal());
+                if (!bound.deposit(Bukkit.getOfflinePlayer(offer.seller()), offer.price()).successful()) {
+                    payments.tradeRefund(ref);
+                    payments.review(ref, "refund buyer for " + offer.animal());
+                    if (!bound.deposit(buyer, offer.price()).successful()) {
+                        payments.tradeRefund(ref);
+                        lang.send(buyer, "payment-pending", "id", ref.toString());
+                        getLogger().severe("Animal sale refund pending: " + ref);
+                    } else {
+                        offers.restore(offer);
+                        payments.remove(ref);
+                        lang.send(buyer, "trade.payment-failed");
+                    }
+                    return;
+                }
+                paidSale = ref;
+            } catch (IOException failure) { paymentError(failure); lang.send(buyer, "failed"); return; }
         }
+        horse.setOwner(buyer);
         claims.claim(horse, buyer);
-        offers.forgetAnimal(horse.getUniqueId());
+        if (paidSale != null) {
+            try { payments.remove(paidSale); } catch (IOException failure) { paymentError(failure); }
+        }
+        herdBook.forget(offer.seller(), horse.getUniqueId());
+        herdBook.seen(horse);
+        offers.take(buyer.getUniqueId(), now, offer.id().toString());
+        invalidateOffers(horse.getUniqueId());
         String price = offer.price() > 0 && economy() != null ? economy().format(offer.price()) : lang.plain(buyer, "trade.free");
         lang.send(buyer, "trade.bought", "name", offer.animalName(), "player", offer.sellerName(), "price", price);
+        Location at = horse.getLocation();
+        core.compat().platform().sendMessage(buyer, lang.component(buyer, "trade-location", "world", at.getWorld().getName(), "place", coords(at))
+                .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/paddock herd track " + horse.getUniqueId())));
         Player seller = Bukkit.getPlayer(offer.seller());
         if (seller != null) lang.send(seller, "trade.sold", "name", offer.animalName(), "player", buyer.getName(), "price", price);
-        else core.message().inbox().send(this, offer.seller(), "trade.sold-inbox", "name", offer.animalName(), "player", buyer.getName(), "price", price);
+        else core.message().inbox().send(host, offer.seller(), "trade.sold-inbox", "name", offer.animalName(), "player", buyer.getName(), "price", price);
     }
 
-    void decline(Player buyer) {
+    private void invalidateOffers(UUID animal) {
+        for (TradeOffers.Offer offer : offers.forgetAnimal(animal)) {
+            if (offer.until() < System.currentTimeMillis()) continue;
+            Player buyer = Bukkit.getPlayer(offer.buyer());
+            if (buyer != null) lang.send(buyer, "trade.gone", "name", offer.animalName());
+        }
+    }
+
+    void decline(Player buyer) { decline(buyer, null); }
+
+    void decline(Player buyer, String id) {
         if (!tradeEnabled()) { lang.send(buyer, "feature-off"); return; }
-        var open = offers.take(buyer.getUniqueId(), System.currentTimeMillis());
-        if (open.isEmpty()) { lang.send(buyer, "trade.none"); return; }
+        var open = offers.take(buyer.getUniqueId(), System.currentTimeMillis(), id);
+        if (open.isEmpty()) { lang.send(buyer, id == null ? "trade.none" : "offer-stale"); return; }
         lang.send(buyer, "trade.declined", "name", open.get().animalName());
         Player seller = Bukkit.getPlayer(open.get().seller());
         if (seller != null) lang.send(seller, "trade.declined-seller", "name", open.get().animalName(), "player", buyer.getName());
@@ -979,7 +1334,7 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
             return;
         }
         claims.claim(horse, player);
-        lang.send(player, "claimed", "name", name(horse));
+        lang.send(player, "claimed", "name", name(player, horse));
         herdBook.seen(horse);
     }
 
@@ -987,9 +1342,42 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         if (off(player, Feature.CLAIMS)) return;
         AbstractHorse horse = ownTarget(player);
         if (horse == null) return;
-        herdBook.forget(claims.owner(horse), horse.getUniqueId());
-        claims.release(horse);
-        lang.send(player, "released", "name", name(horse));
+        UUID owner = claims.owner(horse);
+        confirm(player, lang.plain(player, "release-check", "name", name(player, horse)), () -> {
+            if (off(player, Feature.CLAIMS) || !player.hasPermission("vystormpaddock.use")) return;
+            AbstractHorse current = ownTarget(player);
+            if (current == null || !horse.getUniqueId().equals(current.getUniqueId()) || !owner.equals(claims.owner(current))) {
+                lang.send(player, "selection-changed");
+                return;
+            }
+            invalidateOffers(current.getUniqueId());
+            herdBook.forget(owner, current.getUniqueId());
+            claims.release(current);
+            lang.send(player, "released", "name", name(player, current));
+        });
+    }
+
+    void confirm(Player player, String message, Runnable apply) {
+        try {
+            core.dialogs().confirm(host, player, lang.ref("confirm-title"), message, apply, () -> {}, Player::isOnline);
+        } catch (RuntimeException | LinkageError unavailable) {
+            ChoiceMenu.open(this, player, lang.plain(player, "confirm-title"), List.of(
+                    new ChoiceMenu.Choice(org.bukkit.Material.LIME_DYE, message, apply),
+                    new ChoiceMenu.Choice(org.bukkit.Material.BARRIER, lang.plain(player, "riders-close-item"), player::closeInventory)), 0);
+        }
+    }
+
+    void revokeHerd(Player owner, String name) {
+        if (off(owner, Feature.TRUST)) return;
+        OfflinePlayer other = core.compat().platform().getOfflinePlayerIfCached(name);
+        if (other == null) { lang.send(owner, "unknown-player", "player", name); return; }
+        confirm(owner, lang.plain(owner, "revoke-herd", "player", name), () -> {
+            if (!owner.hasPermission("vystormpaddock.use") || off(owner, Feature.TRUST)) return;
+            try {
+                claims.revokeAll(owner.getUniqueId(), other.getUniqueId());
+                lang.send(owner, "untrusted", "player", name, "name", lang.plain(owner, "vmenu-herd"));
+            } catch (IOException failure) { getLogger().log(Level.WARNING, "Could not revoke herd access", failure); lang.send(owner, "failed"); }
+        });
     }
 
     void trust(Player player, String[] args, boolean add) {
@@ -1017,8 +1405,10 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     /** Adds or removes one trusted rider of a horse whose owner (or a bypass admin) was checked by the caller. */
     Msg trustMsg(AbstractHorse horse, UUID other, String otherName, boolean add) {
         Set<UUID> trusted = claims.trusted(horse);
+        boolean newGrant = !trusted.contains(other);
         if (add) trusted.add(other);
         else trusted.remove(other);
+        if (!add || newGrant) claims.setRidingGrant(horse, other, add);
         claims.trusted(horse, trusted);
         return new Msg(true, add ? "trusted" : "untrusted", "player", otherName, "name", name(horse));
     }
@@ -1044,24 +1434,29 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     /** The horse a player's trusted riders menu was last opened for (the chest of a Core before 0.71.0 gets no argument). */
     private final Map<UUID, String> riderTargets = new HashMap<>();
 
+    final Map<UUID, Integer> riderPages = new HashMap<>();
+
     String riderTarget(Player player) { return riderTargets.getOrDefault(player.getUniqueId(), ""); }
 
     /** Opens the trusted riders menu of a horse: as a screen when the player can get one, else as the chest. */
     void openRiders(Player player, String horseId) {
         if (!ridersAllowed(player)) { lang.send(player, on(Feature.TRUST) ? "denied" : "feature-off"); return; }
-        riderTargets.put(player.getUniqueId(), horseId);
+        if (!horseId.equals(riderTargets.put(player.getUniqueId(), horseId))) riderPages.remove(player.getUniqueId());
         if (panels != null && panels.openRiders(player, horseId)) return;
         RidersChest.open(this, player, horseId);
     }
 
     @EventHandler
-    public void forgetRiderTarget(org.bukkit.event.player.PlayerQuitEvent event) { riderTargets.remove(event.getPlayer().getUniqueId()); }
+    public void forgetRiderTarget(org.bukkit.event.player.PlayerQuitEvent event) {
+        riderTargets.remove(event.getPlayer().getUniqueId());
+        riderPages.remove(event.getPlayer().getUniqueId());
+    }
 
     /** "Trust a player" without the player picker: a typed name in a Core text prompt, then the riders menu again. */
     void promptRider(Player player, String horseId) {
         try {
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof RidersChest) player.closeInventory();
-            core.dialogs().prompt(this, player, lang.ref("riders-prompt-title"), lang.ref("riders-prompt"), "",
+            core.dialogs().prompt(host, player, lang.ref("riders-prompt-title"), lang.ref("riders-prompt"), "",
                     text -> {
                         if (!text.isBlank()) {
                             AbstractHorse horse = ridersAllowed(player) ? ownedHorse(player, horseId) : null;
@@ -1090,53 +1485,84 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         List<String> names = new ArrayList<>();
         for (UUID id : claims.trusted(horse)) {
             String trustedName = Bukkit.getOfflinePlayer(id).getName();
-            names.add(trustedName == null ? id.toString().substring(0, 8) : trustedName);
+            String grant = claims.ridingOnly(horse, id) ? "ride-rights" : "legacy-rights";
+            names.add((trustedName == null ? id.toString().substring(0, 8) : trustedName) + " (" + lang.plain(player, grant) + ")");
         }
-        lang.send(player, "info", "name", name(horse), "owner", owner, "trusted", names.isEmpty() ? "-" : String.join(", ", names), "stats", stats(horse));
+        lang.send(player, "info", "name", name(player, horse), "owner", owner, "trusted", names.isEmpty() ? "-" : String.join(", ", names), "stats", stats(player, horse));
         String[] parents = claims.parents(horse);
-        if (on(Feature.BREEDING)) lang.send(player, "info-breeding", "rating", Integer.toString(rating(attribute(horse, core.compat().server().attribute("MOVEMENT_SPEED", "GENERIC_MOVEMENT_SPEED")), attribute(horse, core.compat().server().attribute("JUMP_STRENGTH", "GENERIC_JUMP_STRENGTH")), attribute(horse, core.compat().server().attribute("MAX_HEALTH", "GENERIC_MAX_HEALTH")))),
+        if (on(Feature.BREEDING)) lang.send(player, "info-breeding", "rating", Integer.toString(breedingRating(horse)),
                 "sire", parents == null ? "-" : parents[0], "dam", parents == null ? "-" : parents[1], "generation", Integer.toString(claims.generation(horse)));
     }
 
-    void store(Player player) {
-        if (off(player, Feature.STABLE)) return;
-        if (!flags().allowedOrTell(Key.STABLE_STORE, player, player.getLocation())) return;
+    void store(Player player) { store(player, null); }
+
+    boolean store(Player player, UUID expected) { return store(player, expected, false); }
+
+    private boolean store(Player player, UUID expected, boolean overrideOffline) {
+        if (off(player, Feature.STABLE)) return false;
+        if (!flags().allowedOrTell(Key.STABLE_STORE, player, player.getLocation())) return false;
+        if (!player.hasPermission("vystormpaddock.use")) { lang.send(player, "denied"); return false; }
         AbstractHorse horse = ownTarget(player);
-        if (horse == null) return;
-        if (Claims.pet(horse)) { lang.send(player, "pet-managed"); return; }
+        if (horse == null) return false;
+        if (expected != null && !expected.equals(horse.getUniqueId())) { lang.send(player, "selection-changed"); return false; }
+        if (Claims.pet(horse)) { lang.send(player, "pet-managed"); return false; }
         UUID owner = claims.owner(horse);
         try {
             List<Stable.Stored> animals = stable.list(owner);
             Player ownerOnline = Bukkit.getPlayer(owner);
-            int limit = slots(ownerOnline != null ? ownerOnline : player);
-            if (animals.size() >= limit) { lang.send(player, "stable-full", "max", Integer.toString(limit)); return; }
-            horse.eject();
-            horse.setLeashHolder(null);
-            byte[] data = core.compat().storage().serializeEntity(horse);
-            animals.add(new Stable.Stored(UUID.randomUUID().toString().substring(0, 8), name(horse), horse.getType().name(), System.currentTimeMillis(), data));
-            stable.save(owner, animals);
+            boolean offline = ownerOnline == null && !owner.equals(player.getUniqueId());
+            if (offline && (!overrideOffline || !player.hasPermission("vystormpaddock.bypass"))) {
+                lang.send(player, "offline-capacity");
+                return false;
+            }
+            int limit = offline ? Math.max(defaultSlots, animals.size() + 1) : slots(ownerOnline != null ? ownerOnline : player);
+            if (animals.size() >= limit) { lang.send(player, "stable-full", "max", Integer.toString(limit)); return false; }
+            List<Entity> passengers = horse.getPassengers();
+            if (passengers.stream().anyMatch(passenger -> !passenger.equals(player))) { lang.send(player, "mount-occupied"); return false; }
+            Entity leash = horse.isLeashed() ? horse.getLeashHolder() : null;
+            try {
+                horse.eject();
+                if (!horse.getPassengers().isEmpty()) throw new IOException("Could not dismount before storage");
+                if (leash != null && !horse.setLeashHolder(null)) throw new IOException("Could not detach leash before storage");
+                byte[] data = core.compat().storage().serializeEntity(horse);
+                animals.add(new Stable.Stored(UUID.randomUUID().toString().substring(0, 8), name(horse), horse.getType().name(), System.currentTimeMillis(), data, horse.getCustomName() == null));
+                stable.save(owner, animals);
+            } catch (IOException | RuntimeException failure) {
+                for (Entity passenger : passengers) if (!horse.getPassengers().contains(passenger)) horse.addPassenger(passenger);
+                if (leash != null) horse.setLeashHolder(leash);
+                throw failure;
+            }
             Location at = horse.getLocation();
             horse.remove();
+            invalidateOffers(horse.getUniqueId());
+            if (offline) getLogger().info("Offline stable capacity override by " + player.getUniqueId() + " for " + owner + ", animal " + horse.getUniqueId());
             herdBook.forget(owner, horse.getUniqueId());
             at.getWorld().playSound(at, Sound.ENTITY_HORSE_GALLOP, 0.8f, 1.1f);
-            lang.send(player, "stored", "name", name(horse), "count", Integer.toString(animals.size()), "max", Integer.toString(limit));
+            lang.send(player, "stored", "name", name(player, horse), "count", Integer.toString(animals.size()), "max", Integer.toString(limit));
+            return true;
         } catch (IOException | RuntimeException failure) {
             getLogger().log(Level.WARNING, "Could not store animal for " + player.getName(), failure);
             lang.send(player, "failed");
+            return false;
         }
+    }
+
+    private void showUnavailable(Player player) throws IOException {
+        for (String item : stable.unavailable(player.getUniqueId())) lang.send(player, "stable-unavailable", "id", item);
     }
 
     void list(Player player) {
         if (off(player, Feature.STABLE)) return;
         try {
             List<Stable.Stored> animals = stable.list(player.getUniqueId());
+            showUnavailable(player);
             lang.send(player, "list-header", "count", Integer.toString(animals.size()), "max", Integer.toString(slots(player)));
             for (int i = 0; i < animals.size(); i++) {
                 Stable.Stored animal = animals.get(i);
-                core.compat().platform().sendMessage(player, lang.component(player, "list-entry", "number", Integer.toString(i + 1), "name", animal.name(),
+                core.compat().platform().sendMessage(player, lang.component(player, "list-entry", "number", Integer.toString(i + 1), "name", StableMenu.name(lang, player, animal),
                                 "type", animal.type().toLowerCase(Locale.ROOT).replace('_', ' '))
-                        .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/paddock summon " + (i + 1)))
-                        .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(lang.component(player, "list-hover", "name", animal.name()))));
+                        .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/paddock summon --id " + animal.id()))
+                        .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(lang.component(player, "list-hover", "name", StableMenu.name(lang, player, animal)))));
             }
             if (animals.isEmpty()) lang.send(player, "list-empty");
         } catch (IOException failure) {
@@ -1152,7 +1578,6 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
     private void summon(Player player, String[] args, String id, boolean fromMenu) {
         if (off(player, Feature.STABLE)) return;
         if (!flags().allowedOrTell(Key.STABLE_SUMMON, player, player.getLocation())) return;
-        if (fromMenu) player.closeInventory();
         if (!player.hasPermission("vystormpaddock.use")) { lang.send(player, "denied"); return; }
         if (id == null && args.length < 2) {
             // no argument: a single stabled animal comes right away, several open the stable menu
@@ -1177,21 +1602,29 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
         try {
             List<Stable.Stored> animals = stable.list(player.getUniqueId());
             Stable.Stored chosen = id == null ? Stable.find(animals, String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)))
-                    : animals.stream().filter(animal -> animal.id().equals(id)).findFirst().orElse(null);
-            if (chosen == null) { lang.send(player, "not-in-stable"); return; }
+                    : Stable.byId(animals, id);
+            if (chosen == null) {
+                String query = id == null ? String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)) : "";
+                if (id == null && Stable.named(animals, query).size() > 1) {
+                    if (on(Feature.STABLE_MENU)) openStable(player, query, 0); else list(player);
+                } else lang.send(player, "not-in-stable");
+                return;
+            }
             // Reject incompatible entity data before removing the stored animal (e.g. after a server downgrade).
             Entity entity = core.compat().storage().deserializeEntity(chosen.data(), player.getWorld());
-            Location at = player.getLocation().add(player.getLocation().getDirection().setY(0).normalize().multiply(1.5));
-            at.setY(player.getLocation().getY());
+            boolean ride = mountOnSummon && entity instanceof AbstractHorse summoned && summoned.getInventory().getSaddle() != null;
+            Location at = landing(player.getLocation(), entity, ride);
+            if (at == null) { lang.send(player, "no-landing"); return; }
             if (!stable.release(player.getUniqueId(), animals, chosen,
                     () -> core.compat().storage().spawnAt(entity, at), entity::isInWorld)) {
                 lang.send(player, "failed");
                 return;
             }
+            if (fromMenu) player.closeInventory();
             lastSummon.put(player.getUniqueId(), now);
             at.getWorld().playSound(at, Sound.ENTITY_HORSE_AMBIENT, 1f, 1f);
             if (entity instanceof AbstractHorse back) herdBook.seen(back);
-            if (mountOnSummon && entity instanceof AbstractHorse summoned && summoned.getInventory().getSaddle() != null) summoned.addPassenger(player);
+            if (ride) entity.addPassenger(player);
             at.getWorld().spawnParticle(org.bukkit.Particle.CLOUD, at.clone().add(0, 0.8, 0), 12, 0.4, 0.4, 0.4, 0.02);
             double healed = 0;
             if (entity instanceof org.bukkit.entity.LivingEntity living && !living.isDead()) {
@@ -1199,8 +1632,8 @@ public final class PaddockPlugin extends JavaPlugin implements Listener {
                 double after = restedHealth(before, max, now - chosen.storedAt(), stableRestMillis);
                 if (after > before) { living.setHealth(after); healed = after - before; }
             }
-            if (healed >= 1) lang.send(player, "summoned-healed", "name", chosen.name(), "hearts", String.format(Locale.ROOT, "%.1f", healed / 2));
-            else lang.send(player, "summoned", "name", chosen.name());
+            if (healed >= 1) lang.send(player, "summoned-healed", "name", StableMenu.name(lang, player, chosen), "hearts", String.format(Locale.ROOT, "%.1f", healed / 2));
+            else lang.send(player, "summoned", "name", StableMenu.name(lang, player, chosen));
         } catch (IOException | RuntimeException failure) {
             getLogger().log(Level.WARNING, "Could not summon animal for " + player.getName(), failure);
             lang.send(player, "failed");

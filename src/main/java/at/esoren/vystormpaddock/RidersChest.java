@@ -30,6 +30,7 @@ final class RidersChest implements InventoryHolder {
     private String horseId;
     private List<Riders.Rider> riders = List.of();
     private UUID armed;
+    private ChestPage<Riders.Rider> page;
 
     @Override public Inventory getInventory() { return inventory; }
 
@@ -43,7 +44,9 @@ final class RidersChest implements InventoryHolder {
         PlatformCompatInterface platform = plugin.core().compat().platform();
         RidersChest holder = new RidersChest();
         holder.horseId = horseId;
-        holder.riders = view.riders().subList(0, Math.min(ROWS, view.riders().size()));
+        holder.page = ChestPage.of(view.riders(), plugin.riderPages.getOrDefault(player.getUniqueId(), 0));
+        plugin.riderPages.put(player.getUniqueId(), holder.page.number());
+        holder.riders = holder.page.entries();
         holder.armed = armed;
         Inventory inventory = platform.createInventory(holder, 54, lang.component(player, "riders-chest-title", "name", view.horse()));
         holder.inventory = inventory;
@@ -54,6 +57,8 @@ final class RidersChest implements InventoryHolder {
                     marked ? "riders-armed-lore" : "riders-item-lore", "player", rider.name(), "name", view.horse()));
         }
         if (view.riders().isEmpty()) inventory.setItem(22, item(platform, lang, player, Material.GRAY_STAINED_GLASS_PANE, "riders-none", null, "name", view.horse()));
+        if (holder.page.number() > 0) inventory.setItem(46, StableMenu.button(platform, lang, player, Material.ARROW, "menu-previous"));
+        if (holder.page.hasNext()) inventory.setItem(52, StableMenu.button(platform, lang, player, Material.ARROW, "menu-next"));
         inventory.setItem(BACK, item(platform, lang, player, Material.LEAD, "riders-back-item", null));
         inventory.setItem(ADD, item(platform, lang, player, Material.NAME_TAG, "riders-add-item", "riders-add-lore", "name", view.horse()));
         inventory.setItem(CLOSE, item(platform, lang, player, Material.BARRIER, "riders-close-item", null));
@@ -95,8 +100,8 @@ final class RidersChest implements InventoryHolder {
             if (event.getClickedInventory() != inventories.top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
             int slot = event.getSlot();
             boolean right = event.isRightClick();
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (!player.isOnline() || player.getOpenInventory().getTopInventory() != menu.inventory) return;
+            Bukkit.getScheduler().runTask(plugin.host, () -> {
+                if (!player.isOnline() || inventories.top(player.getOpenInventory()) != menu.inventory) return;
                 if (slot < menu.riders.size()) {
                     Riders.Rider rider = menu.riders.get(slot);
                     if (!right) { if (menu.armed != null) open(plugin, player, menu.horseId, null); return; }
@@ -104,6 +109,9 @@ final class RidersChest implements InventoryHolder {
                     PaddockPlugin.Msg msg = Riders.remove(plugin, player, menu.horseId, rider);
                     plugin.lang().send(player, msg.key(), msg.args());
                     open(plugin, player, menu.horseId, null);
+                } else if ((slot == 46 && menu.page.number() > 0) || (slot == 52 && menu.page.hasNext())) {
+                    plugin.riderPages.put(player.getUniqueId(), menu.page.number() + (slot == 46 ? -1 : 1));
+                    open(plugin, player, menu.horseId);
                 } else if (slot == ADD) add(plugin, player, menu.horseId);
                 else if (slot == BACK) { player.closeInventory(); plugin.herdBook().open(player); }
                 else if (slot == CLOSE) player.closeInventory();

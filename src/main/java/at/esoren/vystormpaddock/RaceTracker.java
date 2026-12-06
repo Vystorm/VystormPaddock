@@ -53,6 +53,8 @@ final class RaceTracker implements Listener {
     private record AreaSample(Location at, long tick, boolean allowed) {}
     private final Map<UUID, AreaSample> areaSamples = new HashMap<>();
     private TaskGroup tasks;
+    private record Pending(Races.Course course, Races.Time time) {}
+    private final List<Pending> pending = new ArrayList<>();
     private long ticks;
     private boolean enabled = true, announceRecords = true, showCheckpoints = true;
     private long maxMillis = 600_000;
@@ -71,11 +73,12 @@ final class RaceTracker implements Listener {
         this.announceRecords = announceRecords;
         this.showCheckpoints = showCheckpoints;
         try { races.load(); }
-        catch (IOException failure) { plugin.getLogger().log(Level.SEVERE, "Could not read races.yml; races are off until it is fixed", failure); }
-        // runs keep pointing at the old course objects; a reload ends them
-        plugin.betsRefundAll();
-        runs.clear();
-        ready.clear();
+        catch (IOException failure) { plugin.getLogger().log(Level.SEVERE, "Could not read races.yml; retaining the last valid courses", failure); }
+        // Unchanged layouts retain their course objects across config edits.
+        for (Run run : List.copyOf(runs.values()))
+            if (!enabled || races.get(run.course.name()) != run.course) endRuns(run.course);
+        for (Races.Course course : List.copyOf(ready.values()))
+            if (!enabled || races.get(course.name()) != course) endRuns(course);
         areaSamples.clear();
     }
 
@@ -85,11 +88,12 @@ final class RaceTracker implements Listener {
     Races races() { return races; }
 
     void start() {
-        tasks = core.tasks().of(plugin, "races");
+        tasks = core.tasks().of(plugin.host, "races");
         tasks.timer(1, 1, this::tick);
     }
 
     void stop() {
+        if (!pending.isEmpty()) retryRecords();
         if (tasks != null) tasks.close();
         runs.clear();
         ready.clear();
@@ -102,6 +106,8 @@ final class RaceTracker implements Listener {
 
     private void tick() {
         ticks++;
+        if (!pending.isEmpty() && ticks % 200 == 0) retryRecords();
+        if (ticks == 1 || ticks % 1200 == 0) plugin.retryPayments(true);
         if (ticks % 5 == 0 && plugin.training() != null) plugin.training().tick(System.currentTimeMillis());
         if (!enabled || races.courses().isEmpty()) return;
         long now = System.currentTimeMillis();
@@ -114,7 +120,8 @@ final class RaceTracker implements Listener {
                 if (!riding || !at.getWorld().getName().equals(run.course.world())) { cancel(player, "race-cancelled"); continue; }
                 if (!racingAllowed(player, at)) {
                     runs.remove(id);
-                    plugin.refundRace(id);
+                    lang().send(player, "race-boundary", "course", run.course.display());
+                    plugin.refundBoundary(id);
                     continue;
                 }
                 if (now - run.started > maxMillis) { cancel(player, "race-timeout"); continue; }
@@ -124,8 +131,13 @@ final class RaceTracker implements Listener {
                     if (next >= run.course.points().size()) { finish(player, run, now); continue; }
                     player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, 1f, 1.6f);
                 }
-                if (ticks % 4 == 0) lang().actionBar(player, "race-progress", "time", Races.time(now - run.started),
-                        "checkpoint", Integer.toString(run.next), "total", Integer.toString(run.course.points().size() - 1));
+                if (ticks % 4 == 0) {
+                    double[] gate = run.course.points().get(run.next);
+                    double dx = gate[0] - at.getX(), dz = gate[2] - at.getZ();
+                    lang().actionBar(player, "race-progress", "time", Races.time(now - run.started),
+                        "checkpoint", Integer.toString(run.next), "total", Integer.toString(run.course.points().size() - 1),
+                            "arrow", Herd.arrow(at.getYaw(), dx, dz), "distance", Herd.distance(Math.hypot(Math.hypot(dx, dz), gate[1] - at.getY())));
+                }
                 if (showCheckpoints && ticks % 10 == 0) {
                     double[] point = run.course.points().get(run.next);
                     player.spawnParticle(Particle.END_ROD, point[0], point[1] + 1.5, point[2], 8, 0.3, 1.0, 0.3, 0.01);
@@ -133,22 +145,22 @@ final class RaceTracker implements Listener {
                 continue;
             }
             if (!riding || !player.hasPermission("vystormpaddock.race")) { if (ready.remove(id) != null) plugin.betsCancelled(id); continue; }
-            Races.Course start = Races.startAt(races.courses(), at.getWorld().getName(), at.getX(), at.getY(), at.getZ());
             Races.Course was = ready.get(id);
-            if ((start != null || was != null) && !racingAllowed(player, at)) {
-                if (ready.remove(id) != null) plugin.betsCancelled(id);
+            if (was == null) continue;
+            if (!racingAllowed(player, at) || !was.world().equals(at.getWorld().getName())) {
+                ready.remove(id);
+                plugin.refundBoundary(id);
+                lang().send(player, "race-boundary", "course", was.display());
                 continue;
             }
-            if (start != null) {
-                if (start != was || ticks % 20 == 0) lang().actionBar(player, "race-ready", "course", start.name());
-                ready.put(id, start);
-                if (start != was) plugin.betsOpened(player, start);
-            } else if (was != null) {
+            if (Races.reached(was.points().getFirst(), was.radius(), at.getX(), at.getY(), at.getZ())) {
+                if (ticks % 20 == 0) lang().actionBar(player, "race-ready", "course", was.display());
+            } else {
                 ready.remove(id);
                 runs.put(id, new Run(was, now));
                 plugin.betsLocked(player, was);
                 player.playSound(at, Sound.ENTITY_HORSE_ANGRY, 1f, 1f);
-                lang().send(player, "race-go", "course", was.name(), "total", Integer.toString(was.points().size() - 1));
+                lang().send(player, "race-go", "course", was.display(), "total", Integer.toString(was.points().size() - 1));
             }
         }
     }
@@ -166,7 +178,7 @@ final class RaceTracker implements Listener {
 
     private void cancel(Player player, String key) {
         Run run = runs.remove(player.getUniqueId());
-        if (run != null) { lang().send(player, key, "course", run.course.name()); plugin.betsSettled(player.getUniqueId(), -1); }
+        if (run != null) { lang().send(player, key, "course", run.course.display()); plugin.betsSettled(player.getUniqueId(), -1); }
     }
 
     private void finish(Player player, Run run, long now) {
@@ -175,15 +187,52 @@ final class RaceTracker implements Listener {
         plugin.betsSettled(player.getUniqueId(), millis);
         Races.Course course = run.course;
         List<Races.Time> before = Races.top(course, 1);
+        Races.Time previous = course.times().get(player.getUniqueId());
         boolean best = Races.record(course, player.getUniqueId(), player.getName(), millis, now);
-        if (best) save();
+        if (best && !save()) {
+            pending.add(new Pending(course, course.times().get(player.getUniqueId())));
+            if (previous == null) course.times().remove(player.getUniqueId());
+            else course.times().put(player.getUniqueId(), previous);
+            lang().send(player, "record-pending", "course", course.display(), "time", Races.time(millis));
+            return;
+        }
         int rank = Races.rank(course, player.getUniqueId());
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
-        lang().send(player, best ? "race-finish-best" : "race-finish", "course", course.name(), "time", Races.time(millis), "rank", Integer.toString(rank),
+        lang().send(player, best ? "race-finish-best" : "race-finish", "course", course.display(), "time", Races.time(millis), "rank", Integer.toString(rank),
                 "best", Races.time(course.times().get(player.getUniqueId()).millis()));
-        boolean newRecord = best && rank == 1 && (before.isEmpty() || !before.getFirst().player().equals(player.getUniqueId()));
+        boolean newRecord = best && rank == 1 && (before.isEmpty() || millis < before.getFirst().millis());
         if (newRecord && announceRecords && !before.isEmpty())
-            for (Player other : Bukkit.getOnlinePlayers()) lang().send(other, "race-record", "player", player.getName(), "course", course.name(), "time", Races.time(millis));
+            announceRecord(course, player.getName(), millis);
+    }
+
+    private void announceRecord(Races.Course course, String name, long millis) {
+        for (Player other : Bukkit.getOnlinePlayers()) if (!PaddockPlugin.muted(other, "records"))
+            lang().send(other, "race-record", "player", name, "course", course.display(), "time", Races.time(millis));
+    }
+
+    private void retryRecords() {
+        var it = pending.iterator();
+        while (it.hasNext()) {
+            Pending result = it.next();
+            Races.Course course = result.course();
+            Races.Time time = result.time();
+            if (races.get(course.name()) != course) { it.remove(); continue; }
+            List<Races.Time> before = Races.top(course, 1);
+            Races.Time previous = course.times().get(time.player());
+            if (!Races.record(course, time.player(), time.name(), time.millis(), time.at())) { it.remove(); continue; }
+            if (!save()) {
+                if (previous == null) course.times().remove(time.player());
+                else course.times().put(time.player(), previous);
+                return;
+            }
+            it.remove();
+            Player player = Bukkit.getPlayer(time.player());
+            Object[] args = {"course", course.display(), "time", Races.time(time.millis()), "best", Races.time(time.millis()), "rank", Races.rank(course, time.player())};
+            if (player == null) core.message().inbox().send(plugin.host, time.player(), "race-finish-best", args);
+            else lang().send(player, "race-finish-best", args);
+            if (announceRecords && !before.isEmpty() && time.millis() < before.getFirst().millis())
+                announceRecord(course, time.name(), time.millis());
+        }
     }
 
     private boolean save() {
@@ -198,9 +247,8 @@ final class RaceTracker implements Listener {
 
     /** Stage OBSERVE of Vystorm Core, registered in PaddockPlugin.handleSharedEvents; not called for a cancelled teleport. */
     public void onTeleport(PlayerTeleportEvent event) {
-        if (!runs.containsKey(event.getPlayer().getUniqueId())) return;
-        Location from = event.getFrom(), to = event.getTo();
-        if (from.getWorld() != to.getWorld() || from.distanceSquared(to) > 64) cancel(event.getPlayer(), "race-cancelled");
+        if (ready.remove(event.getPlayer().getUniqueId()) != null) plugin.betsCancelled(event.getPlayer().getUniqueId());
+        cancel(event.getPlayer(), "race-cancelled");
     }
 
     @EventHandler
@@ -219,7 +267,32 @@ final class RaceTracker implements Listener {
         if (args.length < 2) { open(player); return; }
         if (args[1].equalsIgnoreCase("stop")) {
             if (runs.containsKey(player.getUniqueId())) cancel(player, "race-cancelled");
-            else lang().send(player, "race-not-running");
+            else if (ready.containsKey(player.getUniqueId())) {
+                Races.Course course = ready.remove(player.getUniqueId());
+                plugin.betsCancelled(player.getUniqueId());
+                lang().send(player, "race-cancelled", "course", course.display());
+            } else lang().send(player, "race-not-running");
+            return;
+        }
+        if (args[1].startsWith("join ")) {
+            String name = args[1].substring(5);
+            Races.Course course = races.get(name);
+            if (course == null || !course.ready()) { lang().send(player, "race-unknown", "course", name); return; }
+            Location at = player.getLocation();
+            if (!(player.getVehicle() instanceof AbstractHorse) || !course.world().equals(at.getWorld().getName())
+                    || !Races.reached(course.points().getFirst(), course.radius(), at.getX(), at.getY(), at.getZ())) {
+                info(player, course);
+                return;
+            }
+            if (!plugin.flags().allowedOrTell(PaddockFlags.Key.HORSE_RACES, player, at)) return;
+            UUID id = player.getUniqueId();
+            if (runs.containsKey(id)) { lang().send(player, "race-already-running"); return; }
+            Races.Course previous = ready.put(id, course);
+            if (previous != course) {
+                if (previous != null) plugin.refundRace(id);
+                plugin.betsOpened(player, course);
+            }
+            lang().send(player, "race-ready", "course", course.display());
             return;
         }
         showCourse(player, args[1]);
@@ -236,8 +309,10 @@ final class RaceTracker implements Listener {
 
     private void info(Player player, Races.Course course) {
         double[] start = course.points().getFirst();
-        lang().send(player, "race-info", "course", course.name(), "world", course.world(), "place", place(start),
+        lang().send(player, "race-info", "course", course.display(), "world", course.world(), "place", place(start),
                 "checkpoints", Integer.toString(course.points().size() - 2));
+        core.compat().platform().sendMessage(player, lang().component(player, "race-join", "course", course.display())
+                .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/paddock race join " + course.name())));
         List<Races.Time> top = Races.top(course, 10);
         if (top.isEmpty()) lang().send(player, "race-top-empty");
         for (int i = 0; i < top.size(); i++)
@@ -257,6 +332,7 @@ final class RaceTracker implements Listener {
     private static final class Menu implements InventoryHolder {
         private Inventory inventory;
         private List<Races.Course> courses;
+        private ChestPage<Races.Course> page;
 
         @Override
         public Inventory getInventory() { return inventory; }
@@ -268,14 +344,17 @@ final class RaceTracker implements Listener {
         if (!plugin.openPanel(player, "races")) openChest(player);
     }
 
-    void openChest(Player player) {
+    void openChest(Player player) { openChest(player, 0); }
+
+    private void openChest(Player player, int requested) {
         if (!player.hasPermission("vystormpaddock.race")) { lang().send(player, "denied"); return; }
         if (!enabled) { lang().send(player, "feature-off"); return; }
         List<Races.Course> courses = readyCourses();
         if (courses.isEmpty()) { lang().send(player, "race-none"); return; }
         Menu holder = new Menu();
-        holder.courses = courses.subList(0, Math.min(54, courses.size()));
-        int size = Math.clamp((holder.courses.size() + 8) / 9 * 9, 9, 54);
+        holder.page = ChestPage.of(courses, requested);
+        holder.courses = holder.page.entries();
+        int size = 54;
         Inventory inventory = core.compat().platform().createInventory(holder, size, lang().component(player, "race-title"));
         holder.inventory = inventory;
         for (int i = 0; i < holder.courses.size(); i++) {
@@ -286,13 +365,17 @@ final class RaceTracker implements Listener {
             String best = mine == null ? "-" : Races.time(mine.millis()) + " (#" + Races.rank(course, player.getUniqueId()) + ")";
             ItemStack item = new ItemStack(Material.GOLDEN_HORSE_ARMOR);
             core.compat().platform().editMeta(item, meta -> {
-                core.compat().platform().displayName(meta, lang().component(player, "menu-name", "name", course.name()).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+                core.compat().platform().displayName(meta, lang().component(player, "menu-name", "name", course.display()).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
                 core.compat().platform().lore(meta, lang().lines(player, "race-lore", "world", course.world(), "place", place(course.points().getFirst()),
                                 "checkpoints", Integer.toString(course.points().size() - 2), "record", record, "best", best).stream()
                         .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)).toList());
             });
             inventory.setItem(i, item);
         }
+        var platform = core.compat().platform();
+        if (holder.page.number() > 0) inventory.setItem(45, StableMenu.button(platform, lang(), player, Material.ARROW, "menu-previous"));
+        if (holder.page.hasNext()) inventory.setItem(53, StableMenu.button(platform, lang(), player, Material.ARROW, "menu-next"));
+        if (plugin.canBet(player)) inventory.setItem(49, StableMenu.button(platform, lang(), player, Material.GOLD_INGOT, "bet-menu"));
         player.openInventory(inventory);
     }
 
@@ -301,11 +384,16 @@ final class RaceTracker implements Listener {
         if (!(core.compat().inventory().top(event.getView()).getHolder() instanceof Menu menu)) return;
         event.setCancelled(true);
         if (event.getClickedInventory() != core.compat().inventory().top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
-        if (event.getSlot() >= menu.courses.size()) return;
-        Races.Course course = menu.courses.get(event.getSlot());
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            player.closeInventory();
-            info(player, course);
+        int slot = event.getSlot();
+        Bukkit.getScheduler().runTask(plugin.host, () -> {
+            if (!player.isOnline() || core.compat().inventory().top(player.getOpenInventory()) != menu.inventory) return;
+            if (slot == 45 && menu.page.number() > 0) openChest(player, menu.page.number() - 1);
+            else if (slot == 53 && menu.page.hasNext()) openChest(player, menu.page.number() + 1);
+            else if (slot == 49 && plugin.canBet(player)) plugin.openBets(player);
+            else if (slot >= 0 && slot < menu.courses.size()) {
+                showCourse(player, menu.courses.get(slot).name());
+                openChest(player, menu.page.number());
+            }
         });
     }
 
@@ -325,45 +413,143 @@ final class RaceTracker implements Listener {
         String action = args[1].toLowerCase(Locale.ROOT), name = args[2];
         if (races.broken()) { lang().send(player, "failed"); return; }
         Location at = player.getLocation();
+        if ((action.equals("create") || action.equals("label")) && args.length > 3
+                && (args[3].isBlank() || args[3].length() > 80 || args[3].codePoints().anyMatch(Character::isISOControl))) {
+            lang().send(player, "course-bad-name");
+            return;
+        }
         if (action.equals("create")) {
             if (!Races.NAME.matcher(name).matches()) { lang().send(player, "course-bad-name"); return; }
             if (races.get(name) != null) { lang().send(player, "course-exists", "course", name); return; }
             Races.Course course = races.create(name, at.getWorld().getName(), defaultRadius);
+            if (args.length > 3 && !args[3].isBlank()) course.display(args[3].strip());
             course.points().add(new double[]{at.getX(), at.getY(), at.getZ()});
+            warnOverlap(player, course);
             if (save()) lang().send(player, "course-created", "course", name, "radius", fmt(defaultRadius));
             else lang().send(player, "failed");
             return;
         }
         Races.Course course = races.get(name);
         if (course == null) { lang().send(player, "race-unknown", "course", name); return; }
-        endRuns(course);
+        if (action.equals("label") && args.length > 3) {
+            String old = course.display();
+            course.display(args[3].strip());
+            if (!save()) { course.display(old); lang().send(player, "failed"); return; }
+            lang().send(player, "course-label", "course", course.name(), "label", course.display());
+            return;
+        }
+        if (action.equals("point") && !course.world().equals(at.getWorld().getName())) {
+            lang().send(player, "course-other-world", "world", course.world());
+            return;
+        }
+        if (action.equals("undo") && course.points().size() <= 1) { lang().send(player, "course-no-point"); return; }
+        if (action.equals("reset") && args.length > 3) {
+            var matches = course.times().values().stream().filter(t -> t.player().toString().equals(args[3]) || t.name().equalsIgnoreCase(args[3])).toList();
+            if (matches.size() != 1) { info(player, course); return; }
+            var record = matches.getFirst();
+            plugin.confirm(player, lang().plain(player, "remove-time", "player", record.name(), "time", Races.time(record.millis()), "course", course.display()), () -> {
+                if (!editable(player, course) || course.times().get(record.player()) != record) { lang().send(player, "selection-changed"); return; }
+                if (!archive(player, course, "remove " + record.player())) return;
+                course.times().remove(record.player());
+                if (!save()) { course.times().put(record.player(), record); lang().send(player, "failed"); return; }
+                lang().send(player, "course-reset", "course", course.display());
+            });
+            return;
+        }
+        if (action.equals("radius")) {
+            double requested;
+            try { requested = Double.parseDouble(args[3]); } catch (NumberFormatException | IndexOutOfBoundsException invalid) { lang().send(player, "usage-course"); return; }
+            if (!Double.isFinite(requested)) { lang().send(player, "usage-course"); return; }
+            double radius = Math.clamp(requested, 1, 16), old = course.radius();
+            if (old == radius) { lang().send(player, "course-radius", "course", course.display(), "radius", fmt(old)); return; }
+            if (!course.times().isEmpty()) {
+                var records = Map.copyOf(course.times());
+                plugin.confirm(player, lang().plain(player, "radius-preview", "course", course.display(), "old", fmt(old), "new", fmt(radius), "count", records.size()), () -> {
+                    if (!editable(player, course) || course.radius() != old || !records.equals(course.times())) { lang().send(player, "selection-changed"); return; }
+                    if (!archive(player, course, "radius " + old + " -> " + radius)) return;
+                    course.times().clear();
+                    course.radius(radius);
+                    if (!save()) { course.radius(old); course.times().putAll(records); lang().send(player, "failed"); return; }
+                    endRuns(course);
+                    warnOverlap(player, course);
+                    lang().send(player, "course-radius", "course", course.display(), "radius", fmt(radius));
+                });
+                return;
+            }
+        }
+        if (action.equals("delete") || action.equals("reset")
+                || ((action.equals("point") || action.equals("undo")) && !course.times().isEmpty())) {
+            var records = java.util.Map.copyOf(course.times());
+            var points = List.copyOf(course.points());
+            plugin.confirm(player, lang().plain(player, "course-check", "course", course.display(), "count", records.size(),
+                    "action", lang().plain(player, "commands.paddock.sub.course.sub." + action + ".name")), () -> {
+                if (!enabled || !PaddockPlugin.enabled(plugin, Feature.COURSES) || !player.hasPermission("vystormpaddock.course")
+                        || !player.hasPermission("vystormpaddock.use") || races.broken() || races.get(name) != course || !records.equals(course.times()) || !points.equals(course.points())) {
+                    lang().send(player, "selection-changed");
+                    return;
+                }
+                applyCourse(player, args, at, action, course);
+            });
+            return;
+        }
+        applyCourse(player, args, at, action, course);
+    }
+
+    private void warnOverlap(Player player, Races.Course course) {
+        double[] at = course.points().getFirst();
+        for (Races.Course other : races.courses()) {
+            if (other == course || other.points().isEmpty() || !other.world().equals(course.world())) continue;
+            double[] start = other.points().getFirst();
+            if (Math.hypot(start[0] - at[0], start[2] - at[2]) <= other.radius() + course.radius()
+                    && Math.abs(start[1] - at[1]) <= Math.max(3, other.radius()) + Math.max(3, course.radius()))
+                lang().send(player, "race-overlap", "course", other.display());
+        }
+    }
+
+    private boolean editable(Player player, Races.Course course) {
+        return enabled && PaddockPlugin.enabled(plugin, Feature.COURSES) && player.hasPermission("vystormpaddock.course")
+                && player.hasPermission("vystormpaddock.use") && !races.broken() && races.get(course.name()) == course;
+    }
+
+    private boolean archive(Player player, Races.Course course, String reason) {
+        try { races.archive(course, player.getUniqueId(), reason); return true; }
+        catch (IOException failure) { plugin.getLogger().log(Level.WARNING, "Could not archive course", failure); lang().send(player, "failed"); return false; }
+    }
+
+    private void applyCourse(Player player, String[] args, Location at, String action, Races.Course course) {
         switch (action) {
             case "point" -> {
-                if (!course.world().equals(at.getWorld().getName())) { lang().send(player, "course-other-world", "world", course.world()); return; }
+                endRuns(course);
                 course.points().add(new double[]{at.getX(), at.getY(), at.getZ()});
                 if (!course.times().isEmpty()) course.times().clear(); // old times were set on a different track
-                lang().send(player, "course-point", "course", course.name(), "number", Integer.toString(course.points().size() - 1));
+                lang().send(player, "course-point", "course", course.display(), "number", Integer.toString(course.points().size() - 1));
             }
             case "undo" -> {
-                if (course.points().size() <= 1) { lang().send(player, "course-no-point"); return; }
+                endRuns(course);
                 course.points().removeLast();
                 course.times().clear();
-                lang().send(player, "course-undone", "course", course.name(), "count", Integer.toString(course.points().size() - 1));
+                lang().send(player, "course-undone", "course", course.display(), "count", Integer.toString(course.points().size() - 1));
             }
             case "radius" -> {
                 double radius;
-                try { radius = Math.clamp(Double.parseDouble(args.length > 3 ? args[3] : ""), 1, 16); }
+                try { radius = Double.parseDouble(args.length > 3 ? args[3] : ""); }
                 catch (NumberFormatException bad) { lang().send(player, "usage-course"); return; }
+                if (!Double.isFinite(radius)) { lang().send(player, "usage-course"); return; }
+                endRuns(course);
+                radius = Math.clamp(radius, 1, 16);
                 course.radius(radius);
-                lang().send(player, "course-radius", "course", course.name(), "radius", fmt(radius));
+                warnOverlap(player, course);
+                lang().send(player, "course-radius", "course", course.display(), "radius", fmt(radius));
             }
             case "reset" -> {
+                endRuns(course);
                 course.times().clear();
-                lang().send(player, "course-reset", "course", course.name());
+                lang().send(player, "course-reset", "course", course.display());
             }
             case "delete" -> {
-                races.delete(name);
-                lang().send(player, "course-deleted", "course", course.name());
+                endRuns(course);
+                races.delete(course.name());
+                lang().send(player, "course-deleted", "course", course.display());
             }
             default -> { lang().send(player, "usage-course"); return; }
         }
@@ -371,8 +557,19 @@ final class RaceTracker implements Listener {
     }
 
     private void endRuns(Races.Course course) {
-        runs.entrySet().removeIf(entry -> entry.getValue().course == course);
-        ready.values().removeIf(value -> value == course);
+        pending.removeIf(record -> record.course() == course);
+        runs.entrySet().removeIf(entry -> {
+            if (entry.getValue().course != course) return false;
+            plugin.notifyRaceEnd(entry.getKey(), course.name());
+            plugin.refundRace(entry.getKey());
+            return true;
+        });
+        ready.entrySet().removeIf(entry -> {
+            if (entry.getValue() != course) return false;
+            plugin.notifyRaceEnd(entry.getKey(), course.name());
+            plugin.refundRace(entry.getKey());
+            return true;
+        });
     }
 
     private static String fmt(double value) { return String.format(Locale.ROOT, "%.1f", value); }

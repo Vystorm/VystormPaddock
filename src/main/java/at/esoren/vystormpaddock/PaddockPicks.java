@@ -32,7 +32,7 @@ final class PaddockPicks {
 
     /** "Trust a player" in the chest: back to the riders panel of this horse, as a screen if it opens now, else the chest. */
     static void pickRider(PaddockPlugin plugin, Player player, String horseId) {
-        plugin.core().gui().pickers().players(plugin, player, pick(plugin, player, horseId), PickReturn.panel(plugin, RidersMenu.PANEL, horseId));
+        plugin.core().gui().pickers().players(plugin.host, player, pick(plugin, player, horseId), PickReturn.panel(plugin.host, RidersMenu.PANEL, horseId));
     }
 
     static PlayerPick pick(PaddockPlugin plugin, Player viewer, String horseId) {

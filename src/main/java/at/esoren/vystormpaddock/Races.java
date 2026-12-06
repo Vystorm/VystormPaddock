@@ -27,16 +27,20 @@ public final class Races {
     public static final class Course {
         private final String name, world;
         private double radius;
+        private String display;
         private final List<double[]> points = new ArrayList<>();
         private final Map<UUID, Time> times = new LinkedHashMap<>();
 
         public Course(String name, String world, double radius) {
             this.name = name;
+            this.display = name;
             this.world = world;
             this.radius = radius;
         }
 
         public String name() { return name; }
+        public String display() { return display; }
+        void display(String value) { display = value; }
         public String world() { return world; }
         public double radius() { return radius; }
         public void radius(double radius) { this.radius = radius; }
@@ -71,35 +75,70 @@ public final class Races {
     /** True if the file could not be read; saving is refused so the admin can repair it by hand. */
     public boolean broken() { return broken; }
 
+    private String problem;
+    String problem() { return problem; }
+
     public void load() throws IOException {
+        Map<String, Course> loaded = new LinkedHashMap<>();
+        try {
+            read(loaded);
+        } catch (IOException failure) {
+            broken = true;
+            problem = failure.getMessage();
+            throw failure;
+        }
+        // Keep active riders attached to the current course when its layout is unchanged.
+        loaded.replaceAll((id, next) -> {
+            Course old = courses.get(id);
+            if (old == null || !old.name.equals(next.name) || !old.world.equals(next.world) || old.radius != next.radius
+                    || !java.util.Arrays.deepEquals(old.points.toArray(), next.points.toArray())) return next;
+            old.display = next.display;
+            old.times.clear();
+            old.times.putAll(next.times);
+            return old;
+        });
         courses.clear();
+        courses.putAll(loaded);
         broken = false;
-        if (!Files.exists(file)) return;
+        problem = null;
+    }
+
+    private void read(Map<String, Course> loaded) throws IOException {
+        if (Files.notExists(file)) return;
         YamlConfiguration yaml = new YamlConfiguration();
         try { yaml.loadFromString(Files.readString(file)); }
         catch (InvalidConfigurationException failure) {
             broken = true;
-            throw new IOException("Race file " + file + " is broken", failure);
+            throw new IOException(failure.getMessage(), failure);
         }
         ConfigurationSection section = yaml.getConfigurationSection("courses");
-        if (section == null) return;
+        if (section == null) { if (yaml.contains("courses")) throw new IOException("courses"); return; }
         for (String key : section.getKeys(false)) {
             ConfigurationSection entry = section.getConfigurationSection(key);
-            if (entry == null || !NAME.matcher(key).matches()) continue;
-            Course course = create(entry.getString("name", key), entry.getString("world", "world"), entry.getDouble("radius", 4));
-            for (String raw : entry.getStringList("points")) {
+            if (entry == null || !NAME.matcher(key).matches()) throw new IOException("courses." + key);
+            Course course = new Course(entry.getString("name", key), entry.getString("world", "world"), entry.getDouble("radius", 4));
+            course.display(entry.getString("display", course.name()));
+            if ((entry.contains("radius") && !(entry.get("radius") instanceof Number))
+                    || (entry.contains("name") && !entry.isString("name")) || (entry.contains("world") && !entry.isString("world"))
+                    || course.world().isBlank() || !key.equalsIgnoreCase(course.name()) || loaded.putIfAbsent(key.toLowerCase(Locale.ROOT), course) != null
+                    || !Double.isFinite(course.radius()) || course.radius() <= 0 || !entry.isList("points"))
+                throw new IOException("courses." + key);
+            for (Object value : entry.getList("points")) {
+                String raw = value instanceof String text ? text : null;
                 double[] point = point(raw);
-                if (point != null) course.points().add(point);
+                if (point == null || !java.util.Arrays.stream(point).allMatch(Double::isFinite)) throw new IOException("courses." + key + ".points[" + course.points().size() + "]");
+                course.points().add(point);
             }
             ConfigurationSection times = entry.getConfigurationSection("times");
-            if (times == null) continue;
+            if (times == null) { if (entry.contains("times")) throw new IOException("courses." + key + ".times"); continue; }
             for (String id : times.getKeys(false)) {
                 try {
                     UUID player = UUID.fromString(id);
                     long millis = times.getLong(id + ".millis");
-                    if (millis > 0) course.times().put(player, new Time(player, times.getString(id + ".name", "?"), millis, times.getLong(id + ".at")));
+                    if (millis <= 0 || !id.equalsIgnoreCase(player.toString()) || course.times().containsKey(player)) throw new IOException("courses." + key + ".times." + id + ".millis");
+                    course.times().put(player, new Time(player, times.getString(id + ".name", "?"), millis, times.getLong(id + ".at")));
                 } catch (IllegalArgumentException skip) {
-                    // a broken id; it is dropped with the next save
+                    throw new IOException("courses." + key + ".times." + id, skip);
                 }
             }
         }
@@ -115,6 +154,7 @@ public final class Races {
             Course course = entry.getValue();
             String base = "courses." + entry.getKey();
             yaml.set(base + ".name", course.name());
+            if (!course.display.equals(course.name)) yaml.set(base + ".display", course.display);
             yaml.set(base + ".world", course.world());
             yaml.set(base + ".radius", course.radius());
             List<String> points = new ArrayList<>();
@@ -127,6 +167,26 @@ public final class Races {
             }
         }
         files.write(file, yaml);
+    }
+
+    void archive(Course course, UUID editor, String reason) throws IOException {
+        if (broken) throw new IOException("Repair races.yml before editing");
+        Path archive = file.resolveSibling("race-archive");
+        Files.createDirectories(archive);
+        YamlConfiguration copy = new YamlConfiguration();
+        copy.set("course", course.name());
+        copy.set("editor", editor.toString());
+        copy.set("reason", reason);
+        copy.set("world", course.world());
+        copy.set("radius", course.radius());
+        copy.set("points", course.points().stream().map(Races::format).toList());
+        for (Time record : course.times().values()) {
+            String key = "times." + record.player();
+            copy.set(key + ".name", record.name());
+            copy.set(key + ".millis", record.millis());
+            copy.set(key + ".at", record.at());
+        }
+        files.write(archive.resolve(course.name() + "-" + UUID.randomUUID() + ".yml"), copy);
     }
 
     static String format(double[] point) { return String.format(Locale.ROOT, "%.1f %.1f %.1f", point[0], point[1], point[2]); }
@@ -180,9 +240,8 @@ public final class Races {
         return 0;
     }
 
-    /** "1:02.35" (minutes:seconds.hundredths). */
+    /** Minutes, seconds and milliseconds, matching record and betting precision. */
     static String time(long millis) {
-        long hundredths = millis / 10;
-        return String.format(Locale.ROOT, "%d:%02d.%02d", hundredths / 6000, hundredths / 100 % 60, hundredths % 100);
+        return String.format(Locale.ROOT, "%d:%02d.%03d", millis / 60000, millis / 1000 % 60, millis % 1000);
     }
 }

@@ -24,6 +24,7 @@ import org.bukkit.inventory.ItemStack;
 final class StableMenu implements InventoryHolder {
     private Inventory inventory;
     private StablePage page;
+    private java.util.UUID target;
 
     @Override
     public Inventory getInventory() { return inventory; }
@@ -32,6 +33,16 @@ final class StableMenu implements InventoryHolder {
     static Material icon(String type) {
         Material egg = Material.matchMaterial(type + "_SPAWN_EGG");
         return egg == null ? Material.SADDLE : egg;
+    }
+
+    static String label(Lang lang, Player player, String type) {
+        String key = "panel.types." + type.toLowerCase(Locale.ROOT);
+        String label = lang.plain(player, key);
+        return label == null || label.equals(key) ? type.toLowerCase(Locale.ROOT).replace('_', ' ') : label;
+    }
+
+    static String name(Lang lang, Player viewer, Stable.Stored animal) {
+        return animal.unnamed() ? label(lang, viewer, animal.type()) : animal.name();
     }
 
     static Inventory build(PlatformCompatInterface platform, Lang lang, Player player, List<Stable.Stored> animals, int slots) {
@@ -44,7 +55,7 @@ final class StableMenu implements InventoryHolder {
 
     static Inventory build(PlatformCompatInterface platform, Lang lang, Player player, List<Stable.Stored> animals, int slots, String search, int requested, StablePage.Sort sort) {
         StableMenu holder = new StableMenu();
-        holder.page = StablePage.of(animals, search, requested, sort);
+        holder.page = StablePage.of(animals, search, requested, sort, StablePage.SIZE, type -> label(lang, player, type));
         StablePage page = holder.page;
         Inventory inventory = platform.createInventory(holder, 54, lang.component(player, "menu-page-title", "page", Integer.toString(page.number() + 1), "pages", Integer.toString(page.pages())));
         holder.inventory = inventory;
@@ -52,9 +63,9 @@ final class StableMenu implements InventoryHolder {
         for (int i = 0; i < page.animals().size(); i++) {
             Stable.Stored animal = page.animals().get(i);
             ItemStack item = new ItemStack(icon(animal.type()));
-            String type = animal.type().toLowerCase(Locale.ROOT).replace('_', ' ');
+            String type = label(lang, player, animal.type());
             platform.editMeta(item, meta -> {
-                platform.displayName(meta, lang.component(player, "menu-name", "name", animal.name()).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+                platform.displayName(meta, lang.component(player, "menu-name", "name", name(lang, player, animal)).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
                 platform.lore(meta, lang.lines(player, "menu-lore", "type", type, "date", date.format(Instant.ofEpochMilli(animal.storedAt()))).stream()
                         .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)).toList());
             });
@@ -70,7 +81,18 @@ final class StableMenu implements InventoryHolder {
         return inventory;
     }
 
-    private static ItemStack button(PlatformCompatInterface platform, Lang lang, Player player, Material material, String key, Object... values) {
+    static void controls(PaddockPlugin plugin, Player player, Inventory inventory) {
+        StableMenu menu = (StableMenu) inventory.getHolder();
+        var horse = plugin.target(player);
+        var platform = plugin.core().compat().platform();
+        menu.target = horse == null ? null : horse.getUniqueId();
+        inventory.setItem(46, button(platform, plugin.lang(), player, Material.COMPASS, "hub-menu"));
+        inventory.setItem(47, horse == null ? button(platform, plugin.lang(), player, Material.SADDLE, "store-target")
+                : button(platform, plugin.lang(), player, Material.SADDLE, "store-animal", "name", PaddockPlugin.name(horse)));
+        if (plugin.canTrain(player)) inventory.setItem(51, button(platform, plugin.lang(), player, Material.HAY_BLOCK, Feature.TRAINING.label()));
+    }
+
+    static ItemStack button(PlatformCompatInterface platform, Lang lang, Player player, Material material, String key, Object... values) {
         ItemStack item = new ItemStack(material);
         platform.editMeta(item, meta -> platform.displayName(meta, lang.component(player, key, values).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)));
         return item;
@@ -91,9 +113,13 @@ final class StableMenu implements InventoryHolder {
             if (!(event.getWhoClicked() instanceof Player player) || !event.isLeftClick() && !event.isRightClick()) return;
             int slot = event.getSlot();
             String id = menu.page.animalId(slot);
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (!player.isOnline() || player.getOpenInventory().getTopInventory() != menu.inventory) return;
+            Bukkit.getScheduler().runTask(plugin.host, () -> {
+                if (!player.isOnline() || inventories.top(player.getOpenInventory()) != menu.inventory) return;
                 if (id != null) plugin.summonId(player, id);
+                else if (slot == 46) plugin.openHub(player);
+                else if (slot == 47 && menu.target == null) plugin.lang().send(player, "no-target");
+                else if (slot == 47 && plugin.store(player, menu.target)) plugin.openStable(player, menu.page.search(), menu.page.number(), menu.page.sort());
+                else if (slot == 51) plugin.training().open(player);
                 else if (slot == 45 && menu.page.number() > 0) plugin.openStable(player, menu.page.search(), menu.page.number() - 1, menu.page.sort());
                 else if (slot == 53 && menu.page.number() + 1 < menu.page.pages()) plugin.openStable(player, menu.page.search(), menu.page.number() + 1, menu.page.sort());
                 else if (slot == 48 && !menu.page.search().isEmpty()) plugin.openStable(player, "", 0, menu.page.sort());

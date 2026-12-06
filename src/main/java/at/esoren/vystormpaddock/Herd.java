@@ -20,7 +20,11 @@ import org.bukkit.configuration.file.YamlConfiguration;
  */
 public final class Herd {
     /** One animal out in the world. */
-    public record Entry(UUID id, String name, String type, String world, double x, double y, double z, long seen) {}
+    public record Entry(UUID id, String name, String type, String world, double x, double y, double z, long seen, boolean unnamed) {
+        public Entry(UUID id, String name, String type, String world, double x, double y, double z, long seen) {
+            this(id, name, type, world, x, y, z, seen, false);
+        }
+    }
 
     /** Most entries kept per player by default ({@code herd-book.max-animals}); the longest unseen ones drop out first. */
     static final int MAX = 200;
@@ -54,17 +58,29 @@ public final class Herd {
     public Entry get(UUID player, UUID animal) throws IOException { return book(player).get(animal); }
 
     /** Records a sighting; writes the file only when it matters (see {@link #worthSaving}). */
-    public void put(UUID player, Entry entry) throws IOException {
+    public void put(UUID player, Entry entry) throws IOException { putAndArchive(player, entry, displaced -> {}); }
+
+    void putAndArchive(UUID player, Entry entry, java.util.function.Consumer<Entry> beforeRemoval) throws IOException {
         Map<UUID, Entry> book = book(player);
-        Entry old = book.put(entry.id(), entry);
-        if (!worthSaving(old, entry)) return;
+        Entry old = book.get(entry.id());
+        if (!worthSaving(old, entry)) { book.put(entry.id(), entry); return; }
+        book = new LinkedHashMap<>(book);
+        book.put(entry.id(), entry);
         int limit = max;
         if (book.size() > limit) {
             List<Entry> byAge = new ArrayList<>(book.values());
             byAge.sort((a, b) -> Long.compare(a.seen(), b.seen()));
-            for (int i = 0; i < byAge.size() - limit; i++) book.remove(byAge.get(i).id());
+            Path archive = folder.resolve("archive").resolve(player.toString());
+            Files.createDirectories(archive);
+            for (int i = 0; i < byAge.size() - limit; i++) {
+                Entry removed = byAge.get(i);
+                save(archive.resolve(removed.id() + ".yml"), Map.of(removed.id(), removed));
+                beforeRemoval.accept(removed);
+                book.remove(removed.id());
+            }
         }
         save(player, book);
+        cache.put(player, book);
     }
 
     public boolean remove(UUID player, UUID animal) throws IOException {
@@ -86,7 +102,7 @@ public final class Herd {
     }
 
     static boolean worthSaving(Entry old, Entry now) {
-        if (old == null || !old.name().equals(now.name()) || !old.world().equals(now.world())) return true;
+        if (old == null || old.unnamed() != now.unnamed() || !old.name().equals(now.name()) || !old.world().equals(now.world())) return true;
         double dx = old.x() - now.x(), dy = old.y() - now.y(), dz = old.z() - now.z();
         return dx * dx + dy * dy + dz * dz >= SAVE_DISTANCE * SAVE_DISTANCE;
     }
@@ -115,7 +131,7 @@ public final class Herd {
             try {
                 UUID id = UUID.fromString(key);
                 out.put(id, new Entry(id, entry.getString("name", "?"), entry.getString("type", "HORSE"), entry.getString("world", "world"),
-                        entry.getDouble("x"), entry.getDouble("y"), entry.getDouble("z"), entry.getLong("seen")));
+                        entry.getDouble("x"), entry.getDouble("y"), entry.getDouble("z"), entry.getLong("seen"), entry.getBoolean("unnamed")));
             } catch (IllegalArgumentException broken) {
                 // skip entries with a broken id; they vanish with the next write
             }
@@ -125,13 +141,17 @@ public final class Herd {
 
     private void save(UUID player, Map<UUID, Entry> book) throws IOException {
         Files.createDirectories(folder);
-        Path file = file(player);
+        save(file(player), book);
+    }
+
+    private void save(Path file, Map<UUID, Entry> book) throws IOException {
         if (book.isEmpty()) { Files.deleteIfExists(file); return; }
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("schema", 1);
         for (Entry entry : book.values()) {
             String base = "animals." + entry.id();
             yaml.set(base + ".name", entry.name());
+            if (entry.unnamed()) yaml.set(base + ".unnamed", true);
             yaml.set(base + ".type", entry.type());
             yaml.set(base + ".world", entry.world());
             yaml.set(base + ".x", Math.round(entry.x() * 10) / 10.0);

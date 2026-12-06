@@ -97,7 +97,7 @@ race-top-empty: <gray>Pas encore de temps – soyez le premier!
 race-your-rank: '<gray>Vous: place {rank} avec {time}'
 race-ready: '<yellow>{course}: sortie du cercle de départ pour démarrer l''horloge'
 race-go: <green>{course} – {total} portails à l'arrivée.
-race-progress: <gold>⏱ {time}</gold> <gray>porte {checkpoint}/{total}
+race-progress: <gold>⏱ {time}</gold> <gray>porte {checkpoint}/{total} · {arrow} {distance}
 race-cancelled: <red>Course sur {course} annulé.
 race-timeout: '<red>Course sur {course} annulé: le temps est écoulé.'
 race-finish: <green>{course} terminé en <white>{time}</white>. Vos meilleurs séjours {best} (place {rank}).
@@ -162,10 +162,14 @@ commands:
         name: accept
         aliases: []
         description: "Accepter l’offre d’animal reçue"
+        args:
+          offer: "ID OFFRE"
       decline:
         name: decline
         aliases: []
         description: "Refuser l’offre d’animal reçue"
+        args:
+          offer: "ID OFFRE"
       trust:
         name: trust
         aliases: []
@@ -211,7 +215,7 @@ commands:
         aliases: []
         description: Faites sortir un animal de votre écurie
         args:
-          animal: NUMBER|NAME
+          animal: "NUMÉRO|NOM|--id ID"
       call:
         name: call
         aliases: []
@@ -228,7 +232,7 @@ commands:
         description: "Parier sur un cavalier au départ : bat-il son record ou non"
         args:
           rider: "RIDER"
-          side: "beat|miss"
+          side: "battre|rater"
           amount: "AMOUNT"
       race:
         name: race
@@ -247,6 +251,11 @@ commands:
             description: Nouveau cours commençant là où vous vous trouvez
             args:
               course: COURSE
+          label:
+            name: label
+            description: "Modifier le nom affiché du parcours"
+            args:
+              label: "Nom"
           point:
             name: point
             aliases: []
@@ -278,6 +287,11 @@ commands:
             description: Supprimer le cours
             args:
               course: COURSE
+      alerts:
+        name: alerts
+        description: "Activer ou couper les annonces de records ou de paris"
+        args:
+          kind: "records|bets"
       reload:
         name: reload
         aliases: []
@@ -301,19 +315,19 @@ training-level: "Progrès ! Vitesse {speed}/{max}, saut {jump}/{max}. L’animal
 bet:
   suspicious-party: "<gold>⚠ Contrôle des paris : {player} (groupe de {rider}) a gagné {amount} en pariant que {rider} échoue sur {course}."
   suspicious-abort: "<gold>⚠ Contrôle des paris : {player} a gagné {amount} sur « rate » car {rider} a abandonné la course sur {course}."
-  open: "<gold>🏇 Paris ouverts : {rider} est au départ de {course}. Battra-t-il {target} ? <yellow>/paddock bet {rider} beat|miss MONTANT"
+  open: "<gold>🏇 Paris ouverts : {rider} est au départ de {course}. Battra-t-il {target} ? <yellow>/paddock bet {rider} battre|rater MONTANT"
   target-finish: "l’arrivée"
   closed-rider: "<gold>🏇 {count} paris t’accompagnent – cagnotte {pool}. Partez !"
   closed: "<gray>🏇 Paris sur {rider} fermés – cagnotte {pool}."
-  won: "<green>🏇 {rider} a réussi – tu gagnes {amount} !"
-  returned: "<gray>🏇 Pari sur {rider} remboursé : {amount}."
-  lost: "<red>🏇 Ton pari sur {rider} est perdu."
-  refund: "<gray>🏇 La course de {rider} n’a pas commencé – tes {amount} sont rendus."
+  won: "<green>🏇 {rider} a réussi – tu gagnes {amount} ! · {course} · mise {stake} · crédit {amount}"
+  returned: "<gray>🏇 Pari sur {rider} remboursé : {amount}. · {course} · mise {stake} · crédit {amount}"
+  lost: "<red>🏇 Ton pari sur {rider} est perdu. · {course} · mise {stake} · crédit {amount}"
+  refund: "<gray>🏇 La course de {rider} n’a pas commencé – tes {amount} sont rendus. · {course} · mise {stake} · crédit {amount}"
   disabled: "<gray>Les paris de course sont désactivés sur ce serveur."
   no-economy: "<red>Les paris de course demandent un plugin d’économie."
   none-open: "<gray>Aucun cavalier n’attend au départ."
   row: "<yellow>{rider}</yellow> <gray>à {course} · cagnotte {pool} · bat ×{beat} · rate ×{miss}"
-  usage: "<gray>/paddock bet [CAVALIER beat|miss MONTANT]"
+  usage: "<gray>/paddock bet [CAVALIER battre|rater MONTANT]"
   placed: "<green>🏇 {amount} sur {rider} – {side} (cote actuelle ×{odds})."
   on-you: "<gold>🏇 {player} parie sur ta course – cagnotte {pool}."
   side-beat: "bat le record"
@@ -413,7 +427,7 @@ switches:
   training: "Entraînement de vitesse et de saut"
   trade: "Vendre ou donner des animaux à d'autres joueurs"
   rankings: "Classements paddock:race-records et paddock:courses-finished pour les tableaux et les placeholders (nécessite Vystorm Core 0.67.0)"
-  tutorial: "Tutoriel dans le menu principal (redémarrage nécessaire)"
+  tutorial: "Tutoriel dans le menu principal"
 placeholder:
   stable_slots: "Places d'écurie du joueur"
   stable_stored: "Animaux dans l'écurie du joueur"
@@ -513,3 +527,56 @@ area-flag:
   horse-training-desc: "En cas de refus, les cavaliers ne peuvent pas faire progresser leur monture ici."
   race-betting: "Paris hippiques"
   race-betting-desc: "En cas de refus, les joueurs ne peuvent pas parier sur une course ici."
+
+offer-stale: "Cette offre a expiré ou a été remplacée."
+release-check: "Libérer {name} et effacer ses cavaliers autorisés et sa fiche du troupeau ?"
+selection-changed: "La sélection a changé. Ouvrez-la à nouveau."
+confirm-title: "Confirmer"
+course-check: "{action} pour le parcours {course} ? Cela efface {count} records."
+vmenu-stable-desc: "Mettre les animaux à l’écurie et les rappeler."
+store-target: "Mettre la monture ou l’animal visé à l’écurie"
+store-animal: "Mettre {name} à l’écurie"
+hub-menu: "Menu principal"
+bet-menu: "Parier sur un cavalier"
+stake-menu: "Choisir une mise"
+bet-check: "Miser {amount} sur {rider} ({side}) ?"
+
+mount-occupied: "<red>Un passager monte cet animal."
+no-landing: "<red>Aucun emplacement libre et stable à proximité."
+payment-pending: "Paiement en attente. Référence {id}."
+bet-review: "Paris à vérifier · {course} · {rider} · mise → paiement (gain net) : {details}"
+race-join: "Rejoindre {course} en selle au départ"
+race-boundary: "Course {course} arrêtée à la limite de zone."
+alerts-setting: "Notifications {state}"
+trade-location: "Suivre à {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f blocs/s, saut %.1f"
+herd-archived: "Registre plein. Position de {name} ({id}) archivée."
+stable-unavailable: "Entrée indisponible · {id}"
+revoke-herd: "Retirer à {player} l’accès à tout votre troupeau ?"
+race-overlap: "Départ commun avec {course}. Les cavaliers choisissent le parcours."
+remove-time: "Supprimer le temps {time} de {player} sur {course} ?"
+radius-preview: "{course} : rayon {old} → {new}, archiver {count} temps ?"
+record-pending: "{course} · {time} en attente de sauvegarde."
+training-timeout: "Durée de formation écoulée."
+training-boundary: "Entraînement arrêté à la limite de zone."
+training-teleport: "Téléportation : entraînement arrêté."
+training-ready: "Récupération terminée."
+offline-capacity: "Propriétaire hors ligne. Dérogation enregistrée avec /paddock store override."
+pool-refundable: "Paris sur un seul résultat : mises remboursables."
+boundary-refund: "Limite franchie par {rider}. Mise remboursée : {amount}. · {course} · mise {stake} · crédit {amount}"
+race-already-running: "Terminez ou arrêtez la course en cours."
+trade-refunded: "Achat remboursé : {amount}. · {course} · mise {stake} · crédit {amount}"
+ride-rights: "monture seulement"
+legacy-rights: "monter, manipuler, ouvrir les sacoches et blesser"
+trade-permission: "{player} ne peut pas commercer."
+call-unloaded: "Votre dernière monture ({id}) est indisponible. Consultez l’écurie ou le registre."
+course-label: "Nom · {course} → {label}"
+call-disabled-worlds: "Mondes sans rappel"
+call-disabled-worlds-desc: "Mondes où le sifflet ne rappelle pas la monture."
+training-disabled-worlds: "Mondes sans entraînement"
+training-disabled-worlds-desc: "Mondes où les exercices sont désactivés."
+alerts-usage: "Activer ou couper les annonces de records ou de paris · /paddock alerts records|bets"
+call-unknown: "Montez d’abord un de vos animaux."
+training-jump-height: "Sautez à au moins 0,6 bloc de haut."
+training-jump-distance: "Parcourez au moins 2 blocs en l’air."
+training-jump-landing: "Atterrissez à moins d’un bloc de la hauteur de départ."

@@ -2,7 +2,7 @@
 # Covers horses, donkeys, mules, llamas, trader llamas, camels, skeleton and zombie horses.
 #
 # Every feature has an on/off switch. They are listed in Vystorm Core's /vadmin features and apply at once without a
-# restart, except tutorial.enabled. A switched-off feature does nothing, its commands answer "This feature is switched
+# restart. A switched-off feature does nothing, its commands answer "This feature is switched
 # off on this server." and its placeholders are empty. Claims, stables, herd books, races, bets and training stay saved
 # and are used again when the switch is turned back on.
 
@@ -45,6 +45,10 @@ reach: 6
 
 # No summoning in these worlds (e.g. minigame or event worlds).
 disabled-worlds: []
+
+# Worlds where calling or training is disabled. Older files without these keys inherit disabled-worlds.
+call-disabled-worlds: []
+training-disabled-worlds: []
 
 # Ride the animal right away when it is summoned (only with a saddle).
 mount-on-summon: true
@@ -150,6 +154,6 @@ rankings:
   # works as before. Off (or races.enabled off): the rankings are not offered.
   enabled: true
 
-# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Needs a server restart to apply.
+# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials).
 tutorial:
   enabled: true

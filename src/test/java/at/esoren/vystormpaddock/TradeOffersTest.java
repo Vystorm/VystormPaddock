@@ -11,6 +11,16 @@ class TradeOffersTest {
 
     private static TradeOffers.Offer offer(long until) { return new TradeOffers.Offer(SELLER, "Sam", BUYER, HORSE, "Comet", 250, until); }
 
+    @Test void oldButtonLeavesReplacementAvailable() {
+        TradeOffers offers = new TradeOffers();
+        var first = offer(1000);
+        var second = offer(1000);
+        offers.put(first);
+        offers.put(second);
+        assertTrue(offers.take(BUYER, 500, first.id().toString()).isEmpty());
+        assertEquals(second, offers.take(BUYER, 500, second.id().toString()).orElseThrow());
+    }
+
     @Test
     void givenOffer_whenTakenInTime_thenReturnedOnce() {
         TradeOffers offers = new TradeOffers();
@@ -32,6 +42,8 @@ class TradeOffersTest {
         TradeOffers offers = new TradeOffers();
         offers.put(offer(1000));
         offers.forget(SELLER);
+        assertTrue(offers.peek(BUYER, 0).isPresent());
+        offers.forget(BUYER);
         assertTrue(offers.peek(BUYER, 0).isEmpty());
         offers.put(offer(1000));
         offers.forgetAnimal(HORSE);

@@ -23,14 +23,14 @@ class BrokenYamlTest {
     @TempDir Path dir;
 
     private PaddockPlugin plugin() throws Exception {
-        PaddockPlugin plugin = mock(PaddockPlugin.class, CALLS_REAL_METHODS);
+        PaddockPlugin plugin = mock(PaddockPlugin.class, org.mockito.Mockito.withSettings().useConstructor(mock(PaddockBootstrap.class)).defaultAnswer(CALLS_REAL_METHODS));
         File configFile = dir.resolve("config.yml").toFile();
         AtomicReference<FileConfiguration> config = new AtomicReference<>(new YamlConfiguration());
         doReturn(dir.toFile()).when(plugin).getDataFolder();
         doReturn(Logger.getLogger("BrokenYamlTest")).when(plugin).getLogger();
         doAnswer(call -> config.get()).when(plugin).getConfig();
         doAnswer(call -> { config.set(bukkitLoad(configFile)); return null; }).when(plugin).reloadConfig();
-        doAnswer(call -> { config.get().save(configFile); return null; }).when(plugin).saveConfig();
+        doAnswer(call -> { config.get().save(configFile); return null; }).when(plugin.host).saveConfig();
         field(plugin, "lang", mock(Lang.class));
         return plugin;
     }
@@ -46,7 +46,7 @@ class BrokenYamlTest {
         Path config = Files.writeString(dir.resolve("config.yml"), BROKEN);
         PaddockPlugin plugin = plugin();
         assertFalse(plugin.readConfig());
-        verify(plugin, never()).saveConfig();
+        verify(plugin.host, never()).saveConfig();
         assertArrayEquals(BROKEN.getBytes(), Files.readAllBytes(config));
     }
 

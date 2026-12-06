@@ -11,6 +11,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import Vystorm.vystorm_core.API;
@@ -52,7 +54,6 @@ class PaddockStagesTest {
     private final HerdBook herdBook = mock(HerdBook.class);
     private final AnimalTraining training = mock(AnimalTraining.class);
     private final RaceTracker races = mock(RaceTracker.class);
-    private final Map<UUID, UUID> lastRidden = new HashMap<>();
     private final Horse horse = mock(Horse.class);
     private final Player owner = player(OWNER), stranger = player(STRANGER);
     private EventStageTesting stages;
@@ -60,16 +61,16 @@ class PaddockStagesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        paddock = mock(PaddockPlugin.class, CALLS_REAL_METHODS);
+        paddock = mock(PaddockPlugin.class, org.mockito.Mockito.withSettings().useConstructor(mock(PaddockBootstrap.class)).defaultAnswer(CALLS_REAL_METHODS));
         for (var entry : Map.<String, Object>of("core", mock(API.class, RETURNS_DEEP_STUBS), "lang", mock(Lang.class), "claims", claims,
-                "herdBook", herdBook, "training", training, "raceTracker", races, "lastRidden", lastRidden,
+                "herdBook", herdBook, "training", training, "raceTracker", races,
                 "lastWarning", new HashMap<UUID, Long>(), "protectEnvironment", true).entrySet()) {
             Field field = PaddockPlugin.class.getDeclaredField(entry.getKey());
             field.setAccessible(true);
             field.set(paddock, entry.getValue());
         }
-        doReturn("VystormPaddock").when(paddock).getName();
-        doReturn(true).when(paddock).isEnabled();
+        doReturn("VystormPaddock").when(paddock.host).getName();
+        doReturn(true).when(paddock.host).isEnabled();
         when(horse.getUniqueId()).thenReturn(UUID.randomUUID());
         when(horse.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
         when(claims.owner(horse)).thenReturn(OWNER);
@@ -81,6 +82,7 @@ class PaddockStagesTest {
     private static Player player(UUID id) {
         Player player = mock(Player.class);
         when(player.getUniqueId()).thenReturn(id);
+        when(player.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
         return player;
     }
 
@@ -135,7 +137,7 @@ class PaddockStagesTest {
         assertTrue(stages.fire(new EntityMountEvent(stranger, horse)).isCancelled());
 
         assertEquals(List.of(), calls);
-        assertTrue(lastRidden.isEmpty());
+        verifyNoInteractions(owner.getPersistentDataContainer());
     }
 
     @Test
@@ -145,11 +147,12 @@ class PaddockStagesTest {
         stages.handle(feature, EntityMountEvent.class, EventStage.ADJUST, event -> event.setCancelled(deny[0]));
 
         assertTrue(stages.fire(new EntityMountEvent(owner, horse)).isCancelled());
-        assertTrue(lastRidden.isEmpty());
+        verifyNoInteractions(owner.getPersistentDataContainer());
 
         deny[0] = false;
         assertFalse(stages.fire(new EntityMountEvent(owner, horse)).isCancelled());
-        assertEquals(Map.of(OWNER, horse.getUniqueId()), lastRidden);
+        String animalId = horse.getUniqueId().toString();
+        verify(owner.getPersistentDataContainer()).set(any(), eq(org.bukkit.persistence.PersistentDataType.STRING), eq(animalId));
     }
 
     @Test

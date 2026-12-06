@@ -6,8 +6,7 @@ import java.util.*;
  * Race betting: while a rider waits in a course's start circle, others bet whether the rider will beat their own best
  * time on that course ({@code BEAT}) or not ({@code MISS}; no best yet = finishing counts as beating). Leaving the circle
  * starts the run and closes the book. Payout is pari-mutuel: the whole pool, minus the house cut, goes to the winning
- * side in proportion to the stakes. If one side is empty, everybody gets their stake back. In memory only; the plugin
- * refunds open books on shutdown. Pure data, server thread.
+ * side in proportion to the stakes. If one side is empty, everybody gets their stake back. Active runs are in memory. Payments journals the stakes and outstanding credits. Pure data, server thread.
  */
 final class RaceBets {
     enum Side { BEAT, MISS }
@@ -26,8 +25,10 @@ final class RaceBets {
         double pool() { return bets.stream().mapToDouble(Bet::amount).sum(); }
         double pool(Side side) { return bets.stream().filter(b -> b.side() == side).mapToDouble(Bet::amount).sum(); }
 
+        boolean oneSided() { return pool(Side.BEAT) == 0 || pool(Side.MISS) == 0; }
+
         /** Current payout per unit stake for {@code side} (pool after cut / side pool), or 0 without stakes on it. */
-        double odds(Side side, double cut) { double s = pool(side); return s <= 0 ? 0 : pool() * (1 - cut) / s; }
+        double odds(Side side, double cut) { double s = pool(side); return s <= 0 ? 0 : oneSided() ? 1 : pool() * (1 - cut) / s; }
     }
 
     private final Map<UUID, Book> books = new HashMap<>();
@@ -45,11 +46,17 @@ final class RaceBets {
 
     /** Result codes: {@code ok}, {@code closed}, {@code self}, {@code twice}, {@code amount}, {@code full}. */
     String check(UUID rider, UUID bettor, double amount, double min, double max, int maxBets) {
+        String available = availability(rider, bettor, maxBets);
+        if (!available.equals("ok") && !available.equals("full")) return available;
+        if (!Double.isFinite(amount) || amount < min || amount > max) return "amount";
+        return available;
+    }
+
+    String availability(UUID rider, UUID bettor, int maxBets) {
         Book book = books.get(rider);
         if (book == null || book.locked) return "closed";
         if (rider.equals(bettor)) return "self";
         if (book.bets.stream().anyMatch(b -> b.bettor().equals(bettor))) return "twice";
-        if (!Double.isFinite(amount) || amount < min || amount > max) return "amount";
         if (book.bets.size() >= maxBets) return "full";
         return "ok";
     }

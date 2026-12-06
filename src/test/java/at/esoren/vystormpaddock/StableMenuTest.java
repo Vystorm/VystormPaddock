@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class StableMenuTest {
     @Test
     void clicksUseSnapshotIdsAndNavigationKeepsSearchAndSort() throws Exception {
-        PaddockPlugin plugin = mock(PaddockPlugin.class);
+        PaddockPlugin plugin = mock(PaddockPlugin.class, org.mockito.Mockito.withSettings().useConstructor(mock(PaddockBootstrap.class)));
         Player player = mock(Player.class);
         when(player.isOnline()).thenReturn(true);
         Inventory inventory = mock(Inventory.class);
@@ -39,7 +39,7 @@ class StableMenuTest {
         BukkitScheduler scheduler = mock(BukkitScheduler.class);
         try (var bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
-            when(scheduler.runTask(eq(plugin), any(Runnable.class))).thenAnswer(call -> {
+            when(scheduler.runTask(eq(plugin.host), any(Runnable.class))).thenAnswer(call -> {
                 ((Runnable) call.getArgument(1)).run();
                 return null;
             });
@@ -59,10 +59,20 @@ class StableMenuTest {
             when(event.getSlot()).thenReturn(50);
             clicks.onClick(event);
             verify(plugin).openStable(player, "horse", 0, StablePage.Sort.NAME);
+            var target = java.util.UUID.randomUUID();
+            set(menu, "target", target);
+            when(plugin.store(player, target)).thenReturn(true);
+            when(event.getSlot()).thenReturn(47);
+            clicks.onClick(event);
+            verify(plugin).store(player, target);
+            verify(plugin).openStable(player, "horse", 1, StablePage.Sort.NEWEST);
+            when(event.getSlot()).thenReturn(46);
+            clicks.onClick(event);
+            verify(plugin).openHub(player);
             when(event.getSlot()).thenReturn(49);
             clicks.onClick(event);
             verifyNoMoreInteractions(plugin);
-            verify(event, times(6)).setCancelled(true);
+            verify(event, times(8)).setCancelled(true);
 
             // Bottom inventory and a closed menu cannot trigger delayed actions.
             when(event.getClickedInventory()).thenReturn(mock(Inventory.class));

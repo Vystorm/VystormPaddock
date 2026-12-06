@@ -92,7 +92,7 @@ race-top-empty: "<gray>No times yet – be the first!"
 race-your-rank: "<gray>You: place {rank} with {time}"
 race-ready: "<yellow>🏁 {course}: ride out of the start circle to start the clock"
 race-go: "<green>🏁 Go! {course} – {total} gates to the finish."
-race-progress: "<gold>⏱ {time}</gold> <gray>gate {checkpoint}/{total}"
+race-progress: "<gold>⏱ {time}</gold> <gray>gate {checkpoint}/{total} · {arrow} {distance}"
 race-cancelled: "<red>Race on {course} cancelled."
 race-timeout: "<red>Race on {course} cancelled: time is up."
 race-finish: "<green>🏁 {course} finished in <white>{time}</white>. Your best stays {best} (place {rank})."
@@ -161,10 +161,14 @@ commands:
         name: accept
         aliases: []
         description: "Accept the animal offer you received"
+        args:
+          offer: "OFFER ID"
       decline:
         name: decline
         aliases: []
         description: "Decline the animal offer you received"
+        args:
+          offer: "OFFER ID"
       trust:
         name: trust
         aliases: []
@@ -210,7 +214,7 @@ commands:
         aliases: []
         description: "Bring an animal out of your stable"
         args:
-          animal: "NUMBER|NAME"
+          animal: "NUMBER|NAME|--id ID"
       call:
         name: call
         aliases: []
@@ -246,6 +250,11 @@ commands:
             description: "New course starting where you stand"
             args:
               course: COURSE
+          label:
+            name: label
+            description: "Set a course display name"
+            args:
+              label: "Name"
           point:
             name: point
             aliases: []
@@ -277,6 +286,11 @@ commands:
             description: "Delete the course"
             args:
               course: COURSE
+      alerts:
+        name: alerts
+        description: "Toggle race record announcements or bet invitations"
+        args:
+          kind: "records|bets"
       reload:
         name: reload
         aliases: []
@@ -304,10 +318,10 @@ bet:
   target-finish: "a finish"
   closed-rider: "<gold>🏇 {count} bets ride with you – pool {pool}. Go!"
   closed: "<gray>🏇 Bets on {rider} are closed – pool {pool}."
-  won: "<green>🏇 {rider} came through – you win {amount}!"
-  returned: "<gray>🏇 Bet on {rider} returned: {amount}."
-  lost: "<red>🏇 Your bet on {rider} is lost."
-  refund: "<gray>🏇 The run of {rider} did not start – your {amount} are back."
+  won: "<green>🏇 {rider} came through – you win {amount}! · {course} · stake {stake} · credited {amount}"
+  returned: "<gray>🏇 Bet on {rider} returned: {amount}. · {course} · stake {stake} · credited {amount}"
+  lost: "<red>🏇 Your bet on {rider} is lost. · {course} · stake {stake} · credited {amount}"
+  refund: "<gray>🏇 The run of {rider} did not start – your {amount} are back. · {course} · stake {stake} · credited {amount}"
   disabled: "<gray>Race betting is switched off on this server."
   no-economy: "<red>Race betting needs an economy plugin."
   none-open: "<gray>No rider is waiting at a start right now."
@@ -412,7 +426,7 @@ switches:
   training: "Animal training for speed and jump"
   trade: "Sell or give animals to other players"
   rankings: "Rankings paddock:race-records and paddock:courses-finished for boards and placeholders (needs Vystorm Core 0.67.0)"
-  tutorial: "Tutorial in the main menu (needs a restart)"
+  tutorial: "Tutorial in the main menu"
 placeholder:
   stable_slots: "Stable slots of the player"
   stable_stored: "Animals in the player's stable"
@@ -512,3 +526,56 @@ area-flag:
   horse-training-desc: "Deny to prevent riders from earning training progress here."
   race-betting: "Race betting"
   race-betting-desc: "Deny to prevent players from placing race bets here."
+
+offer-stale: "This offer has expired or been replaced."
+release-check: "Release {name} and clear its trusted riders and herd entry?"
+selection-changed: "The selection changed. Open it again."
+confirm-title: "Confirm"
+course-check: "{action} course {course}? This clears {count} records."
+vmenu-stable-desc: "Store and summon your animals."
+store-target: "Store a mounted or targeted animal"
+store-animal: "Store {name}"
+hub-menu: "Hub"
+bet-menu: "Bet on a rider"
+stake-menu: "Choose a stake"
+bet-check: "Bet {amount} on {rider} ({side})?"
+
+mount-occupied: "<red>The animal has a passenger."
+no-landing: "<red>No clear, supported space nearby."
+payment-pending: "Payment pending. Reference {id}."
+bet-review: "Review race bets · {course} · {rider} · stake → payout (net gain): {details}"
+race-join: "Join {course} while mounted at the start"
+race-boundary: "Race {course} ended at the racing boundary."
+alerts-setting: "Notifications {state}"
+trade-location: "Track at {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f blocks/s, jump %.1f"
+herd-archived: "Herd book full. Last location archived for {name} ({id})."
+stable-unavailable: "Unavailable stable entry · {id}"
+revoke-herd: "Revoke access to your entire herd for {player}?"
+race-overlap: "Start overlaps {course}. Riders can choose either course."
+remove-time: "Remove {player}’s {time} on {course}?"
+radius-preview: "{course}: change radius {old} → {new} and archive {count} records?"
+record-pending: "{course} · {time} awaiting save."
+training-timeout: "Training time expired."
+training-boundary: "Training ended at the area boundary."
+training-teleport: "Teleport ended training."
+training-ready: "Recovery complete. Training counts again."
+offline-capacity: "Owner offline. Use /paddock store override to log a capacity override."
+pool-refundable: "One-sided pool: stakes will be returned."
+boundary-refund: "{rider} crossed a racing boundary; stake returned: {amount}. · {course} · stake {stake} · credited {amount}"
+race-already-running: "Finish or stop your current race first."
+trade-refunded: "Trade refund credited: {amount}. · {course} · stake {stake} · credited {amount}"
+ride-rights: "ride only"
+legacy-rights: "ride, handle, access inventory and damage"
+trade-permission: "{player} lacks the animal trade permission."
+call-unloaded: "Your last mount ({id}) is unavailable. Check your stable or herd book for its last sighting."
+course-label: "Name · {course} → {label}"
+call-disabled-worlds: "Worlds without calls"
+call-disabled-worlds-desc: "Worlds where a mount cannot be whistled over."
+training-disabled-worlds: "Worlds without training"
+training-disabled-worlds-desc: "Worlds where riding and jumping exercises are disabled."
+alerts-usage: "Toggle race record announcements or bet invitations · /paddock alerts records|bets"
+call-unknown: "Ride one of your claimed mounts before using the whistle."
+training-jump-height: "Jump at least 0.6 blocks high."
+training-jump-distance: "Cover at least 2 blocks before landing."
+training-jump-landing: "Land within 1 block of the takeoff height."

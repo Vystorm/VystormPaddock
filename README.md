@@ -3,7 +3,7 @@
 **Your horse stays yours.** Tame a horse, donkey, mule, llama, camel or undead horse and it is claimed for you: nobody else can ride it, hurt it, leash it or open its saddlebags. Put it into your virtual stable and summon it anywhere, saddle, armour, chest and name included.
 
 - Claim on taming (automatic) or `/paddock claim` for animals you tamed before.
-- Trust friends per animal: `/paddock trust <player>`.
+- Grant riding access per animal with `/paddock trust <player>`. New riders can mount with an empty hand. Earlier trust grants retain their original rights. Use `/paddock untrust <player> herd` to revoke access across your herd, including stored animals.
 - `/paddock store` puts the animal you ride or look at into your stable, `/paddock list` shows it, `/paddock summon [number|name]` brings it back next to you (no argument: your only animal, or the stable menu; names tab-complete).
 - Stable size per permission: `vystormpaddock.slots.<n>` (default 3), summon cooldown, worlds without summoning.
 - Animals rest in the stable: they heal evenly while stored, fully after `stable-rest-minutes` (default 10).
@@ -16,10 +16,11 @@
 - Works next to Vystorm Pets: horses, donkeys, llamas and camels that are pets stay with Pets (taming, storing, summoning); Paddock just protects them for their owner and handles mules, trader llamas and undead horses.
 - **Herd book**: `/paddock herd` lists every claimed animal you have out in the world – where it was last seen and how far away it is. Click to get an arrow to it, right click to call it over.
 - **Horse races**: time trials with checkpoints, personal bests, a top 10 per course and record announcements. `/paddock race` opens the course list.
-- **Race betting** (needs a Vault economy): while a rider waits in a course's start circle, players nearby bet with `/paddock bet <rider> beat|miss <amount>` whether the rider beats their own best time; `/paddock bet` lists open books. Settled bets go to `data/bet-log.csv` (`betting.log`).
-- Ownership is stored on the animal itself, stables in one small file per player. No database; Vystorm Core is required.
+- **Race betting** (needs a Vault economy): while a rider waits in a course's start circle, players nearby bet with `/paddock bet <rider> beat|miss <amount>` whether the rider beats their own best time; `/paddock bet` lists open books. Unfinished stakes are refunded on restart. Failed credits are retried. After a crash during a provider call, staff can use the reference in `payments.yml` to find the timestamp, operation, account and amount to reconcile against Vault history. Settled bets go to `data/bet-log.csv` (`betting.log`).
+- Ownership is stored on the animal itself, stables in one small file per player. No database is needed.
 - Texts in English, German, Simplified Chinese, French, Brazilian Portuguese, Italian and Russian through the Vystorm Core language system; `config.yml` is editable in game with `/vadmin config`.
-- Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206`, against Paper 1.20.6, with isolated tests against the 1.20.6 API. Use the Java version your server needs.
+- Without Core, taming a riding animal claims it. Claimed animals keep their owner and trusted riders, and are protected against other players riding, interacting, leashing or attacking them.
+- For stables, commands, menus, races and settings, install [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206`, against Paper 1.20.6, with isolated tests against the 1.20.6 API. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
 ## Animal trade (1.14.0)
@@ -37,7 +38,7 @@ The defaults are 300 metres or 12 qualifying jumps per level, five levels and 60
 
 ## Stable browser
 
-`/paddock stable [search]` opens a searchable stable with 45 animals per page and previous/next arrows. Search matches part of a name or an English animal type, case-insensitively (for example `Silver`, `donkey` or `skeleton horse`; underscores also work for types). The book shows total occupancy and the number of matches; the milk bucket clears the search. Click an animal to summon it under the usual world and cooldown rules. Searches do not change `/paddock list` or `/paddock summon` numbering.
+`/paddock stable [search]` opens a searchable stable with 45 animals per page and previous/next arrows. Search matches part of a name, a translated species label or an English animal type, case-insensitively (for example `Silver`, `donkey` or `skeleton horse`; underscores also work for types). The book shows total occupancy and the number of matches; the milk bucket clears the search. Click an animal to summon it under the usual world and cooldown rules. Searches do not change `/paddock list` or `/paddock summon` numbering.
 
 German: `/pferdekoppel stall [Suchtext]`; Simplified Chinese: use the localized stable command or `/paddock stable [搜索内容]`. Uses `vystormpaddock.use` and the existing `stable-slots` / `vystormpaddock.slots.<n>` limits; no new config keys or data migration are required.
 
@@ -64,9 +65,9 @@ herd-book:
 
 Time trials on horseback with checkpoints, personal bests and records.
 
-**Build a course** (permission `vystormpaddock.course`, op by default): stand at the start and run `/paddock course create NAME`, ride the track and run `/paddock course point NAME` at every checkpoint – the last point is the finish (start and finish may be the same place for a loop). `/paddock course undo|radius|reset|delete NAME` fixes mistakes, changes the size of the circles (1–16 blocks), clears the times or removes the course. Adding or removing points clears the times.
+**Build a course** (permission `vystormpaddock.course`, op by default): stand at the start and run `/paddock course create NAME`, ride the track and run `/paddock course point NAME` at every checkpoint – the last point is the finish (start and finish may be the same place for a loop). `/paddock course undo|radius|reset|delete NAME` fixes mistakes, changes the size of the circles (1–16 blocks), clears the times or removes the course. Adding or removing points clears the times. Give a new course a display name with `/paddock course create ID DISPLAY NAME`. Change an existing display name with `/paddock course label ID DISPLAY NAME`. Correct a single personal best with `/paddock course reset ID RIDER` (name or UUID). Radius changes with existing records and individual corrections archive the prior standings under `race-archive/`.
 
-**Race**: `/paddock race` (or `/vmenu`) lists the courses with record and your best time; a click shows the start and the top 10. Ride any horse, donkey, mule, llama or camel out of the start circle and the clock runs; pass the checkpoints in order (the next one glows for you), the action bar shows time and gate. Getting off, teleporting or the time limit ends the run, `/paddock race stop` too. New records are announced to everyone online. Courses and times are stored in `plugins/VystormPaddock/races.yml`.
+**Race**: `/paddock race` (or `/vmenu`) lists the courses with record and your best time; a click shows the start and the top 10. Mount at the start and choose the join link or type `/paddock race join NAME`. Leaving the circle starts the clock; pass the checkpoints in order (the next one glows for you), the action bar shows time and gate. Getting off, teleporting or the time limit ends the run, `/paddock race stop` too. Use `/paddock alerts records` or `/paddock alerts bets` to toggle record announcements or nearby betting invitations. Courses and times are stored in `plugins/VystormPaddock/races.yml`.
 
 ```yaml
 races:
@@ -110,7 +111,7 @@ With Vystorm Protect and Core 0.74.0 or newer, the **Plugins** section of an are
 
 ## Switches
 
-Every feature has an on/off switch in `config.yml` (listed in Vystorm Core's `/vadmin features`, applied without a restart except `tutorial.enabled`; all on by default except `protect-from-environment` and `call-across-worlds`, which shipped off): `claims.enabled` (the whole plugin), `auto-claim-on-tame`, `protect-from-environment`, `trust.enabled`, `stable.enabled`, `stable-menu.enabled`, `stable-rest.enabled`, `mount-on-summon`, `info.enabled`, `death-notices.enabled`, `call.enabled`, `call-across-worlds`, `rename.enabled`, `breeding-records.enabled`, `claim-foals`, `pets-protection.enabled`, `herd-book.enabled`, `races.enabled`, `races.course-editor.enabled`, `races.announce-records`, `races.show-checkpoints`, `betting.enabled`, `betting.log`, `training.enabled`, `trade.enabled`, `rankings.enabled` (the race rankings below), `tutorial.enabled`. A switched-off feature answers "This feature is switched off on this server."; a command whose own switch is on but which needs another one names that switch (`/paddock course` and `/paddock bet` need `races.enabled`, the stable menu needs `stable.enabled`); claims, stables, herd books, races and training stay saved.
+Every feature has an on/off switch in `config.yml` (listed in Vystorm Core's `/vadmin features`, applied without a restart on current Core versions; all on by default except `protect-from-environment` and `call-across-worlds`, which shipped off): `claims.enabled` (the whole plugin), `auto-claim-on-tame`, `protect-from-environment`, `trust.enabled`, `stable.enabled`, `stable-menu.enabled`, `stable-rest.enabled`, `mount-on-summon`, `info.enabled`, `death-notices.enabled`, `call.enabled`, `call-across-worlds`, `rename.enabled`, `breeding-records.enabled`, `claim-foals`, `pets-protection.enabled`, `herd-book.enabled`, `races.enabled`, `races.course-editor.enabled`, `races.announce-records`, `races.show-checkpoints`, `betting.enabled`, `betting.log`, `training.enabled`, `trade.enabled`, `rankings.enabled` (the race rankings below), `tutorial.enabled`. A switched-off feature answers "This feature is switched off on this server."; a command whose own switch is on but which needs another one names that switch (`/paddock course` and `/paddock bet` need `races.enabled`, the stable menu needs `stable.enabled`); claims, stables, herd books, races and training stay saved.
 
 ## Placeholders
 
@@ -121,6 +122,9 @@ With Vystorm Core 0.65.0 the plugin registers the namespace `paddock` (server th
 | | |
 |---|---|
 | `vystormpaddock.use` | claim, store, summon, herd book, horse comparison, searchable stable browser (everyone) |
+| `vystormpaddock.trade` | offer, accept and decline animal sales or gifts (everyone) |
+| `vystormpaddock.bet` | place race bets (everyone) |
+| `vystormpaddock.train` | train an owned adult mount (everyone) |
 | `vystormpaddock.race` | ride time trials (everyone) |
 | `vystormpaddock.course` | create and edit race courses (op) |
 | `vystormpaddock.slots.<n>` | stable size |

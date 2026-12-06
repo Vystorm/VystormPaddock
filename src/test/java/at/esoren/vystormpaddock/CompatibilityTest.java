@@ -17,11 +17,15 @@ class CompatibilityTest {
     }
 
     private URLClassLoader legacy(boolean withoutPanels) throws Exception {
+        return legacy(withoutPanels, true);
+    }
+
+    private URLClassLoader legacy(boolean withoutPanels, boolean withCore) throws Exception {
         var urls = new ArrayList<URL>();
         try (var jars = Files.walk(Path.of(System.getProperty("paper1206Libraries")))) {
             for (Path jar : jars.filter(p -> p.toString().endsWith(".jar")).toList()) urls.add(jar.toUri().toURL());
         }
-        urls.add(Path.of(System.getProperty("vystormCoreJar")).toUri().toURL());
+        if (withCore) urls.add(Path.of(System.getProperty("vystormCoreJar")).toUri().toURL());
         urls.add(PaddockPlugin.class.getProtectionDomain().getCodeSource().getLocation());
         return new URLClassLoader(urls.toArray(URL[]::new), ClassLoader.getPlatformClassLoader()) {
             @Override protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
@@ -29,6 +33,37 @@ class CompatibilityTest {
                 return super.loadClass(name, resolve);
             }
         };
+    }
+
+    @Test
+    void startsLiteOnPaper1206WithoutCore(@org.junit.jupiter.api.io.TempDir Path folder) throws Exception {
+        try (var loader = legacy(false, false)) {
+            assertThrows(ClassNotFoundException.class, () -> loader.loadClass("Vystorm.vystorm_core.API"));
+            String main;
+            try (var descriptor = getClass().getResourceAsStream("/plugin.yml")) {
+                main = new org.bukkit.plugin.PluginDescriptionFile(descriptor).getMain();
+            }
+            Class<?> entry = loader.loadClass(main);
+            entry.getDeclaredFields();
+            entry.getDeclaredMethods();
+            Class<?> manager = loader.loadClass("org.bukkit.plugin.PluginManager");
+            Object plugins = mock(manager);
+            Object plugin = mock(entry, invocation -> switch (invocation.getMethod().getName()) {
+                case "getName" -> "VystormPaddock";
+                case "getDataFolder" -> folder.toFile();
+                case "getLogger" -> java.util.logging.Logger.getAnonymousLogger();
+                default -> invocation.callRealMethod();
+            });
+            var enable = entry.getDeclaredMethod("enable", manager);
+            enable.setAccessible(true);
+            enable.invoke(plugin, plugins);
+            Object listener = mockingDetails(plugins).getInvocations().stream()
+                    .filter(call -> call.getMethod().getName().equals("registerEvents"))
+                    .findFirst().orElseThrow().getArgument(0);
+            assertEquals("LiteMode", listener.getClass().getSimpleName());
+            listener.getClass().getDeclaredMethods();
+            entry.getMethod("onDisable").invoke(plugin);
+        }
     }
 
     @Test

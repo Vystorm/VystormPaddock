@@ -17,8 +17,13 @@ final class PaddockPanel {
     record Field(String key, String value) {}
     record Row(String id, String name, Material icon, String subtitle, List<Field> fields, List<String> records) {}
     /** {@code riders} (1.20.0): the herd book's horse view leads to the trusted riders menu. */
+    record Target(UUID id, String name) {}
     record Data(String name, String title, String subtitle, Material icon, List<Row> rows,
-                int page, int pages, int count, int capacity, List<String> navigation, String empty, boolean riders) {
+                int page, int pages, int count, int capacity, List<String> navigation, String empty, boolean riders, Target target) {
+        Data(String name, String title, String subtitle, Material icon, List<Row> rows, int page, int pages, int count,
+             int capacity, List<String> navigation, String empty, boolean riders) {
+            this(name, title, subtitle, icon, rows, page, pages, count, capacity, navigation, empty, riders, null);
+        }
         Data(String name, String title, String subtitle, Material icon, List<Row> rows,
              int page, int pages, int count, int capacity, List<String> navigation, String empty) {
             this(name, title, subtitle, icon, rows, page, pages, count, capacity, navigation, empty, false);
@@ -37,6 +42,7 @@ final class PaddockPanel {
         void state(Player player, State state);
     }
 
+    private final java.util.function.Function<Player, State> initialState;
     private final Source source;
     private final Actions actions;
     private final Map<UUID, String> selected = new HashMap<>();
@@ -49,8 +55,13 @@ final class PaddockPanel {
         }
     };
 
-    PaddockPanel(Source source, Actions actions) { this.source = source; this.actions = actions; }
-    State state(Player player) { return states.getOrDefault(player.getUniqueId(), State.DEFAULT); }
+    PaddockPanel(Source source, Actions actions) { this(source, actions, player -> State.DEFAULT); }
+    PaddockPanel(Source source, Actions actions, java.util.function.Function<Player, State> initialState) {
+        this.source = source;
+        this.actions = actions;
+        this.initialState = initialState;
+    }
+    State state(Player player) { return states.computeIfAbsent(player.getUniqueId(), id -> initialState.apply(player)); }
     void state(Player player, State state) { changes.state(player, state); }
     void forget(UUID player) { selected.remove(player); states.remove(player); }
 
@@ -97,6 +108,14 @@ final class PaddockPanel {
 
         Panel panel = Panel.page(data.title()).subtitle(data.subtitle()).icon(Ui.item(data.icon())).size(Panel.Size.LARGE);
         if (data.name().equals("stable")) {
+            Target target = data.target();
+            detail.child(Ui.button("store").label(target == null ? ctx.text("store-target") : ctx.text("store-animal", "name", target.name()))
+                    .disabled(target == null).onClick(a -> {
+                        if (target == null) return Result.error(ctx.text("no-target"));
+                        Result result = actions.act(a.player(), "store", target.id().toString());
+                        if (result.success()) a.refresh();
+                        return result;
+                    }));
             panel.child(Ui.input("search", ctx.text("panel.search")).value(state.search()).maxLength(100)
                     .search((a, query) -> {
                         changes.state(a.player(), new State(query, 0, state.sort())); a.refresh(); return Result.ok();
@@ -105,8 +124,11 @@ final class PaddockPanel {
             for (StablePage.Sort value : StablePage.Sort.values())
                 sort.option(value.name(), ctx.text("panel.sort-" + value.name().toLowerCase(java.util.Locale.ROOT)));
             panel.child(sort.onChange((a, value) -> {
-                try { changes.state(a.player(), new State(state.search(), 0, StablePage.Sort.valueOf(value))); }
-                catch (IllegalArgumentException invalid) { return Result.error(ctx.text("failed")); }
+                try {
+                    StablePage.Sort sortChoice = StablePage.Sort.valueOf(value);
+                    StablePage.remember(a.player(), sortChoice);
+                    changes.state(a.player(), new State(state.search(), 0, sortChoice));
+                } catch (IllegalArgumentException invalid) { return Result.error(ctx.text("failed")); }
                 a.refresh(); return Result.ok();
             }));
             panel.child(Ui.progress(Math.min(data.count(), Math.max(1, data.capacity())), Math.max(1, data.capacity()))
@@ -153,9 +175,9 @@ final class PaddockPanel {
     }
 
     static String titleKey(String name) {
-        return switch (name) { case "stable" -> "herd-stable"; case "herd" -> "vmenu-herd"; default -> "vmenu-races"; };
+        return switch (name) { case "hub" -> "hub-menu"; case "training" -> Feature.TRAINING.label(); case "bets" -> "bet-menu"; case "stable" -> "herd-stable"; case "herd" -> "vmenu-herd"; default -> "vmenu-races"; };
     }
     static Material icon(String name) {
-        return switch (name) { case "stable" -> Material.CHEST; case "herd" -> Material.LEAD; default -> Material.GOLDEN_HORSE_ARMOR; };
+        return switch (name) { case "hub" -> Material.COMPASS; case "training" -> Material.HAY_BLOCK; case "bets" -> Material.GOLD_INGOT; case "stable" -> Material.CHEST; case "herd" -> Material.LEAD; default -> Material.GOLDEN_HORSE_ARMOR; };
     }
 }

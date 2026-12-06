@@ -1,6 +1,6 @@
 plugins { id 'java' }
 group = 'at.esoren'
-version = '1.21.0'
+version = '1.22.1'
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
@@ -32,4 +32,13 @@ test {
     systemProperty 'vystormCoreJar', file(providers.gradleProperty('vystormCoreJar').getOrElse('libs/Vystorm_Core.jar')).absolutePath
 }
 processResources { inputs.property('version', project.version); filesMatching('plugin.yml') { expand(version: project.version) } }
+// Core reads setup.yml through Plugin.getResource. Build a race-only variant for servers without an economy.
+processResources.doLast {
+    def setup = new groovy.json.JsonSlurper().parse(file('src/main/resources/setup.yml'), 'UTF-8')
+    def races = setup.questions.find { it.id == 'races' }
+    races.options.removeAll { it.id == 'bets' }
+    races.options.find { it.id == 'on' }.set.remove('config.yml:betting.enabled')
+    races.options.find { it.id == 'on' }.label = setup.questions.find { it.id == 'training' }.options.find { it.id == 'on' }.label
+    new File(destinationDir, 'setup-races-only.yml').setText(groovy.json.JsonOutput.toJson(setup), 'UTF-8')
+}
 jar { archiveFileName = "VystormPaddock-${project.version}.jar"; from('LICENSE'); from('PROVENANCE.md') }

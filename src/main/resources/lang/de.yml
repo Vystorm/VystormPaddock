@@ -92,7 +92,7 @@ race-top-empty: "<gray>Noch keine Zeiten – sei die oder der Erste!"
 race-your-rank: "<gray>Du: Platz {rank} mit {time}"
 race-ready: "<yellow>🏁 {course}: reite aus dem Startkreis, dann läuft die Uhr"
 race-go: "<green>🏁 Los! {course} – {total} Tore bis ins Ziel."
-race-progress: "<gold>⏱ {time}</gold> <gray>Tor {checkpoint}/{total}"
+race-progress: "<gold>⏱ {time}</gold> <gray>Tor {checkpoint}/{total} · {arrow} {distance}"
 race-cancelled: "<red>Rennen auf {course} abgebrochen."
 race-timeout: "<red>Rennen auf {course} abgebrochen: Zeit abgelaufen."
 race-finish: "<green>🏁 {course} geschafft in <white>{time}</white>. Deine Bestzeit bleibt {best} (Platz {rank})."
@@ -161,10 +161,14 @@ commands:
         name: accept
         aliases: []
         description: "Das erhaltene Tier-Angebot annehmen"
+        args:
+          offer: "ANGEBOTS-ID"
       decline:
         name: decline
         aliases: []
         description: "Das erhaltene Tier-Angebot ablehnen"
+        args:
+          offer: "ANGEBOTS-ID"
       trust:
         name: vertrauen
         aliases: []
@@ -210,7 +214,7 @@ commands:
         aliases: [holen]
         description: "Ein Tier aus deinem Stall holen"
         args:
-          animal: "NUMMER|NAME"
+          animal: "NUMMER|NAME|--id ID"
       call:
         name: pfeifen
         aliases: []
@@ -227,7 +231,7 @@ commands:
         description: "Auf einen Reiter am Start wetten: schlägt oder verfehlt er seine Bestzeit"
         args:
           rider: "RIDER"
-          side: "beat|miss"
+          side: "schlagen|verfehlen"
           amount: "AMOUNT"
       race:
         name: rennen
@@ -246,6 +250,11 @@ commands:
             description: "Neue Strecke mit Start dort, wo du stehst"
             args:
               course: STRECKE
+          label:
+            name: anzeigename
+            description: "Anzeigenamen der Strecke ändern"
+            args:
+              label: "Name"
           point:
             name: punkt
             aliases: []
@@ -277,6 +286,11 @@ commands:
             description: "Die Strecke löschen"
             args:
               course: STRECKE
+      alerts:
+        name: meldungen
+        description: "Rekordmeldungen oder Wetteinladungen umschalten"
+        args:
+          kind: "records|bets"
       reload:
         name: neuladen
         aliases: []
@@ -300,19 +314,19 @@ training-level: "Training verbessert! Tempo {speed}/{max}, Sprung {jump}/{max}. 
 bet:
   suspicious-party: "<gold>⚠ Wett-Prüfung: {player} (Party von {rider}) hat {amount} mit der Wette gewonnen, dass {rider} auf {course} verfehlt."
   suspicious-abort: "<gold>⚠ Wett-Prüfung: {player} hat {amount} auf „verfehlt“ gewonnen, weil {rider} den Lauf auf {course} abgebrochen hat."
-  open: "<gold>🏇 Wetten offen: {rider} steht am Start von {course}. Schafft er {target}? <yellow>/paddock bet {rider} beat|miss BETRAG"
+  open: "<gold>🏇 Wetten offen: {rider} steht am Start von {course}. Schafft er {target}? <yellow>/paddock bet {rider} schlagen|verfehlen BETRAG"
   target-finish: "das Ziel"
   closed-rider: "<gold>🏇 {count} Wetten reiten mit – Topf {pool}. Los!"
   closed: "<gray>🏇 Wetten auf {rider} sind geschlossen – Topf {pool}."
-  won: "<green>🏇 {rider} hat es geschafft – du gewinnst {amount}!"
-  returned: "<gray>🏇 Wette auf {rider} zurück: {amount}."
-  lost: "<red>🏇 Deine Wette auf {rider} ist verloren."
-  refund: "<gray>🏇 Der Lauf von {rider} ist nicht gestartet – deine {amount} sind zurück."
+  won: "<green>🏇 {rider} hat es geschafft – du gewinnst {amount}! · {course} · Einsatz {stake} · Gutschrift {amount}"
+  returned: "<gray>🏇 Wette auf {rider} zurück: {amount}. · {course} · Einsatz {stake} · Gutschrift {amount}"
+  lost: "<red>🏇 Deine Wette auf {rider} ist verloren. · {course} · Einsatz {stake} · Gutschrift {amount}"
+  refund: "<gray>🏇 Der Lauf von {rider} ist nicht gestartet – deine {amount} sind zurück. · {course} · Einsatz {stake} · Gutschrift {amount}"
   disabled: "<gray>Rennwetten sind auf diesem Server ausgeschaltet."
   no-economy: "<red>Rennwetten brauchen ein Economy-Plugin."
   none-open: "<gray>Gerade wartet kein Reiter an einem Start."
   row: "<yellow>{rider}</yellow> <gray>bei {course} · Topf {pool} · schafft ×{beat} · verfehlt ×{miss}"
-  usage: "<gray>/paddock bet [REITER beat|miss BETRAG]"
+  usage: "<gray>/paddock bet [REITER schlagen|verfehlen BETRAG]"
   placed: "<green>🏇 {amount} auf {rider} – {side} (aktuelle Quote ×{odds})."
   on-you: "<gold>🏇 {player} wettet auf deinen Lauf – Topf {pool}."
   side-beat: "schlägt die Bestzeit"
@@ -412,7 +426,7 @@ switches:
   training: "Tiertraining für Tempo und Sprung"
   trade: "Tiere an andere Spieler verkaufen oder verschenken"
   rankings: "Ranglisten paddock:race-records und paddock:courses-finished für Tafeln und Platzhalter (braucht Vystorm Core 0.67.0)"
-  tutorial: "Tutorial im Hauptmenü (braucht einen Neustart)"
+  tutorial: "Tutorial im Hauptmenü"
 placeholder:
   stable_slots: "Stallplätze des Spielers"
   stable_stored: "Tiere im Stall des Spielers"
@@ -512,3 +526,56 @@ area-flag:
   horse-training-desc: "Bei Verweigerung können Reiter hier keine Trainingsfortschritte erzielen."
   race-betting: "Rennwetten"
   race-betting-desc: "Bei Verweigerung können Spieler hier keine Rennwetten abschließen."
+
+offer-stale: "Dieses Angebot ist abgelaufen oder wurde ersetzt."
+release-check: "{name} freigeben und Reiter sowie Herdeneintrag entfernen?"
+selection-changed: "Die Auswahl hat sich geändert. Bitte erneut öffnen."
+confirm-title: "Bestätigen"
+course-check: "{action} für Strecke {course}? Dabei werden {count} Rekorde gelöscht."
+vmenu-stable-desc: "Tiere einstallen und herbeirufen."
+store-target: "Reittier oder anvisiertes Tier einstallen"
+store-animal: "{name} einstallen"
+hub-menu: "Hauptmenü"
+bet-menu: "Auf einen Reiter wetten"
+stake-menu: "Einsatz wählen"
+bet-check: "{amount} auf {rider} setzen ({side})?"
+
+mount-occupied: "<red>Das Tier hat einen Passagier."
+no-landing: "<red>Kein freier, sicherer Platz in der Nähe."
+payment-pending: "Zahlung ausstehend. Referenz {id}."
+bet-review: "Rennwetten prüfen · {course} · {rider} · Einsatz → Auszahlung (Gewinn): {details}"
+race-join: "Am Start aufsitzen und {course} beitreten"
+race-boundary: "Rennen {course} an der Gebietsgrenze beendet."
+alerts-setting: "Mitteilungen {state}"
+trade-location: "Bei {place}, {world} verfolgen"
+mount-stats: "%.0f/%.0f ❤, %.1f Blöcke/s, Sprung %.1f"
+herd-archived: "Herdenbuch voll. Letzter Standort von {name} ({id}) archiviert."
+stable-unavailable: "Stalleintrag nicht verfügbar · {id}"
+revoke-herd: "Zugriff auf deine ganze Herde für {player} entziehen?"
+race-overlap: "Start überschneidet sich mit {course}. Beide Strecken sind wählbar."
+remove-time: "Zeit {time} von {player} auf {course} entfernen?"
+radius-preview: "{course}: Radius {old} → {new} ändern und {count} Zeiten archivieren?"
+record-pending: "{course} · {time} wartet auf Speicherung."
+training-timeout: "Trainingszeit abgelaufen."
+training-boundary: "Training an der Gebietsgrenze beendet."
+training-teleport: "Teleport hat das Training beendet."
+training-ready: "Erholung beendet. Training zählt wieder."
+offline-capacity: "Besitzer offline. Mit /paddock store override das Limit protokolliert übergehen."
+pool-refundable: "Einseitiger Pool: Einsätze werden erstattet."
+boundary-refund: "{rider} hat die Gebietsgrenze überschritten. Einsatz zurück: {amount}. · {course} · Einsatz {stake} · Gutschrift {amount}"
+race-already-running: "Beende oder stoppe zuerst dein aktuelles Rennen."
+trade-refunded: "Kaufpreis erstattet: {amount}. · {course} · Einsatz {stake} · Gutschrift {amount}"
+ride-rights: "nur reiten"
+legacy-rights: "reiten, versorgen, Inventar öffnen und Schaden zufügen"
+trade-permission: "{player} fehlt die Handelsberechtigung."
+call-unloaded: "Dein letztes Reittier ({id}) ist nicht verfügbar. Prüfe Stall oder Herdenbuch."
+course-label: "Name · {course} → {label}"
+call-disabled-worlds: "Welten ohne Rufen"
+call-disabled-worlds-desc: "In diesen Welten können Tiere nicht herbeigerufen werden."
+training-disabled-worlds: "Welten ohne Training"
+training-disabled-worlds-desc: "In diesen Welten sind Reit- und Sprungübungen deaktiviert."
+alerts-usage: "Rekordmeldungen oder Wetteinladungen umschalten · /paddock alerts records|bets"
+call-unknown: "Reite zuerst eines deiner Tiere, bevor du pfeifst."
+training-jump-height: "Springe mindestens 0,6 Blöcke hoch."
+training-jump-distance: "Springe mindestens 2 Blöcke weit."
+training-jump-landing: "Lande höchstens 1 Block über oder unter dem Absprung."

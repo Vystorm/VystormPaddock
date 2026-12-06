@@ -96,7 +96,7 @@ race-top-empty: <gray>Нет времени – будьте первыми!
 race-your-rank: '<gray>Вы: место {rank} с {time}'
 race-ready: '<yellow>the {course}: выйдите из круга старта, чтобы запустить часы'
 race-go: <green>{course} – {total} ворота до финиша.
-race-progress: <gold>⏱ {time}</gold> <gray>ворота {checkpoint}/{total}
+race-progress: <gold>⏱ {time}</gold> <gray>ворота {checkpoint}/{total} · {arrow} {distance}
 race-cancelled: <red>Гонка на {course} отменена.
 race-timeout: '<red>Гонка на {course} отменена: время вышло.'
 race-finish: <green>{course} завершено в <white>{time}</white>. Лучше всего остановиться на {best} (место {rank}).
@@ -160,10 +160,14 @@ commands:
         name: accept
         aliases: []
         description: "Принять полученное предложение"
+        args:
+          offer: "КОД ПРЕДЛОЖЕНИЯ"
       decline:
         name: decline
         aliases: []
         description: "Отклонить полученное предложение"
+        args:
+          offer: "КОД ПРЕДЛОЖЕНИЯ"
       trust:
         name: trust
         aliases: []
@@ -209,7 +213,7 @@ commands:
         aliases: []
         description: Выведите животное из своей конюшни
         args:
-          animal: NUMBER|NAME
+          animal: "НОМЕР|ИМЯ|--id ИД"
       call:
         name: call
         aliases: []
@@ -226,7 +230,7 @@ commands:
         description: "Ставка на всадника на старте: побьёт ли он свой рекорд"
         args:
           rider: "RIDER"
-          side: "beat|miss"
+          side: "побить|мимо"
           amount: "AMOUNT"
       race:
         name: race
@@ -245,6 +249,11 @@ commands:
             description: Новый курс начинается там, где вы стоите
             args:
               course: COURSE
+          label:
+            name: label
+            description: "Изменить название трассы"
+            args:
+              label: "Название"
           point:
             name: point
             aliases: []
@@ -276,6 +285,11 @@ commands:
             description: Удалить курс
             args:
               course: COURSE
+      alerts:
+        name: alerts
+        description: "Переключить сообщения о рекордах или ставках"
+        args:
+          kind: "records|bets"
       reload:
         name: reload
         aliases: []
@@ -299,19 +313,19 @@ training-level: "Улучшение! Скорость {speed}/{max}, прыжо�
 bet:
   suspicious-party: "<gold>⚠ Проверка ставок: {player} (группа {rider}) выиграл {amount}, поставив на неудачу {rider} на {course}."
   suspicious-abort: "<gold>⚠ Проверка ставок: {player} выиграл {amount} на «мимо», потому что {rider} прервал заезд на {course}."
-  open: "<gold>🏇 Ставки открыты: {rider} на старте трассы {course}. Побьёт ли {target}? <yellow>/paddock bet {rider} beat|miss СУММА"
+  open: "<gold>🏇 Ставки открыты: {rider} на старте трассы {course}. Побьёт ли {target}? <yellow>/paddock bet {rider} побить|мимо СУММА"
   target-finish: "финиш"
   closed-rider: "<gold>🏇 С вами едут ставок: {count} – банк {pool}. Вперёд!"
   closed: "<gray>🏇 Ставки на {rider} закрыты – банк {pool}."
-  won: "<green>🏇 {rider} справился – ваш выигрыш {amount}!"
-  returned: "<gray>🏇 Ставка на {rider} возвращена: {amount}."
-  lost: "<red>🏇 Ваша ставка на {rider} проиграла."
-  refund: "<gray>🏇 Заезд {rider} не начался – ваши {amount} возвращены."
+  won: "<green>🏇 {rider} справился – ваш выигрыш {amount}! · {course} · ставка {stake} · зачислено {amount}"
+  returned: "<gray>🏇 Ставка на {rider} возвращена: {amount}. · {course} · ставка {stake} · зачислено {amount}"
+  lost: "<red>🏇 Ваша ставка на {rider} проиграла. · {course} · ставка {stake} · зачислено {amount}"
+  refund: "<gray>🏇 Заезд {rider} не начался – ваши {amount} возвращены. · {course} · ставка {stake} · зачислено {amount}"
   disabled: "<gray>Ставки на скачки на этом сервере отключены."
   no-economy: "<red>Для ставок нужен плагин экономики."
   none-open: "<gray>Сейчас никто не ждёт на старте."
   row: "<yellow>{rider}</yellow> <gray>на {course} · банк {pool} · побьёт ×{beat} · мимо ×{miss}"
-  usage: "<gray>/paddock bet [ВСАДНИК beat|miss СУММА]"
+  usage: "<gray>/paddock bet [ВСАДНИК побить|мимо СУММА]"
   placed: "<green>🏇 {amount} на {rider} – {side} (текущий коэффициент ×{odds})."
   on-you: "<gold>🏇 {player} поставил на ваш заезд – банк {pool}."
   side-beat: "побьёт рекорд"
@@ -411,7 +425,7 @@ switches:
   training: "Тренировка скорости и прыжка"
   trade: "Продавать или дарить животных другим игрокам"
   rankings: "Рейтинги paddock:race-records и paddock:courses-finished для досок и плейсхолдеров (нужен Vystorm Core 0.67.0)"
-  tutorial: "Обучение в главном меню (нужен перезапуск)"
+  tutorial: "Обучение в главном меню"
 placeholder:
   stable_slots: "Места в конюшне игрока"
   stable_stored: "Животные в конюшне игрока"
@@ -511,3 +525,56 @@ area-flag:
   horse-training-desc: "При запрете всадники не получают здесь прогресс тренировки."
   race-betting: "Ставки на скачки"
   race-betting-desc: "При запрете игроки не могут здесь делать ставки на скачки."
+
+offer-stale: "Предложение истекло или было заменено."
+release-check: "Отпустить {name}, удалить доверенных наездников и запись в книге стада?"
+selection-changed: "Выбор изменился. Откройте меню снова."
+confirm-title: "Подтвердить"
+course-check: "Действие «{action}» для трассы {course}? Будет удалено рекордов: {count}."
+vmenu-stable-desc: "Помещайте животных в конюшню и вызывайте их."
+store-target: "Поместить в конюшню животное под вами или под прицелом"
+store-animal: "В конюшню: {name}"
+hub-menu: "Главное меню"
+bet-menu: "Ставка на наездника"
+stake-menu: "Выберите сумму ставки"
+bet-check: "Поставить {amount} на {rider} ({side})?"
+
+mount-occupied: "<red>На животном есть пассажир."
+no-landing: "<red>Рядом нет свободного безопасного места."
+payment-pending: "Платёж ожидает обработки. Номер {id}."
+bet-review: "Проверка ставок · {course} · {rider} · ставка → выплата (прибыль): {details}"
+race-join: "Вступить в {course} верхом на старте"
+race-boundary: "Заезд {course} завершён на границе зоны."
+alerts-setting: "Уведомления {state}"
+trade-location: "Отследить в {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f блоков/с, прыжок %.1f"
+herd-archived: "Книга заполнена. Позиция {name} ({id}) в архиве."
+stable-unavailable: "Запись недоступна · {id}"
+revoke-herd: "Отозвать доступ {player} ко всему табуну?"
+race-overlap: "Старт пересекается с {course}. Всадник выбирает трассу."
+remove-time: "Удалить время {time} игрока {player} на {course}?"
+radius-preview: "{course}: радиус {old} → {new}, архивировать {count} результатов?"
+record-pending: "{course} · {time} ожидает сохранения."
+training-timeout: "Время тренировки истекло."
+training-boundary: "Тренировка окончена на границе зоны."
+training-teleport: "Телепортация завершила тренировку."
+training-ready: "Восстановление завершено."
+offline-capacity: "Владелец вне сети. /paddock store override запишет обход лимита."
+pool-refundable: "Все ставки на один исход: средства вернутся."
+boundary-refund: "{rider} пересёк границу. Ставка возвращена: {amount}. · {course} · ставка {stake} · зачислено {amount}"
+race-already-running: "Сначала завершите текущую гонку."
+trade-refunded: "Возврат за покупку: {amount}. · {course} · ставка {stake} · зачислено {amount}"
+ride-rights: "только езда"
+legacy-rights: "езда, уход, доступ к сумкам и нанесение урона"
+trade-permission: "У {player} нет права торговать."
+call-unloaded: "Последнее верховое животное ({id}) недоступно. Проверьте конюшню или книгу табуна."
+course-label: "Название · {course} → {label}"
+call-disabled-worlds: "Миры без подзыва"
+call-disabled-worlds-desc: "В этих мирах нельзя подозвать животное свистом."
+training-disabled-worlds: "Миры без тренировок"
+training-disabled-worlds-desc: "В этих мирах отключены упражнения."
+alerts-usage: "Переключить сообщения о рекордах или ставках · /paddock alerts records|bets"
+call-unknown: "Сначала прокатитесь на своём животном."
+training-jump-height: "Прыгните на высоту от 0,6 блока."
+training-jump-distance: "Преодолейте в воздухе не менее 2 блоков."
+training-jump-landing: "Приземлитесь в пределах 1 блока по высоте от старта."

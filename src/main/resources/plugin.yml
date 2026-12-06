@@ -1,10 +1,10 @@
 name: VystormPaddock
 version: '${version}'
-main: at.esoren.vystormpaddock.PaddockPlugin
+main: at.esoren.vystormpaddock.PaddockBootstrap
 api-version: '1.20.6'
 author: Esoren
-depend: [vystorm_core]
-website: https://vystorm.net
+softdepend: [vystorm_core]
+website: https://www.spigotmc.org/resources/vystorm-core.139848/
 description: Claim, protect, stable and summon your horses, donkeys, mules, llamas and camels.
 permissions:
   vystormpaddock.trade:

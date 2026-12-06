@@ -29,7 +29,8 @@ final class AnimalTraining implements Listener {
         final long started;
         Location last, takeoff;
         double peak;
-        boolean grounded;
+        boolean grounded, recovering;
+        long nextHint;
         Session(AbstractHorse animal, boolean ride, long now) {
             this.animal = animal;
             this.ride = ride;
@@ -51,11 +52,21 @@ final class AnimalTraining implements Listener {
         cooldown = Math.clamp(config.getLong("training.cooldown-seconds", 60), 0, 86400) * 1000;
         speedStep = bounded(config.getDouble("training.speed-per-level", 0.005), 0.05 / levels);
         jumpStep = bounded(config.getDouble("training.jump-per-level", 0.02), 0.15 / levels);
-        sessions.clear();
+        if (!enabled) for (UUID id : List.copyOf(sessions.keySet())) end(id, "training-stopped");
     }
     private static double bounded(double value, double max) {
         return Double.isFinite(value) ? Math.clamp(value, 0, max) : 0;
     }
+    private void end(UUID id, String reason) {
+        Session session = sessions.remove(id);
+        if (session == null) return;
+        Player player = Bukkit.getPlayer(id);
+        if (player == null) return;
+        plugin.lang().send(player, reason);
+        try { plugin.lang().send(player, "training-status", statusValues(read(session.animal))); }
+        catch (RuntimeException invalid) { plugin.lang().send(player, "training-unavailable"); }
+    }
+
     void close() {
         sessions.clear();
     }
@@ -64,6 +75,41 @@ final class AnimalTraining implements Listener {
                 && plugin.trainingWorld(player.getWorld()) && !Claims.pet(horse) && horse.isAdult()
                 && player.getUniqueId().equals(plugin.claims().owner(horse));
     }
+    void open(Player player) {
+        if (!(player.getVehicle() instanceof AbstractHorse horse) || !may(player, horse)) {
+            plugin.lang().send(player, "training-requirements");
+            return;
+        }
+        try {
+            TrainingProgress progress = read(horse);
+            List<ChoiceMenu.Choice> choices = new ArrayList<>();
+            String status = plugin.lang().plain(player, "training-status", statusValues(progress));
+            choices.add(new ChoiceMenu.Choice(Material.BOOK, status, null));
+            if (sessions.containsKey(player.getUniqueId())) exercise(choices, player, horse, "stop", Material.BARRIER);
+            else {
+                if (progress.speedLevel() < levels && attribute(horse, true) != null) exercise(choices, player, horse, "ride", Material.SADDLE);
+                if (progress.jumpLevel() < levels && attribute(horse, false) != null) exercise(choices, player, horse, "jump", Material.OAK_FENCE);
+            }
+            ChoiceMenu.open(plugin, player, plugin.lang().plain(player, Feature.TRAINING.label()), choices, 0);
+        } catch (RuntimeException invalid) {
+            plugin.lang().send(player, "training-unavailable");
+        }
+    }
+
+    private Object[] statusValues(TrainingProgress data) {
+        return new Object[]{"speed", data.speedLevel(), "jump", data.jumpLevel(), "max", levels,
+                "ride", data.riding() / 1000, "rideGoal", rideTarget / 1000, "jumps", data.jumps(), "jumpGoal", jumpTarget,
+                "cooldown", Math.max(0, (data.cooldownUntil() - System.currentTimeMillis() + 999) / 1000)};
+    }
+
+    private void exercise(List<ChoiceMenu.Choice> choices, Player player, AbstractHorse horse, String action, Material icon) {
+        choices.add(new ChoiceMenu.Choice(icon, plugin.lang().plain(player, "commands.paddock.values." + action), () -> {
+            if (player.getVehicle() != horse || !may(player, horse)) { plugin.lang().send(player, "training-requirements"); return; }
+            command(player, action);
+            open(player);
+        }));
+    }
+
     void command(Player player, String action) {
         if (!enabled) { plugin.lang().send(player, "feature-off"); return; }
         if ("stop".equals(action)) {
@@ -81,7 +127,7 @@ final class AnimalTraining implements Listener {
             TrainingProgress data = read(horse);
             apply(horse, data);
             if (action == null || action.equals("status")) {
-                plugin.lang().send(player, "training-status", "speed", data.speedLevel(), "jump", data.jumpLevel(), "max", levels, "ride", data.riding() / 1000, "rideGoal", rideTarget / 1000, "jumps", data.jumps(), "jumpGoal", jumpTarget, "cooldown", Math.max(0, (data.cooldownUntil() - System.currentTimeMillis() + 999) / 1000));
+                plugin.lang().send(player, "training-status", statusValues(data));
                 return;
             }
             if (!action.equals("ride") && !action.equals("jump")) {
@@ -97,7 +143,11 @@ final class AnimalTraining implements Listener {
                 plugin.lang().send(player, "training-unavailable");
                 return;
             }
-            sessions.put(player.getUniqueId(), new Session(horse, ride, System.currentTimeMillis()));
+            long now = System.currentTimeMillis();
+            Session session = new Session(horse, ride, now);
+            session.recovering = data.cooldownUntil() > now;
+            sessions.put(player.getUniqueId(), session);
+            if (session.recovering) plugin.lang().send(player, "training-status", statusValues(data));
             plugin.lang().send(player, ride ? "training-ride" : "training-jump", "target", ride ? rideTarget / 1000 : jumpTarget);
         } catch (RuntimeException invalid) {
             plugin.lang().send(player, "training-unavailable");
@@ -110,11 +160,11 @@ final class AnimalTraining implements Listener {
             Session session = entry.getValue();
             AbstractHorse horse = session.animal;
             if (player == null || !player.isOnline() || player.getVehicle() != horse || !horse.isValid() || horse.isDead() || !may(player, horse) || now - session.started > 600000) {
-                sessions.remove(entry.getKey());
+                end(entry.getKey(), now - session.started > 600000 ? "training-timeout" : "training-stopped");
                 continue;
             }
             if (!plugin.flags().allowed(PaddockFlags.Key.HORSE_TRAINING, player, player.getLocation())) {
-                sessions.remove(entry.getKey());
+                end(entry.getKey(), "training-boundary");
                 continue;
             }
             try {
@@ -132,10 +182,18 @@ final class AnimalTraining implements Listener {
         session.last = at;
         // Portals, teleports and implausible movement cannot earn exercise progress.
         if (at.getWorld() != last.getWorld() || at.distanceSquared(last) > 64) {
-            sessions.remove(player.getUniqueId());
+            end(player.getUniqueId(), "training-teleport");
             return;
         }
         TrainingProgress previous = read(horse);
+        if (session.recovering) {
+            session.takeoff = null;
+            session.grounded = horse.isOnGround();
+            if (previous.cooldownUntil() > now) return;
+            session.recovering = false;
+            plugin.lang().send(player, "training-ready");
+            return;
+        }
         long units = 0;
         if (session.ride && horse.isOnGround()) units = Math.round(Math.hypot(at.getX() - last.getX(), at.getZ() - last.getZ()) * 1000);
         if (!session.ride) {
@@ -147,20 +205,34 @@ final class AnimalTraining implements Listener {
             if (session.takeoff != null) session.peak = Math.max(session.peak, at.getY());
             if (!session.grounded && ground && session.takeoff != null) {
                 Location from = session.takeoff;
-                if (session.peak - from.getY() >= 0.6 && Math.hypot(at.getX() - from.getX(), at.getZ() - from.getZ()) >= 2 && Math.abs(at.getY() - from.getY()) <= 1) units = 1;
+                String issue = jumpIssue(session.peak - from.getY(), Math.hypot(at.getX() - from.getX(), at.getZ() - from.getZ()), at.getY() - from.getY());
+                if (issue == null) units = 1;
+                else if (now >= session.nextHint && previous.cooldownUntil() <= now) {
+                    plugin.lang().actionBar(player, issue);
+                    session.nextHint = now + 4000;
+                }
                 session.takeoff = null;
             }
             session.grounded = ground;
         }
         TrainingProgress next = previous.add(session.ride, units, session.ride ? rideTarget : jumpTarget, levels, now, cooldown);
+        if (!session.ride && units > 0 && !next.equals(previous)) plugin.lang().actionBar(player, "training-status", statusValues(next));
         if (next.equals(previous)) return;
         horse.getPersistentDataContainer().set(DATA, PersistentDataType.STRING, next.encode());
         apply(horse, next);
         if (next.speedLevel() != previous.speedLevel() || next.jumpLevel() != previous.jumpLevel()) {
+            session.recovering = next.cooldownUntil() > now;
             plugin.lang().send(player, "training-level", "speed", next.speedLevel(), "jump", next.jumpLevel(), "max", levels);
+            plugin.lang().send(player, "training-status", statusValues(next));
             if ((session.ride ? next.speedLevel() : next.jumpLevel()) >= levels) sessions.remove(player.getUniqueId());
         }
     }
+    static String jumpIssue(double height, double distance, double landing) {
+        if (height < 0.6) return "training-jump-height";
+        if (distance < 2) return "training-jump-distance";
+        return Math.abs(landing) > 1 ? "training-jump-landing" : null;
+    }
+
     static TrainingProgress read(AbstractHorse horse) {
         return TrainingProgress.decode(horse.getPersistentDataContainer().get(DATA, PersistentDataType.STRING));
     }
@@ -182,11 +254,11 @@ final class AnimalTraining implements Listener {
     }
     /** Stage OBSERVE of Vystorm Core, registered in PaddockPlugin.handleSharedEvents; not called for a cancelled teleport. */
     public void teleported(PlayerTeleportEvent e) {
-        sessions.remove(e.getPlayer().getUniqueId());
+        end(e.getPlayer().getUniqueId(), "training-teleport");
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void teleport(EntityTeleportEvent e) {
-        sessions.values().removeIf(s -> s.animal.equals(e.getEntity()));
+        for (var entry : List.copyOf(sessions.entrySet())) if (entry.getValue().animal.equals(e.getEntity())) end(entry.getKey(), "training-teleport");
     }
     @EventHandler
     public void quit(PlayerQuitEvent e) {

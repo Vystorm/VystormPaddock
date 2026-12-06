@@ -92,7 +92,7 @@ race-top-empty: "<gray>还没有成绩 – 来当第一个吧！"
 race-your-rank: "<gray>你：第 {rank} 名，用时 {time}"
 race-ready: "<yellow>🏁 {course}：骑出起点圈即开始计时"
 race-go: "<green>🏁 出发！{course} – 距终点共 {total} 道关门。"
-race-progress: "<gold>⏱ {time}</gold> <gray>关门 {checkpoint}/{total}"
+race-progress: "<gold>⏱ {time}</gold> <gray>关门 {checkpoint}/{total} · {arrow} {distance}"
 race-cancelled: "<red>{course} 的比赛已取消。"
 race-timeout: "<red>{course} 的比赛已取消：时间到。"
 race-finish: "<green>🏁 完成 {course}，用时 <white>{time}</white>。你的最佳成绩仍为 {best}（第 {rank} 名）。"
@@ -161,10 +161,14 @@ commands:
         name: accept
         aliases: []
         description: "接受收到的动物交易"
+        args:
+          offer: "报价编号"
       decline:
         name: decline
         aliases: []
         description: "拒绝收到的动物交易"
+        args:
+          offer: "报价编号"
       trust:
         name: 信任
         aliases: []
@@ -210,7 +214,7 @@ commands:
         aliases: []
         description: "从马厩中召唤一只动物"
         args:
-          animal: "编号|名字"
+          animal: "编号|名字|--id 标识符"
       call:
         name: 呼唤
         aliases: []
@@ -227,7 +231,7 @@ commands:
         description: "押注起点处的骑手：能否打破其个人最佳"
         args:
           rider: "RIDER"
-          side: "beat|miss"
+          side: "打破|失手"
           amount: "AMOUNT"
       race:
         name: 赛马
@@ -246,6 +250,11 @@ commands:
             description: "以你所在位置为起点创建新赛道"
             args:
               course: 赛道
+          label:
+            name: 显示名
+            description: "设置赛道显示名称"
+            args:
+              label: "名称"
           point:
             name: 检查点
             aliases: []
@@ -277,6 +286,11 @@ commands:
             description: "删除该赛道"
             args:
               course: 赛道
+      alerts:
+        name: 通知
+        description: "切换纪录播报或押注邀请"
+        args:
+          kind: "records|bets"
       reload:
         name: 重载
         aliases: []
@@ -300,19 +314,19 @@ training-level: "训练提升！速度 {speed}/{max}，跳跃 {jump}/{max}。动
 bet:
   suspicious-party: "<gold>⚠ 押注检查：{player}（{rider} 的队伍）押 {rider} 在 {course} 失手，赢得 {amount}。"
   suspicious-abort: "<gold>⚠ 押注检查：因 {rider} 在 {course} 中途放弃，{player} 押“失手”赢得 {amount}。"
-  open: "<gold>🏇 开放押注：{rider} 正在 {course} 的起点。能打破 {target} 吗？<yellow>/paddock bet {rider} beat|miss 金额"
+  open: "<gold>🏇 开放押注：{rider} 正在 {course} 的起点。能打破 {target} 吗？<yellow>/paddock bet {rider} 打破|失手 金额"
   target-finish: "完赛"
   closed-rider: "<gold>🏇 有 {count} 笔押注跟随你 —— 奖池 {pool}。出发！"
   closed: "<gray>🏇 {rider} 的押注已截止 —— 奖池 {pool}。"
-  won: "<green>🏇 {rider} 成功了 —— 你赢得 {amount}！"
-  returned: "<gray>🏇 对 {rider} 的押注已退还：{amount}。"
-  lost: "<red>🏇 你对 {rider} 的押注输了。"
-  refund: "<gray>🏇 {rider} 的比赛没有开始 —— 你的 {amount} 已退还。"
+  won: "<green>🏇 {rider} 成功了 —— 你赢得 {amount}！ · {course} · 下注 {stake} · 已到账 {amount}"
+  returned: "<gray>🏇 对 {rider} 的押注已退还：{amount}。 · {course} · 下注 {stake} · 已到账 {amount}"
+  lost: "<red>🏇 你对 {rider} 的押注输了。 · {course} · 下注 {stake} · 已到账 {amount}"
+  refund: "<gray>🏇 {rider} 的比赛没有开始 —— 你的 {amount} 已退还。 · {course} · 下注 {stake} · 已到账 {amount}"
   disabled: "<gray>本服务器已关闭赛马押注。"
   no-economy: "<red>赛马押注需要经济插件。"
   none-open: "<gray>目前没有骑手在起点等待。"
   row: "<yellow>{rider}</yellow> <gray>在 {course} · 奖池 {pool} · 打破 ×{beat} · 失手 ×{miss}"
-  usage: "<gray>/paddock bet [骑手 beat|miss 金额]"
+  usage: "<gray>/paddock bet [骑手 打破|失手 金额]"
   placed: "<green>🏇 押注 {amount} 于 {rider} —— {side}（当前赔率 ×{odds}）。"
   on-you: "<gold>🏇 {player} 押注了你的比赛 —— 奖池 {pool}。"
   side-beat: "打破最佳"
@@ -412,7 +426,7 @@ switches:
   training: "速度和跳跃训练"
   trade: "把动物卖给或送给其他玩家"
   rankings: "用于看板和占位符的排行榜 paddock:race-records 和 paddock:courses-finished（需要 Vystorm Core 0.67.0）"
-  tutorial: "主菜单中的教程（需要重启）"
+  tutorial: "主菜单中的教程"
 placeholder:
   stable_slots: "玩家的马厩格数"
   stable_stored: "玩家马厩中的动物数"
@@ -512,3 +526,56 @@ area-flag:
   horse-training-desc: "禁用后，骑手无法在此获得训练进度。"
   race-betting: "赛马下注"
   race-betting-desc: "禁用后，玩家无法在此为赛马下注。"
+
+offer-stale: "此报价已过期或被新报价替换。"
+release-check: "要放弃对{name}的所有权并清除受信骑手和畜群记录吗？"
+selection-changed: "所选内容已改变，请重新打开。"
+confirm-title: "确认"
+course-check: "对赛道{course}执行“{action}”？这将清除{count}条纪录。"
+vmenu-stable-desc: "寄存和召唤你的动物。"
+store-target: "寄存当前坐骑或瞄准的动物"
+store-animal: "寄存{name}"
+hub-menu: "主菜单"
+bet-menu: "押注骑手"
+stake-menu: "选择赌注金额"
+bet-check: "为骑手{rider}下注{amount}（{side}）？"
+
+mount-occupied: "<red>这只动物已有乘客。"
+no-landing: "<red>附近没有安全且有支撑的空地。"
+payment-pending: "付款待处理，编号 {id}。"
+bet-review: "检查赛马押注 · {course} · {rider} · 下注 → 支付（净收益）：{details}"
+race-join: "在起点骑乘并加入 {course}"
+race-boundary: "比赛 {course} 已在区域边界结束。"
+alerts-setting: "通知 {state}"
+trade-location: "追踪至 {world} 的 {place}"
+mount-stats: "%.0f/%.0f ❤，%.1f 格/秒，跳跃 %.1f"
+herd-archived: "牧群簿已满，{name}（{id}）的位置已归档。"
+stable-unavailable: "马厩记录不可用 · {id}"
+revoke-herd: "撤销 {player} 对你整个牧群的权限？"
+race-overlap: "起点与 {course} 重叠，骑手可选择赛道。"
+remove-time: "删除 {player} 在 {course} 的用时 {time}？"
+radius-preview: "{course}：半径 {old} → {new}，归档 {count} 项成绩？"
+record-pending: "{course} · {time} 等待保存。"
+training-timeout: "训练时间已到。"
+training-boundary: "已在区域边界结束训练。"
+training-teleport: "传送已结束训练。"
+training-ready: "恢复完毕，训练重新计入进度。"
+offline-capacity: "主人离线。使用 /paddock store override 记录容量豁免。"
+pool-refundable: "仅有单边押注，赌注将退还。"
+boundary-refund: "{rider} 越过比赛区域边界，已退款 {amount}。 · {course} · 下注 {stake} · 已到账 {amount}"
+race-already-running: "请先完成或停止当前比赛。"
+trade-refunded: "交易退款已到账：{amount}。 · {course} · 下注 {stake} · 已到账 {amount}"
+ride-rights: "仅限骑乘"
+legacy-rights: "骑乘、照料、使用背包和造成伤害"
+trade-permission: "{player} 没有动物交易权限。"
+call-unloaded: "上次骑乘的动物（{id}）当前不可用，请在马厩或牧群簿中查看。"
+course-label: "名称 · {course} → {label}"
+call-disabled-worlds: "禁止呼唤的世界"
+call-disabled-worlds-desc: "在这些世界中不能吹哨召来坐骑。"
+training-disabled-worlds: "禁止训练的世界"
+training-disabled-worlds-desc: "在这些世界中不能进行骑行与跳跃训练。"
+alerts-usage: "切换纪录播报或押注邀请 · /paddock alerts records|bets"
+call-unknown: "请先骑乘一只已认领的坐骑。"
+training-jump-height: "跳跃高度至少为 0.6 格。"
+training-jump-distance: "着地前至少前进 2 格。"
+training-jump-landing: "落点与起点高差不能超过 1 格。"

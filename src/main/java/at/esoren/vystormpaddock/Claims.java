@@ -16,12 +16,83 @@ import org.bukkit.plugin.Plugin;
  */
 public final class Claims {
     private final NamespacedKey owner, ownerName, trusted, sire, dam, generation;
+    private final NamespacedKey rideOnly;
+    private final java.util.Map<String, String> revoked = new java.util.HashMap<>();
+    private boolean revocationsReadable = true;
+    private java.nio.file.Path revocationsFile;
+
+    void loadRevocations(Plugin plugin) {
+        revocationsFile = plugin.getDataFolder().toPath().resolve("revocations.yml");
+        if (java.nio.file.Files.notExists(revocationsFile)) return;
+        try {
+            var yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.load(revocationsFile.toFile());
+            for (String key : yaml.getKeys(false)) {
+                if (!yaml.isString(key)) throw new IllegalArgumentException(key);
+                revoked.put(key, yaml.getString(key));
+            }
+        } catch (Exception failure) {
+            revocationsReadable = false;
+            plugin.getLogger().severe("Cannot read revocations.yml. Trusted access suspended: " + failure);
+        }
+    }
+
+    void revokeAll(UUID ownerId, UUID player) throws java.io.IOException {
+        if (!revocationsReadable) throw new java.io.IOException("Repair revocations.yml before changing access");
+        String pair = ownerId + "_" + player;
+        String token = UUID.randomUUID().toString();
+        var yaml = new org.bukkit.configuration.file.YamlConfiguration();
+        revoked.forEach(yaml::set);
+        yaml.set(pair, token);
+        java.nio.file.Files.createDirectories(revocationsFile.getParent());
+        var temp = java.nio.file.Files.createTempFile(revocationsFile.getParent(), "revocations-", ".tmp");
+        try {
+            yaml.save(temp.toFile());
+            java.nio.file.Files.move(temp, revocationsFile, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            revoked.put(pair, token);
+        } finally { java.nio.file.Files.deleteIfExists(temp); }
+    }
+
+    private NamespacedKey generationKey(UUID id) { return new NamespacedKey(trusted.getNamespace(), "grant_" + id); }
+
+    void setRidingGrant(Entity animal, UUID id, boolean add) {
+        var data = animal.getPersistentDataContainer();
+        Set<UUID> riders = parse(data.get(rideOnly, PersistentDataType.STRING));
+        if (add) {
+            riders.add(id);
+            String epoch = revoked.get(owner(animal) + "_" + id);
+            if (epoch != null) data.set(generationKey(id), PersistentDataType.STRING, epoch);
+        } else {
+            riders.remove(id);
+            data.remove(generationKey(id));
+        }
+        data.set(rideOnly, PersistentDataType.STRING, format(riders));
+    }
+
+    boolean ridingOnly(Entity animal, Player player) {
+        return !player.getUniqueId().equals(owner(animal)) && !player.hasPermission("vystormpaddock.bypass")
+                && ridingOnly(animal, player.getUniqueId());
+    }
+
+    boolean ridingOnly(Entity animal, UUID id) {
+        return parse(animal.getPersistentDataContainer().get(rideOnly, PersistentDataType.STRING)).contains(id);
+    }
+
     /** Vystorm Pets marks its animals with these keys; such animals belong to Pets, Paddock only protects them. */
     static final NamespacedKey PET_ID = NamespacedKey.fromString("vystormpets:pet_id"), PET_OWNER = NamespacedKey.fromString("vystormpets:pet_owner");
+
+    /** Animal types Vystorm Pets takes over on taming; with Pets installed Paddock leaves them to Pets. */
+    static boolean petsType(Entity animal) {
+        return switch (animal.getType().name()) {
+            case "HORSE", "DONKEY", "LLAMA", "CAMEL" -> true;
+            default -> false;
+        };
+    }
 
     public Claims(Plugin plugin) {
         owner = new NamespacedKey(plugin, "owner");
         ownerName = new NamespacedKey(plugin, "owner_name");
+        rideOnly = new NamespacedKey(plugin, "riding_only");
         trusted = new NamespacedKey(plugin, "trusted");
         sire = new NamespacedKey(plugin, "sire");
         dam = new NamespacedKey(plugin, "dam");
@@ -59,6 +130,7 @@ public final class Claims {
         data.set(owner, PersistentDataType.STRING, player.getUniqueId().toString());
         data.set(ownerName, PersistentDataType.STRING, player.getName());
         data.remove(trusted);
+        data.remove(rideOnly);
     }
 
     public void release(Entity entity) {
@@ -66,9 +138,22 @@ public final class Claims {
         data.remove(owner);
         data.remove(ownerName);
         data.remove(trusted);
+        data.remove(rideOnly);
     }
 
-    public Set<UUID> trusted(Entity entity) { return parse(entity.getPersistentDataContainer().get(trusted, PersistentDataType.STRING)); }
+    public Set<UUID> trusted(Entity entity) {
+        var data = entity.getPersistentDataContainer();
+        Set<UUID> ids = parse(data.get(trusted, PersistentDataType.STRING));
+        if (!revocationsReadable) ids.clear();
+        if (!revoked.isEmpty()) {
+            UUID ownerId = owner(entity);
+            ids.removeIf(id -> {
+                String epoch = revoked.get(ownerId + "_" + id);
+                return epoch != null && !epoch.equals(data.get(generationKey(id), PersistentDataType.STRING));
+            });
+        }
+        return ids;
+    }
 
     public void trusted(Entity entity, Set<UUID> players) {
         if (players.isEmpty()) entity.getPersistentDataContainer().remove(trusted);

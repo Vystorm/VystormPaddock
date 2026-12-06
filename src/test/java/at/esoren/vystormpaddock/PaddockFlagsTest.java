@@ -153,7 +153,7 @@ class PaddockFlagsTest {
             var tick = RaceTracker.class.getDeclaredMethod("tick");
             tick.setAccessible(true);
             tick.invoke(tracker);
-            verify(flags).allowed(HORSE_RACES, player, at);
+            verify(flags, never()).allowed(HORSE_RACES, player, at); // passing through no longer enrolls the rider
             verify(plugin, never()).betsOpened(any(), any());
         }
     }
