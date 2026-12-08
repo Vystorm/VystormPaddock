@@ -56,7 +56,7 @@ final class RaceTracker implements Listener {
     private record Pending(Races.Course course, Races.Time time) {}
     private final List<Pending> pending = new ArrayList<>();
     private long ticks;
-    private boolean enabled = true, announceRecords = true, showCheckpoints = true;
+    private boolean enabled = true, announceRecords = true, showCheckpoints = true, recordsInChat;
     private long maxMillis = 600_000;
     private double defaultRadius = 4;
 
@@ -65,6 +65,9 @@ final class RaceTracker implements Listener {
         this.core = core;
         this.races = races;
     }
+
+    /** {@code races.announce-records-in-chat} (default false): the old chat line to everyone online for a new record. */
+    void recordsInChat(boolean on) { this.recordsInChat = on; }
 
     void configure(boolean enabled, int maxMinutes, double defaultRadius, boolean announceRecords, boolean showCheckpoints) {
         this.enabled = enabled;
@@ -202,10 +205,24 @@ final class RaceTracker implements Listener {
                 "best", Races.time(course.times().get(player.getUniqueId()).millis()));
         boolean newRecord = best && rank == 1 && (before.isEmpty() || millis < before.getFirst().millis());
         if (newRecord && announceRecords && !before.isEmpty())
-            announceRecord(course, player.getName(), millis);
+            announceRecord(course, player, player.getName(), millis);
     }
 
-    private void announceRecord(Races.Course course, String name, long millis) {
+    /**
+     * A new course record shows itself at the rider (T-326): fireworks sparks and a vanilla firework sound for
+     * everyone nearby. The rider has his own finish line; the chat line to everyone only with
+     * races.announce-records-in-chat.
+     */
+    private void announceRecord(Races.Course course, Player rider, String name, long millis) {
+        if (!recordsInChat) {
+            if (rider == null || !rider.isOnline()) return;
+            Location at = rider.getLocation().add(0, 1.5, 0);
+            try { rider.getWorld().spawnParticle(Particle.FIREWORK, at, 60, 0.6, 0.8, 0.6, 0.12); }
+            catch (RuntimeException | LinkageError ignored) { }
+            try { rider.getWorld().playSound(at, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 1.0f, 1.0f); }
+            catch (RuntimeException | LinkageError ignored) { }
+            return;
+        }
         for (Player other : Bukkit.getOnlinePlayers()) if (!PaddockPlugin.muted(other, "records"))
             lang().send(other, "race-record", "player", name, "course", course.display(), "time", Races.time(millis));
     }
@@ -231,7 +248,7 @@ final class RaceTracker implements Listener {
             if (player == null) core.message().inbox().send(plugin.host, time.player(), "race-finish-best", args);
             else lang().send(player, "race-finish-best", args);
             if (announceRecords && !before.isEmpty() && time.millis() < before.getFirst().millis())
-                announceRecord(course, time.name(), time.millis());
+                announceRecord(course, player, time.name(), time.millis());
         }
     }
 

@@ -282,6 +282,7 @@ public final class PaddockPlugin implements Listener {
         herdBook.configure(on(Feature.HERD), getConfig().getInt("herd-book.track-seconds", 120), getConfig().getInt("herd-book.max-animals", Herd.MAX));
         raceTracker.configure(on(Feature.RACES), getConfig().getInt("races.max-minutes", 10),
                 getConfig().getDouble("races.default-radius", 4), on(Feature.RECORD_ANNOUNCEMENTS), on(Feature.CHECKPOINTS));
+        raceTracker.recordsInChat(getConfig().getBoolean("races.announce-records-in-chat", false));
         if (before != null && before.on(Feature.BETTING) && !on(Feature.BETTING)) betsRefundAll();
         if (rankingsReady) applyRankings();   // rankings.enabled, races.enabled and claims.enabled apply without a restart
         // help and tab completion ask the switches live; only send online players their command list again

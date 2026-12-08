@@ -17,10 +17,9 @@
 - **Herd book**: `/paddock herd` lists every claimed animal you have out in the world – where it was last seen and how far away it is. Click to get an arrow to it, right click to call it over.
 - **Horse races**: time trials with checkpoints, personal bests, a top 10 per course and record announcements. `/paddock race` opens the course list.
 - **Race betting** (needs a Vault economy): while a rider waits in a course's start circle, players nearby bet with `/paddock bet <rider> beat|miss <amount>` whether the rider beats their own best time; `/paddock bet` lists open books. Unfinished stakes are refunded on restart. Failed credits are retried. After a crash during a provider call, staff can use the reference in `payments.yml` to find the timestamp, operation, account and amount to reconcile against Vault history. Settled bets go to `data/bet-log.csv` (`betting.log`).
-- Ownership is stored on the animal itself, stables in one small file per player. No database is needed.
+- Ownership is stored on the animal itself, stables in one small file per player. No database; Vystorm Core is required.
 - Texts in English, German, Simplified Chinese, French, Brazilian Portuguese, Italian and Russian through the Vystorm Core language system; `config.yml` is editable in game with `/vadmin config`.
-- Without Core, taming a riding animal claims it. Claimed animals keep their owner and trusted riders, and are protected against other players riding, interacting, leashing or attacking them.
-- For stables, commands, menus, races and settings, install [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206`, against Paper 1.20.6, with isolated tests against the 1.20.6 API. Use the Java version your server needs.
+- Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206`, against Paper 1.20.6, with isolated tests against the 1.20.6 API. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
 ## Animal trade (1.14.0)

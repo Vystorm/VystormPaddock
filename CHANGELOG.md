@@ -1,3 +1,8 @@
+## 1.22.2 — 2026-12-07
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+- A new course record no longer posts a chat line to everyone online. Firework sparks and a firework sound mark it at the rider, and the rider still gets his own finish line. Set `races.announce-records-in-chat: true` to get the chat line back.
+
 ## 1.22.1 — 2026-12-06
 
 - Mounts check for safe ground before a call or summon. Calls respect passengers, and failed retrievals leave the stable browser open. Herd tracking now shows elevation.

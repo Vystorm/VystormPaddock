@@ -100,8 +100,10 @@ races:
   max-minutes: 10
   # Radius of the start, checkpoints and finish of new courses (blocks, 1-16). Change later: /paddock course radius
   default-radius: 4
-  # Tell everyone online when a course record is broken.
+  # Show a broken course record in the world: fireworks sparks and a firework sound at the rider.
   announce-records: true
+  # Also tell everyone online in chat when a course record is broken (needs announce-records).
+  announce-records-in-chat: false
   # Show the next checkpoint to the rider with particles.
   show-checkpoints: true
   course-editor:
