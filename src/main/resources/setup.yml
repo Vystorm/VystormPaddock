@@ -9,6 +9,94 @@
     "ru": "Несколько быстрых решений для Vystorm Paddock. Остальное останется по умолчанию.",
     "zh_cn": "Vystorm Paddock 的几个快速选项，其余保持默认。"
   },
+  "gameplay": {
+    "groups": [
+      {
+        "id": "claims",
+        "label": {
+          "en": "Animal claims and protection",
+          "de": "Tier-Besitz und Schutz",
+          "fr": "Propriété et protection des animaux",
+          "it": "Proprietà e protezione degli animali",
+          "pt_br": "Posse e proteção de animais",
+          "ru": "Владение и защита животных",
+          "zh_cn": "动物归属与保护"
+        },
+        "description": {
+          "en": "Tamed horses, donkeys, llamas and camels belong to their player: other players cannot ride or hurt them. Taming and breeding claim automatically. Stable, calling and training need this.",
+          "de": "Gezähmte Pferde, Esel, Lamas und Kamele gehören ihrem Spieler: andere können sie nicht reiten oder verletzen. Zähmen und Züchten beanspruchen automatisch. Stall, Rufen und Training brauchen das.",
+          "fr": "Les chevaux, ânes, lamas et chameaux apprivoisés appartiennent à leur joueur : les autres ne peuvent ni les monter ni les blesser. Apprivoiser et faire naître les attribue automatiquement. L’écurie, l’appel et l’entraînement en ont besoin.",
+          "it": "Cavalli, asini, lama e cammelli addomesticati appartengono al loro giocatore: gli altri non possono cavalcarli né ferirli. Addomesticare e allevare li assegna in automatico. Stalla, richiamo e addestramento ne hanno bisogno.",
+          "pt_br": "Cavalos, burros, lhamas e camelos domados pertencem ao seu jogador: outros não podem montá-los nem feri-los. Domar e procriar os reivindica automaticamente. Estábulo, chamado e treinamento precisam disso.",
+          "ru": "Приручённые лошади, ослы, ламы и верблюды принадлежат своему игроку: другие не могут на них ездить или ранить их. Приручение и разведение закрепляют животное автоматически. Конюшне, призыву и тренировке это нужно.",
+          "zh_cn": "驯服的马、驴、羊驼和骆驼归其玩家所有：其他玩家无法骑乘或伤害它们。驯服和繁殖会自动认领。马厩、召唤和训练都需要此项。"
+        },
+        "recommended": true,
+        "switches": ["claims.enabled", "auto-claim-on-tame", "claim-foals", "pets-protection.enabled", "protect-from-environment"]
+      },
+      {
+        "id": "stable",
+        "label": {
+          "en": "Stable and calling",
+          "de": "Stall und Rufen",
+          "fr": "Écurie et appel",
+          "it": "Stalla e richiamo",
+          "pt_br": "Estábulo e chamado",
+          "ru": "Конюшня и призыв",
+          "zh_cn": "马厩与召唤"
+        },
+        "description": {
+          "en": "Players store claimed animals in a virtual stable, summon them anywhere and whistle the last ridden one to them. Stored animals heal.",
+          "de": "Spieler stellen beanspruchte Tiere in einen virtuellen Stall, rufen sie überall herbei und pfeifen das zuletzt gerittene zu sich. Eingestellte Tiere heilen.",
+          "fr": "Les joueurs rangent leurs animaux dans une écurie virtuelle, les invoquent partout et sifflent le dernier monté. Les animaux rangés guérissent.",
+          "it": "I giocatori mettono gli animali in una stalla virtuale, li evocano ovunque e richiamano con un fischio l’ultimo cavalcato. Gli animali in stalla guariscono.",
+          "pt_br": "Jogadores guardam animais num estábulo virtual, invocam-nos em qualquer lugar e chamam com um assobio o último montado. Animais guardados se curam.",
+          "ru": "Игроки держат животных в виртуальной конюшне, призывают их где угодно и подзывают свистом последнее, на котором ехали. В конюшне животные лечатся.",
+          "zh_cn": "玩家可将认领的动物存入虚拟马厩，随处召唤，并用口哨唤来上次骑乘的动物。存放的动物会恢复生命。"
+        },
+        "recommended": true,
+        "switches": ["stable.enabled", "stable-rest.enabled", "mount-on-summon", "call.enabled", "call-across-worlds"]
+      },
+      {
+        "id": "training",
+        "label": {
+          "en": "Animal training",
+          "de": "Tiertraining",
+          "fr": "Entraînement des animaux",
+          "it": "Addestramento degli animali",
+          "pt_br": "Treinamento de animais",
+          "ru": "Тренировка животных",
+          "zh_cn": "动物训练"
+        },
+        "description": {
+          "en": "Riding and jumping exercises raise an animal's speed and jump strength a little.",
+          "de": "Reit- und Sprungübungen erhöhen Tempo und Sprungkraft eines Tiers ein wenig.",
+          "fr": "Les exercices de course et de saut augmentent un peu la vitesse et le saut d’un animal.",
+          "it": "Gli esercizi di corsa e salto aumentano un po’ velocità e salto di un animale.",
+          "pt_br": "Exercícios de corrida e salto aumentam um pouco a velocidade e o pulo de um animal.",
+          "ru": "Упражнения в езде и прыжках немного повышают скорость и прыжок животного.",
+          "zh_cn": "骑行和跳跃练习会略微提高动物的速度和跳跃力。"
+        },
+        "recommended": true,
+        "switches": ["training.enabled"]
+      }
+    ],
+    "presets": [
+      {
+        "id": "claims-only",
+        "label": {
+          "en": "Only claims and protection",
+          "de": "Nur Besitz und Schutz",
+          "fr": "Seulement propriété et protection",
+          "it": "Solo proprietà e protezione",
+          "pt_br": "Só posse e proteção",
+          "ru": "Только владение и защита",
+          "zh_cn": "仅归属与保护"
+        },
+        "groups": ["claims"]
+      }
+    ]
+  },
   "questions": [
     {
       "id": "slots",
