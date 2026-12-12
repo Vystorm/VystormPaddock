@@ -1,5 +1,6 @@
 package at.esoren.vystormpaddock;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
@@ -1456,7 +1457,7 @@ public final class PaddockPlugin implements Listener {
     /** "Trust a player" without the player picker: a typed name in a Core text prompt, then the riders menu again. */
     void promptRider(Player player, String horseId) {
         try {
-            if (player.getOpenInventory().getTopInventory().getHolder() instanceof RidersChest) player.closeInventory();
+            if (InventoryCompat.top(player.getOpenInventory()).getHolder() instanceof RidersChest) player.closeInventory();
             core.dialogs().prompt(host, player, lang.ref("riders-prompt-title"), lang.ref("riders-prompt"), "",
                     text -> {
                         if (!text.isBlank()) {

@@ -1,3 +1,7 @@
+## 1.23.2 — 2026-12-12
+
+- Minecraft 1.20.6 only: the typed name question for trusting a rider no longer stops with an error. It is only used when the player list is not available, so most servers never saw this.
+
 ## 1.23.1 — 2026-12-12
 
 - French, Italian, Brazilian Portuguese and Russian: the stable, herd book, race course and horse comparison texts were rewritten. They replace machine translations that showed wrong words in menus (for example "Original title: Show Me the Way" in the Russian herd book, or "lessons" instead of "race courses").
