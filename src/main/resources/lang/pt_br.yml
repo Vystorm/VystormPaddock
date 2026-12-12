@@ -1,138 +1,134 @@
 # Português (Brasil) — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
-usage-trust: <gray>/paddock trust|untrust PLAYER Enquanto olha ou monta seu animal.
-denied: <red>Você não tem permissão para isso.
-player-only: <red>Faça isso no jogo.
-reloaded: <green>Vystorm Paddock recarregado.
-no-target: <red>Olhe para um animal ou monte nele.
-not-claimed: <red>Ninguém é dono deste animal. Dome-o, então /paddock claim.
-not-yours: <red>Este animal pertence a <yellow>{owner}</yellow>.
-already-yours: <gray>Este animal já é seu.
-tame-first: <red>Dome este animal primeiro.
-claimed: <green>🐎 <yellow>{name}</yellow> Agora é seu. Só você e os jogadores de confiança podem montá-lo.
-released: <gray>{name} não são mais reivindicados.
-trusted: <green>{player} agora podem andar {name}.
-untrusted: <gray>{player} pode não andar mais {name}.
-unknown-player: '<red>Jogador desconhecido: {player} <gray>Verifique a grafia – o jogador precisa já ter entrado no servidor.'
-info: '<gold>{name}</gold> <gray>- Dono <yellow>{owner}</yellow>, confiável: <white>{trusted}</white>, <white>{stats}'
-stored: <green>{name} está em seu estábulo ({count}/{max}). Traga-o de volta com /paddock summon.
-stable-full: <red>Seu estábulo está cheio ({max} lugares).
-list-header: '<gold>Seu estábulo ({count}/{max}):'
-list-entry: <gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})
-list-empty: <gray>Vazio. Guarde um animal com você /paddock store.
-not-in-stable: <red>Nenhum desses animais no seu estábulo /paddock list.
-summoned: <green>{name} está aqui.
-summoned-healed: <green>{name} está aqui, descansado no estábulo <gray>(+{hearts} ❤)
-cooldown: <red>Espere {seconds} s antes de convocar novamente.
-world-disabled: <red>Invocar não é permitido neste mundo.
-died-at: <red>Seu animal {name} morreu em {place} ({world}).
-died-killed: <red>Seu animal {name} foi morto por {player} em {place} ({world}).
-failed: <red>Isso não funcionou, os detalhes estão no registro do servidor.
-pet-managed: <gray>Este animal é um animal de estimação Vystorm /pet. Paddock só o protege.
-list-hover: <gray>Clique para convocar {name}
-info-breeding: <gray>Pontuação de criação <gold>{rating}/100</gold>, senhor <white>{sire}</white>, represa <white>{dam}</white>,
-  geração {generation}
-foal: <green>Um potro de {sire} e {dam} Nasceu e pertence a você {rating}/100).
-usage-rename: <gray>/paddock rename NAME Enquanto olha ou monta seu animal.
-renamed: <green>Seu animal agora é chamado <yellow>{name}</yellow>.
-call-not-found: <red>O animal que você montou pela última vez não está perto (descarregado, armazenado ou desaparecido).
-call-other-world: <red>Seu animal está em outro mundo.
-called: <green>{name} vem correndo.
-menu-title: Estável ({count}/{max})
-menu-name: <gold>{name}
+usage-trust: "<gray>/paddock trust|untrust PLAYER olhando para o seu animal ou montado nele."
+denied: "<red>Você não tem permissão para isso."
+player-only: "<red>Use isto dentro do jogo."
+reloaded: "<green>Vystorm Paddock recarregado."
+no-target: "<red>Olhe para um animal ou monte nele."
+not-claimed: "<red>Este animal não tem dono. Dome-o e use /paddock claim."
+not-yours: "<red>Este animal pertence a <yellow>{owner}</yellow>."
+already-yours: "<gray>Este animal já é seu."
+tame-first: "<red>Dome este animal você mesmo primeiro."
+claimed: "<green>🐎 <yellow>{name}</yellow> agora é seu. Só você e jogadores de confiança podem montá-lo."
+released: "<gray>{name} não tem mais dono."
+trusted: "<green>{player} agora pode montar {name}."
+untrusted: "<gray>{player} não pode mais montar {name}."
+unknown-player: "<red>Jogador desconhecido: {player} <gray>Verifique a grafia – o jogador precisa já ter entrado no servidor."
+info: "<gold>{name}</gold> <gray>– dono <yellow>{owner}</yellow>, confiáveis: <white>{trusted}</white>, <white>{stats}"
+stored: "<green>{name} está no seu estábulo ({count}/{max}). Traga-o de volta com /paddock summon."
+stable-full: "<red>Seu estábulo está cheio ({max} vagas)."
+list-header: "<gold>Seu estábulo ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>Vazio. Guarde um animal seu com /paddock store."
+not-in-stable: "<red>Esse animal não está no seu estábulo – veja /paddock list."
+summoned: "<green>🐎 {name} está aqui."
+summoned-healed: "<green>🐎 {name} está aqui, descansado no estábulo <gray>(+{hearts} ❤)"
+cooldown: "<red>Espere {seconds} s antes de chamar de novo."
+world-disabled: "<red>Não é permitido chamar animais neste mundo."
+died-at: "<red>☠ Seu animal {name} morreu em {place} ({world})."
+died-killed: "<red>☠ Seu animal {name} foi morto por {player} em {place} ({world})."
+failed: "<red>Isso não funcionou; os detalhes estão no log do servidor."
+pet-managed: "<gray>Este animal é um pet Vystorm – gerencie-o com /pet. O Paddock só o protege."
+list-hover: "<gray>Clique para chamar {name}"
+info-breeding: "<gray>Nota de criação <gold>{rating}/100</gold>, pai <white>{sire}</white>, mãe <white>{dam}</white>, geração {generation}"
+foal: "<green>🐴 Nasceu um potro de {sire} e {dam}, e ele é seu (nota de criação {rating}/100)."
+usage-rename: "<gray>/paddock rename NAME olhando para o seu animal ou montado nele."
+renamed: "<green>Seu animal agora se chama <yellow>{name}</yellow>."
+call-not-found: "<red>O último animal que você montou não está por perto (área não carregada, no estábulo ou sumiu)."
+call-other-world: "<red>Seu animal está em outro mundo."
+called: "<green>📯 {name} vem correndo."
+menu-title: "Estábulo ({count}/{max})"
+menu-name: "<gold>{name}"
 menu-lore:
-- <gray>{type}
-- <gray>Armazenado {date}
-- <yellow>Clique para chamar
-herd-title: Livro do rebanho ({count})
+  - "<gray>{type}"
+  - "<gray>Guardado em {date}"
+  - "<yellow>Clique para chamar"
+herd-title: "Livro do rebanho ({count})"
 herd-lore:
-- <gray>{type}
-- '<gray>{world}: {place}'
-- <gray>{where}
-- <gray>Visto pela última vez {date}, {status}
-- '<yellow>Clique esquerdo: mostre-me o caminho'
-- '<yellow>Clique com o botão direito: chame aqui'
-- '<red>Shift + clique direito: remover a entrada'
-- '<yellow>Shift + clique esquerdo: cavaleiros de confiança'
-herd-away: '{distance} de distância'
-herd-elsewhere: em outro mundo
-herd-loaded: Perto agora
-herd-unloaded: pedaço não carregado
-herd-stable: <gold>Seu estábulo
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>Visto pela última vez em {date}, {status}"
+  - "<yellow>Clique esquerdo: mostrar o caminho"
+  - "<yellow>Clique direito: chamar aqui"
+  - "<red>Shift + clique direito: remover entrada"
+  - "<yellow>Shift + clique esquerdo: cavaleiros de confiança"
+herd-away: "a {distance}"
+herd-elsewhere: "em outro mundo"
+herd-loaded: "por perto agora"
+herd-unloaded: "chunk não carregado"
+herd-stable: "<gold>Seu estábulo"
 herd-stable-lore:
-- <gray>Animais armazenados com /paddock store
-- <yellow>Clique para abrir
-herd-empty: <gray>Seu livro do rebanho está vazio. Os animais alegados aparecem aqui uma vez que você monta-los ou sua área
-  de carga.
-herd-disabled: <red>O livro do rebanho está desligado neste servidor.
-herd-removed: <gray>{name} foram removidos do seu livro de rebanhos.
-herd-not-loaded: <gray>{name} é muito longe para chamar - siga a flecha em vez disso.
-herd-other-world: <red>{name} foi visto pela última vez no mundo {world}.
-herd-tracking: <green>🧭 Siga a seta em sua barra de ação para {name}. Pare com isso /paddock herd stop.
-herd-track: <gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}
-herd-found: <green>{name} está bem aqui.
-herd-arrived: <gray>Aqui é onde {name} foram vistos pela última vez.
-herd-track-end: <gray>O rastreador parou.
-herd-track-stopped: <gray>O caminho parou.
-herd-not-tracking: <gray>Você não está seguindo nenhum animal.
-vmenu-herd: Livro do rebanho
-vmenu-herd-desc: Onde seus cavalos estão e o caminho para lá
-vmenu-races: Corridas de cavalos
-vmenu-races-desc: Cursos de corrida, discos e seus melhores tempos
-race-title: Cursos de corrida
+  - "<gray>Animais guardados com /paddock store"
+  - "<yellow>Clique para abrir"
+herd-empty: "<gray>Seu livro do rebanho está vazio. Seus animais aparecem aqui quando você os monta ou quando a área deles carrega."
+herd-disabled: "<red>O livro do rebanho está desligado neste servidor."
+herd-removed: "<gray>{name} foi removido do seu livro do rebanho."
+herd-not-loaded: "<gray>{name} está longe demais para chamar – siga a seta."
+herd-other-world: "<red>{name} foi visto pela última vez no mundo {world}."
+herd-tracking: "<green>🧭 Siga a seta na barra de ação até {name}. Pare com /paddock herd stop."
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 {name} está bem aqui."
+herd-arrived: "<gray>Foi aqui que {name} foi visto pela última vez."
+herd-track-end: "<gray>O guia parou."
+herd-track-stopped: "<gray>Guia parado."
+herd-not-tracking: "<gray>Você não está seguindo nenhum animal."
+vmenu-herd: "Livro do rebanho"
+vmenu-herd-desc: "Onde estão seus cavalos e como chegar lá"
+vmenu-races: "Corridas de cavalos"
+vmenu-races-desc: "Percursos, recordes e seus melhores tempos"
+race-title: "Percursos de corrida"
 race-lore:
-- '<gray>{world}: começar em {place}'
-- <gray>{checkpoints} postos de controle
-- '<gold>Registro: {record}'
-- '<gray>Seu melhor: {best}'
-- <yellow>Clique para o top 10
-race-disabled: <red>As corridas estão desligadas neste servidor.
-race-none: <gray>Ainda não há cursos de corrida.
-race-unknown: <red>Nenhuma corrida chamada {course}.
-race-not-running: <gray>Você não está em uma corrida.
-race-info: <gold>🏁 {course}</gold> <gray>- Comece com <white>{place}</white> ({world}), {checkpoints} postos de controle.
-  Saia do círculo inicial para começar o relógio.
-race-top-entry: <gray>{rank}. <yellow>{player}</yellow> <white>{time}
-race-top-empty: <gray>Nenhuma hora ainda - ser o primeiro!
-race-your-rank: '<gray>Você: coloque {rank} com {time}'
-race-ready: '<yellow>{course}: passeio fora do círculo de início para iniciar o relógio'
-race-go: <green>{course} - {total} portões para o fim.
-race-progress: <gold>⏱ {time}</gold> <gray>Portão {checkpoint}/{total} · {arrow} {distance}
-race-cancelled: <red>Corrida em {course} cancelada.
-race-timeout: '<red>Corrida em {course} cancelada: o tempo acabou.'
-race-finish: <green>{course} terminou em <white>{time}</white>. Seu melhor fica {best} (lugar {rank}).
-race-finish-best: <green>{course} terminou em <white>{time}</white> - Melhora pessoal! Lugar {rank}.
-race-record: '<gold>{player} bateram um novo recorde em {course}: {time}'
-usage-course: <gray>/paddock course create|point|undo|reset|delete COURSE, /paddock course radius COURSE BLOCKS
-course-bad-name: '<red>Nomes do curso: letras, dígitos e, no máximo 24 caracteres.'
-course-exists: <red>Um curso chamado {course} já existe.
-course-created: <green>Claro {course} O começo é onde você está {radius}). Adicione pontos de controle com /paddock course
-  point {course} – O último ponto é o final.
-course-other-world: <red>Este curso é no mundo {world}.
-course-point: <green>Ponto {number} adicionado a {course}. O último ponto é o final.
-course-no-point: <red>Só resta o começo.
-course-undone: <gray>Último ponto de {course} removido ({count} esquerda após o início).
-course-radius: <green>Raio de {course} é agora {radius} blocos.
-course-reset: <gray>Todos os tempos em {course} foram deletados.
-course-deleted: <gray>Curso {course} apagado.
-compare-ride: <red>Montar um cavalo para compará-lo com outro cavalo.
-compare-target: <red>Olhe para outro cavalo ao seu alcance enquanto monta.
-compare-header: '<gold>{ridden} (montado) → {target} (olhados). Diferenças: alvo menos montado, velocidade e salto são estimativas.'
-compare-speed: '<gray>Velocidade: <white>{ridden} → {target}</white> ({delta})'
-compare-jump: <gray>Pule. <white>{ridden} → {target}</white> ({delta})
-compare-health: <gray>Saúde máxima. <white>{ridden} → {target}</white> ({delta})
-menu-page-title: Estável {page}/{pages}
-menu-previous: <yellow>Página anterior
-menu-next: <yellow>Próxima página
-menu-summary: <gold>Estável {count}/{max} - {matches} jogos
-menu-clear: '<yellow>Busca limpa: {search}'
-menu-no-matches: <gray>Sem animais correspondentes
-menu-sort-oldest: '<yellow>Tipo: o mais velho primeiro (clique para mudar)'
-menu-sort-newest: '<yellow>Ordenar: o mais novo primeiro (clique para mudar)'
-menu-sort-name: '<yellow>Ordenar: nome (clique para mudar)'
-menu-sort-type: <yellow>Tipo animal (clique para mudar)
+  - "<gray>{world}: largada em {place}"
+  - "<gray>{checkpoints} pontos de controle"
+  - "<gold>Recorde: {record}"
+  - "<gray>Seu melhor tempo: {best}"
+  - "<yellow>Clique para ver o top 10"
+race-disabled: "<red>As corridas estão desligadas neste servidor."
+race-none: "<gray>Ainda não há percursos de corrida."
+race-unknown: "<red>Nenhum percurso chamado {course}."
+race-not-running: "<gray>Você não está em uma corrida."
+race-info: "<gold>🏁 {course}</gold> <gray>– largada em <white>{place}</white> ({world}), {checkpoints} pontos de controle. Saia do círculo de largada para o cronômetro começar."
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>Nenhum tempo ainda – seja o primeiro!"
+race-your-rank: "<gray>Você: {rank}º lugar com {time}"
+race-ready: "<yellow>🏁 {course}: saia do círculo de largada para o cronômetro começar"
+race-go: "<green>🏁 Vai! {course} – {total} portões até a chegada."
+race-progress: "<gold>⏱ {time}</gold> <gray>portão {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>Corrida em {course} cancelada."
+race-timeout: "<red>Corrida em {course} cancelada: o tempo acabou."
+race-finish: "<green>🏁 {course} concluído em <white>{time}</white>. Seu melhor tempo continua {best} ({rank}º lugar)."
+race-finish-best: "<green>🏁 {course} concluído em <white>{time}</white> – recorde pessoal! {rank}º lugar."
+race-record: "<gold>🏆 {player} bateu um novo recorde em {course}: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete COURSE, /paddock course radius COURSE BLOCKS"
+course-bad-name: "<red>Nomes de percurso: letras, números, - e _, no máximo 24 caracteres."
+course-exists: "<red>Já existe um percurso chamado {course}."
+course-created: "<green>Percurso {course} criado; a largada é onde você está (raio {radius}). Adicione pontos de controle com /paddock course point {course} – o último ponto é a chegada."
+course-other-world: "<red>Este percurso está no mundo {world}."
+course-point: "<green>Ponto {number} adicionado a {course}. O último ponto é a chegada."
+course-no-point: "<red>Só resta a largada."
+course-undone: "<gray>Último ponto de {course} removido ({count} restantes após a largada)."
+course-radius: "<green>O raio de {course} agora é {radius} blocos."
+course-reset: "<gray>Todos os tempos de {course} foram apagados."
+course-deleted: "<gray>Percurso {course} apagado."
+compare-ride: "<red>Monte um cavalo para compará-lo com outro."
+compare-target: "<red>Enquanto monta, olhe para outro cavalo ao alcance."
+compare-header: "<gold>{ridden} (montado) → {target} (olhado). Diferenças: olhado menos montado; velocidade e salto são estimativas."
+compare-speed: "<gray>Velocidade (blocos/s): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>Salto (blocos): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>Vida máxima (❤): <white>{ridden} → {target}</white> ({delta})"
+menu-page-title: "Estábulo {page}/{pages}"
+menu-previous: "<yellow>Página anterior"
+menu-next: "<yellow>Próxima página"
+menu-summary: "<gold>Estábulo {count}/{max} — {matches} resultados"
+menu-clear: "<yellow>Limpar busca: {search}"
+menu-no-matches: "<gray>Nenhum animal encontrado"
+menu-sort-oldest: "<yellow>Ordem: mais antigos primeiro (clique para mudar)"
+menu-sort-newest: "<yellow>Ordem: mais novos primeiro (clique para mudar)"
+menu-sort-name: "<yellow>Ordem: nome (clique para mudar)"
+menu-sort-type: "<yellow>Ordem: tipo de animal (clique para mudar)"
 commands:
   paddock:
-    description: Reivindicar, proteger, estável e convocar seus cavalos; livro de rebanhos e corridas de cavalos
+    description: "Reivindique, proteja, guarde e chame seus cavalos; livro do rebanho e corridas"
     aliases: []
     sub:
       train:
@@ -144,11 +140,11 @@ commands:
       claim:
         name: claim
         aliases: []
-        description: Reclame o animal domado que você olha ou monta
+        description: "Reivindique o animal domado que você olha ou monta"
       release:
         name: release
         aliases: []
-        description: Desista de sua reivindicação sobre o animal
+        description: "Abra mão do seu animal"
       offer:
         name: offer
         aliases: []
@@ -205,7 +201,7 @@ commands:
       stable:
         name: stable
         aliases: []
-        description: Abra seu estábulo, opcionalmente procure nomes ou tipos de animais ingleses
+        description: "Abra seu estábulo; dá para buscar por nome ou tipo de animal em inglês"
         args:
           search: SEARCH
       summon:
@@ -235,18 +231,18 @@ commands:
       race:
         name: race
         aliases: []
-        description: Cursos de corrida, registros e seu tempo; parar termina sua corrida
+        description: "Percursos de corrida, recordes e seus tempos; stop encerra sua corrida"
         args:
           course: 'COURSE # stop'
       course:
         name: course
         aliases: []
-        description: Defina e edite cursos de corrida
+        description: "Monte e edite percursos de corrida"
         sub:
           create:
             name: create
             aliases: []
-            description: Novo curso começando onde você está
+            description: "Novo percurso começando onde você está"
             args:
               course: COURSE
           label:
@@ -257,32 +253,32 @@ commands:
           point:
             name: point
             aliases: []
-            description: Adicione um ponto de controle onde você está
+            description: "Adicione um ponto de controle onde você está (o último é a chegada)"
             args:
               course: COURSE
           undo:
             name: undo
             aliases: []
-            description: Remova o último posto de controle
+            description: "Remova o último ponto de controle"
             args:
               course: COURSE
           radius:
             name: radius
             aliases: []
-            description: Tamanho dos postos de controle (1-16 blocos)
+            description: "Tamanho dos pontos de controle (1-16 blocos)"
             args:
               course: COURSE
               blocks: BLOCKS
           reset:
             name: reset
             aliases: []
-            description: Delete todos os tempos do curso
+            description: "Apague todos os tempos do percurso"
             args:
               course: COURSE
           delete:
             name: delete
             aliases: []
-            description: Apague o curso
+            description: "Apague o percurso"
             args:
               course: COURSE
       alerts:
@@ -293,7 +289,7 @@ commands:
       reload:
         name: reload
         aliases: []
-        description: Recarregar arquivos de configuração e linguagem
+        description: "Recarregar arquivos de configuração e de idioma"
     values:
       ride: "correr"
       jump: "saltar"

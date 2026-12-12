@@ -1,154 +1,150 @@
 # Русский — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
-usage-trust: <gray>/paddock trust|untrust PLAYER Когда вы смотрите или катаетесь на своем животном.
-denied: <red>У вас нет на это разрешения.
-player-only: <red>Запустите это в игре.
-reloaded: <green>Vystorm Паддок перезагружен.
-no-target: <red>Посмотрите на животное или покатайтесь на нем.
-not-claimed: <red>Никто не владеет этим животным. Тогда укрой его /paddock claim.
-not-yours: <red>Это животное принадлежит <yellow>{owner}</yellow>.
-already-yours: <gray>Это животное уже ваше.
-tame-first: <red>Сначала приручите это животное.
-claimed: <green>🐎 <yellow>{name}</yellow> Теперь твоя. Только вы и доверенные игроки можете кататься на нем.
-released: <gray>{name} больше не требуется.
-trusted: <green>{player} теперь может ездить на {name}.
-untrusted: <gray>{player} больше не может ездить на {name}.
-unknown-player: '<red>Неизвестный игрок: {player} <gray>Проверьте написание – игрок должен хотя бы раз заходить на сервер.'
-info: '<gold>{name}</gold> <gray>владелец <yellow>{owner}</yellow>Доверенное: <white>{trusted}</white>, <white>{stats}'
-stored: <green>{name} В вашей стабильной ({count}/{max}). Возвращай его обратно /paddock summon.
-stable-full: <red>Ваша конюшня заполнена ({max} мест).
-list-header: '<gold>Ваш конюшня ({count}/{max}):'
-list-entry: <gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})
-list-empty: <gray>Пусто. Храните животное, которым вы владеете /paddock store.
-not-in-stable: <red>Нет такого животного в вашей конюшне - см /paddock list.
-summoned: <green>Здесь {name}.
-summoned-healed: <green>the {name} находится здесь, отдохнул в конюшне <gray>(+{hearts} ❤)
-cooldown: <red>Подождите {seconds} с, прежде чем вызвать снова.
-world-disabled: <red>Проповедь не допускается в этом мире.
-died-at: <red>Ваше животное {name} умерло в {place} ({world}).
-died-killed: <red>Ваше животное {name} было убито {player} в {place} ({world}).
-failed: <red>Это не сработало; подробности находятся в журнале сервера.
-pet-managed: <gray>Это животное - Vystorm питомцев - управляйте им /pet. Паддок защищает только его.
-list-hover: <gray>Нажмите, чтобы вызвать {name}
-info-breeding: <gray>Показатель размножения <gold>{rating}/100</gold>Сир <white>{sire}</white>Дамба <white>{dam}</white>Поколение
-  {generation}
-foal: <green>Жеребёнок {sire} и {dam} родился и принадлежит вам (показатель {rating}/100).
-usage-rename: <gray>/paddock rename NAME Когда вы смотрите или катаетесь на своем животном.
-renamed: <green>Животное теперь называется <yellow>{name}</yellow>.
-call-not-found: <red>Животное, на котором вы в последний раз ездили, не находится поблизости (разгружается, хранится или исчезает).
-call-other-world: <red>Животное находится в другом мире.
-called: <green>. {name} выпускается.
-menu-title: Стабильный ({count}/{max})
-menu-name: <gold>{name}
+usage-trust: "<gray>/paddock trust|untrust PLAYER — смотрите на своё животное или сидите на нём верхом."
+denied: "<red>У вас нет на это прав."
+player-only: "<red>Это можно сделать только в игре."
+reloaded: "<green>Vystorm Paddock перезагружен."
+no-target: "<red>Посмотрите на животное или сядьте на него."
+not-claimed: "<red>У этого животного нет хозяина. Приручите его, затем /paddock claim."
+not-yours: "<red>Это животное принадлежит <yellow>{owner}</yellow>."
+already-yours: "<gray>Это животное уже ваше."
+tame-first: "<red>Сначала приручите это животное сами."
+claimed: "<green>🐎 <yellow>{name}</yellow> теперь ваш. Ездить на нём можете только вы и доверенные игроки."
+released: "<gray>У {name} больше нет хозяина."
+trusted: "<green>{player} теперь может ездить на {name}."
+untrusted: "<gray>{player} больше не может ездить на {name}."
+unknown-player: "<red>Неизвестный игрок: {player} <gray>Проверьте написание – игрок должен хотя бы раз заходить на сервер."
+info: "<gold>{name}</gold> <gray>– хозяин <yellow>{owner}</yellow>, доверенные: <white>{trusted}</white>, <white>{stats}"
+stored: "<green>{name} в вашей конюшне ({count}/{max}). Верните его командой /paddock summon."
+stable-full: "<red>Ваша конюшня заполнена ({max} мест)."
+list-header: "<gold>Ваша конюшня ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>Пусто. Отправьте своё животное в конюшню командой /paddock store."
+not-in-stable: "<red>Такого животного нет в вашей конюшне – см. /paddock list."
+summoned: "<green>🐎 {name} здесь."
+summoned-healed: "<green>🐎 {name} здесь, отдохнул в конюшне <gray>(+{hearts} ❤)"
+cooldown: "<red>Подождите {seconds} с, прежде чем вызывать снова."
+world-disabled: "<red>В этом мире вызывать животных нельзя."
+died-at: "<red>☠ Ваше животное {name} погибло: {place} ({world})."
+died-killed: "<red>☠ Ваше животное {name} убил {player}: {place} ({world})."
+failed: "<red>Не получилось; подробности в журнале сервера."
+pet-managed: "<gray>Это питомец Vystorm – управляйте им через /pet. Paddock только защищает его."
+list-hover: "<gray>Нажмите, чтобы вызвать {name}"
+info-breeding: "<gray>Оценка породы <gold>{rating}/100</gold>, отец <white>{sire}</white>, мать <white>{dam}</white>, поколение {generation}"
+foal: "<green>🐴 У {sire} и {dam} родился жеребёнок, он ваш (оценка породы {rating}/100)."
+usage-rename: "<gray>/paddock rename NAME — смотрите на своё животное или сидите на нём верхом."
+renamed: "<green>Теперь ваше животное зовут <yellow>{name}</yellow>."
+call-not-found: "<red>Животного, на котором вы ездили последним, нет рядом (область не загружена, оно в конюшне или пропало)."
+call-other-world: "<red>Ваше животное в другом мире."
+called: "<green>📯 {name} бежит к вам."
+menu-title: "Конюшня ({count}/{max})"
+menu-name: "<gold>{name}"
 menu-lore:
-- <gray>{type}
-- <gray>Хранится {date}
-- <yellow>Кликните, чтобы вызвать
-herd-title: Стадная книга ({count})
+  - "<gray>{type}"
+  - "<gray>В конюшне с {date}"
+  - "<yellow>Нажмите, чтобы вызвать"
+herd-title: "Племенная книга ({count})"
 herd-lore:
-- <gray>{type}
-- '<gray>{world}: {place}'
-- <gray>{where}
-- <gray>Последний раз видели {date}, {status}
-- '<yellow>Оригинальное название: Show Me the Way'
-- '<yellow>Правильный клик: позвоните сюда'
-- '<red>Сдвиг + правый клик: удалить запись'
-- '<yellow>Сдвиг + левый клик: доверенные всадники'
-herd-away: На расстоянии {distance}
-herd-elsewhere: В другом мире
-herd-loaded: Сейчас рядом
-herd-unloaded: чанк не загруженный
-herd-stable: <gold>Ваша стабильная
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>Последний раз видели {date}, {status}"
+  - "<yellow>ЛКМ: показать дорогу"
+  - "<yellow>ПКМ: позвать сюда"
+  - "<red>Shift + ПКМ: удалить запись"
+  - "<yellow>Shift + ЛКМ: доверенные всадники"
+herd-away: "{distance} отсюда"
+herd-elsewhere: "в другом мире"
+herd-loaded: "сейчас рядом"
+herd-unloaded: "чанк не загружен"
+herd-stable: "<gold>Ваша конюшня"
 herd-stable-lore:
-- <gray>Животные, хранящиеся с /paddock store
-- <yellow>Нажмите, чтобы открыть
-herd-empty: <gray>Ваша стадная книга пуста. Заявленные животные появляются здесь, как только вы едете на них или их площадь
-  загружается.
-herd-disabled: <red>На этом сервере выключена книга о стаде.
-herd-removed: <gray>{name} было изъято из вашей стадной книги.
-herd-not-loaded: <gray>{name} слишком далеко, чтобы позвонить - следуйте за стрелой вместо этого.
-herd-other-world: <red>{name} в последний раз видели в мире {world}.
-herd-tracking: <green>🧭 Следуйте за стрелой в баре действий {name}. Перестань /paddock herd stop.
-herd-track: <gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}
-herd-found: <green>{name} находится здесь.
-herd-arrived: <gray>Здесь в последний раз видели {name}.
-herd-track-end: <gray>Путешественник остановился.
-herd-track-stopped: <gray>Путешественник остановился.
-herd-not-tracking: <gray>Вы не следите за животными.
-vmenu-herd: Книга стада
-vmenu-herd-desc: Где твои лошади и как туда добраться
-vmenu-races: Конные скачки
-vmenu-races-desc: Гоночные курсы, рекорды и ваши лучшие времена
-race-title: Гоночные курсы
+  - "<gray>Животные, отправленные через /paddock store"
+  - "<yellow>Нажмите, чтобы открыть"
+herd-empty: "<gray>Ваша племенная книга пуста. Ваши животные появятся здесь, когда вы на них проедете или их область загрузится."
+herd-disabled: "<red>Племенная книга выключена на этом сервере."
+herd-removed: "<gray>{name} удалён из вашей племенной книги."
+herd-not-loaded: "<gray>{name} слишком далеко, чтобы позвать – идите по стрелке."
+herd-other-world: "<red>{name} последний раз видели в мире {world}."
+herd-tracking: "<green>🧭 Идите по стрелке на панели действий к {name}. Остановить: /paddock herd stop."
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 {name} прямо здесь."
+herd-arrived: "<gray>Здесь последний раз видели {name}."
+herd-track-end: "<gray>Указатель пути выключен."
+herd-track-stopped: "<gray>Указатель пути остановлен."
+herd-not-tracking: "<gray>Вы ни за кем не следуете."
+vmenu-herd: "Племенная книга"
+vmenu-herd-desc: "Где ваши лошади и как до них добраться"
+vmenu-races: "Скачки"
+vmenu-races-desc: "Трассы, рекорды и ваше лучшее время"
+race-title: "Трассы скачек"
 race-lore:
-- '<gray>{world}: начало с {place}'
-- <gray>{checkpoints} контрольно-пропускных пунктов
-- '<gold>Рекорд: {record}'
-- '<gray>Ваше лучшее: {best}'
-- <yellow>Нажмите для топ 10
-race-disabled: <red>На этом сервере выключены гонки.
-race-none: <gray>Гоночных курсов пока нет.
-race-unknown: <red>Никакого гоночного курса {course}.
-race-not-running: <gray>Вы не участвуете в гонке.
-race-info: <gold>🏁 {course}</gold> <gray>Начнем с <white>{place}</white> ({world}), {checkpoints} КПП. Выйдите из круга старта,
-  чтобы запустить часы.
-race-top-entry: <gray>{rank}. <yellow>{player}</yellow> <white>{time}
-race-top-empty: <gray>Нет времени – будьте первыми!
-race-your-rank: '<gray>Вы: место {rank} с {time}'
-race-ready: '<yellow>the {course}: выйдите из круга старта, чтобы запустить часы'
-race-go: <green>{course} – {total} ворота до финиша.
-race-progress: <gold>⏱ {time}</gold> <gray>ворота {checkpoint}/{total} · {arrow} {distance}
-race-cancelled: <red>Гонка на {course} отменена.
-race-timeout: '<red>Гонка на {course} отменена: время вышло.'
-race-finish: <green>{course} завершено в <white>{time}</white>. Лучше всего остановиться на {best} (место {rank}).
-race-finish-best: <green>{course} завершено в <white>{time}</white> Личное лучшее! Место {rank}.
-race-record: '<gold>a {player} установил новый рекорд на {course}: {time}'
-usage-course: <gray>/paddock course create|point|undo|reset|delete COURSE, /paddock course radius COURSE BLOCKS
-course-bad-name: '<red>Названия курсов: буквы, цифры, - и _, максимум 24 знаков.'
-course-exists: <red>Курс под названием {course} уже существует.
-course-created: <green>Курс {course} Начало там, где ты стоишь (Радиус) {radius}). Добавить контрольные точки с /paddock course
-  point {course} – Последним пунктом является финиш.
-course-other-world: <red>Этот курс в мире {world}.
-course-point: <green>Точка {number} добавлена к {course}. Последним пунктом является финиш.
-course-no-point: <red>Осталось только начало.
-course-undone: <gray>Последняя точка {course} удалена ({count} оставлена после старта).
-course-radius: <green>Радиус {course} теперь составляет {radius} блок.
-course-reset: <gray>Все время на {course} были удалены.
-course-deleted: <gray>Курс {course} удален.
-compare-ride: <red>Сравните лошадь с другой лошадью.
-compare-target: <red>Посмотрите на другую лошадь в пределах досягаемости во время езды.
-compare-header: '<gold>{ridden} (наезд) → {target} (посмотреть) Отличия: цель минус ездовая; скорость и прыжок — оценки.'
-compare-speed: '<gray>Скорость (блоки/с): <white>{ridden} → {target}</white> ({delta})'
-compare-jump: '<gray>Прыжки (блоки): <white>{ridden} → {target}</white> ({delta})'
-compare-health: '<gray>Здоровье Макса: <white>{ridden} → {target}</white> ({delta})'
-menu-page-title: Стабильный {page}/{pages}
-menu-previous: <yellow>Предыдущая страница
-menu-next: <yellow>Следующая страница
-menu-summary: <gold>Стабильные матчи {count}/{max} — {matches}
-menu-clear: '<yellow>Чистый поиск: {search}'
-menu-no-matches: <gray>Нет подходящих животных
-menu-sort-oldest: '<yellow>Сорт: самый старый первый (нажмите, чтобы изменить)'
-menu-sort-newest: '<yellow>Sort: newest first (нажмите, чтобы изменить)'
-menu-sort-name: '<yellow>Сортировка: имя (нажмите, чтобы изменить)'
-menu-sort-type: <yellow>Тип животного (нажмите, чтобы изменить)
+  - "<gray>{world}: старт у {place}"
+  - "<gray>Контрольных точек: {checkpoints}"
+  - "<gold>Рекорд: {record}"
+  - "<gray>Ваше лучшее время: {best}"
+  - "<yellow>Нажмите для топ-10"
+race-disabled: "<red>Скачки выключены на этом сервере."
+race-none: "<gray>Трасс пока нет."
+race-unknown: "<red>Трассы {course} нет."
+race-not-running: "<gray>Вы не участвуете в забеге."
+race-info: "<gold>🏁 {course}</gold> <gray>– старт у <white>{place}</white> ({world}), контрольных точек: {checkpoints}. Выезжайте из стартового круга, чтобы запустить секундомер."
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>Времён пока нет – будьте первым!"
+race-your-rank: "<gray>Вы: {rank}-е место, {time}"
+race-ready: "<yellow>🏁 {course}: выезжайте из стартового круга, чтобы запустить секундомер"
+race-go: "<green>🏁 Старт! {course} – ворот до финиша: {total}."
+race-progress: "<gold>⏱ {time}</gold> <gray>ворота {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>Забег на {course} отменён."
+race-timeout: "<red>Забег на {course} отменён: время вышло."
+race-finish: "<green>🏁 {course} пройдена за <white>{time}</white>. Ваш лучший результат по-прежнему {best} ({rank}-е место)."
+race-finish-best: "<green>🏁 {course} пройдена за <white>{time}</white> – личный рекорд! {rank}-е место."
+race-record: "<gold>🏆 {player} установил новый рекорд на {course}: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete COURSE, /paddock course radius COURSE BLOCKS"
+course-bad-name: "<red>Названия трасс: латинские буквы, цифры, - и _, не длиннее 24 символов."
+course-exists: "<red>Трасса {course} уже есть."
+course-created: "<green>Трасса {course} создана; старт там, где вы стоите (радиус {radius}). Добавляйте точки командой /paddock course point {course} – последняя точка будет финишем."
+course-other-world: "<red>Эта трасса в мире {world}."
+course-point: "<green>Точка {number} добавлена на {course}. Последняя точка — финиш."
+course-no-point: "<red>Остался только старт."
+course-undone: "<gray>Последняя точка {course} удалена (после старта осталось {count})."
+course-radius: "<green>Радиус {course} теперь {radius} блоков."
+course-reset: "<gray>Все времена на {course} удалены."
+course-deleted: "<gray>Трасса {course} удалена."
+compare-ride: "<red>Сядьте на лошадь, чтобы сравнить её с другой."
+compare-target: "<red>Сидя верхом, посмотрите на другую лошадь рядом."
+compare-header: "<gold>{ridden} (под вами) → {target} (на кого смотрите). Разница: вторая минус первая; скорость и прыжок примерные."
+compare-speed: "<gray>Скорость (блоков/с): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>Прыжок (блоков): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>Макс. здоровье (❤): <white>{ridden} → {target}</white> ({delta})"
+menu-page-title: "Конюшня {page}/{pages}"
+menu-previous: "<yellow>Предыдущая страница"
+menu-next: "<yellow>Следующая страница"
+menu-summary: "<gold>Конюшня {count}/{max} — найдено: {matches}"
+menu-clear: "<yellow>Сбросить поиск: {search}"
+menu-no-matches: "<gray>Подходящих животных нет"
+menu-sort-oldest: "<yellow>Порядок: сначала старые (нажмите, чтобы изменить)"
+menu-sort-newest: "<yellow>Порядок: сначала новые (нажмите, чтобы изменить)"
+menu-sort-name: "<yellow>Порядок: по имени (нажмите, чтобы изменить)"
+menu-sort-type: "<yellow>Порядок: по виду животного (нажмите, чтобы изменить)"
 commands:
   paddock:
-    description: Утверждайте, защищайте, уравновешивайте и призывайте своих лошадей; книга стада и скачки
+    description: "Присваивайте, защищайте, держите в конюшне и вызывайте лошадей; племенная книга и скачки"
     aliases: []
     sub:
       train:
         name: "train"
         aliases: []
-        description: "Тренируйте свою верховую особь с ограниченным ростом характеристик"
+        description: "Тренируйте своего скакуна: езда и прыжки с ограниченным ростом"
         args:
           exercise: "УПРАЖНЕНИЕ"
       claim:
         name: claim
         aliases: []
-        description: Заявите о прирученном животном, на которое вы смотрите или на котором катаетесь
+        description: "Присвоить приручённое животное, на которое вы смотрите или на котором сидите"
       release:
         name: release
         aliases: []
-        description: Откажитесь от претензий на животное
+        description: "Отказаться от своего животного"
       offer:
         name: offer
         aliases: []
@@ -183,7 +179,7 @@ commands:
       compare:
         name: compare
         aliases: []
-        description: Сравните свою лошадь с лошадью, на которую вы смотрите
+        description: "Сравнить лошадь под вами с той, на которую вы смотрите"
       info:
         name: info
         aliases: []
@@ -201,11 +197,11 @@ commands:
       list:
         name: list
         aliases: []
-        description: Перечислите животных в вашей конюшне
+        description: "Список животных в вашей конюшне"
       stable:
         name: stable
         aliases: []
-        description: Откройте свою конюшню; необязательно имена поиска или английские типы животных
+        description: "Открыть конюшню; можно искать по имени или английскому типу животного"
         args:
           search: SEARCH
       summon:
@@ -217,11 +213,11 @@ commands:
       call:
         name: call
         aliases: []
-        description: Свисток для животного, на котором вы ездили в последний раз
+        description: "Позвать свистом животное, на котором вы ездили последним"
       herd:
         name: herd
         aliases: []
-        description: 'Оригинальное название: Herd Book of Your Animals Out in the World: Stop Ends the Guide arrow'
+        description: "Племенная книга ваших животных в мире; stop выключает стрелку"
         args:
           stop: остановить
       bet:
@@ -235,18 +231,18 @@ commands:
       race:
         name: race
         aliases: []
-        description: Гоночные курсы, записи и ваше время; остановите свой бег
+        description: "Трассы, рекорды и ваше время; stop прерывает ваш забег"
         args:
           course: COURSE |стоп
       course:
         name: course
         aliases: []
-        description: Выложить и отредактировать гоночные курсы
+        description: "Создавать и менять трассы скачек"
         sub:
           create:
             name: create
             aliases: []
-            description: Новый курс начинается там, где вы стоите
+            description: "Новая трасса со стартом там, где вы стоите"
             args:
               course: COURSE
           label:
@@ -257,32 +253,32 @@ commands:
           point:
             name: point
             aliases: []
-            description: Добавьте контрольный пункт, где вы стоите (последний - финиш)
+            description: "Добавить контрольную точку там, где вы стоите (последняя — финиш)"
             args:
               course: COURSE
           undo:
             name: undo
             aliases: []
-            description: Удалить последний контрольный пункт
+            description: "Удалить последнюю контрольную точку"
             args:
               course: COURSE
           radius:
             name: radius
             aliases: []
-            description: Размер КПП (1-16 блоков)
+            description: "Размер контрольных точек (1-16 блоков)"
             args:
               course: COURSE
               blocks: BLOCKS
           reset:
             name: reset
             aliases: []
-            description: Удалить все время курса
+            description: "Удалить все времена трассы"
             args:
               course: COURSE
           delete:
             name: delete
             aliases: []
-            description: Удалить курс
+            description: "Удалить трассу"
             args:
               course: COURSE
       alerts:
@@ -293,7 +289,7 @@ commands:
       reload:
         name: reload
         aliases: []
-        description: Перезагрузка конфигурационных и языковых файлов
+        description: "Перезагрузить настройки и языковые файлы"
     values:
       ride: "езда"
       jump: "прыжок"

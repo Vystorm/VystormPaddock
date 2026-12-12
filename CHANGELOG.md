@@ -1,3 +1,8 @@
+## 1.23.1 — 2026-12-12
+
+- French, Italian, Brazilian Portuguese and Russian: the stable, herd book, race course and horse comparison texts were rewritten by hand. They replace machine translations that showed wrong words in menus (for example "Original title: Show Me the Way" in the Russian herd book, or "lessons" instead of "race courses").
+- The /paddock help in these four languages now describes the race course, herd book and call commands correctly.
+
 ## 1.23.0 — 2026-12-09
 
 - New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup VystormPaddock` (from the console `/vadmin setup VystormPaddock all`). Existing servers keep their current settings. The setup offers three groups: animal claims and protection, stable and calling, and training. Races, betting, trade and the menus stay on.

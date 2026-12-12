@@ -54,6 +54,32 @@ class LanguageBundleContractTest {
     @Test void givenPackagedLanguages_whenLoaded_thenCompleteAndRuntimeTokensPreserved() throws Exception {
         for (String code : LANGUAGES) compare("lang/en.yml", "lang/" + code + ".yml");
     }
+    /** Visible text only: no tags, placeholders, /commands, ids like paddock:race-records or UPPERCASE arguments. */
+    private static List<String> words(String text) {
+        String visible = TOKENS.matcher(text).replaceAll(" ").replaceAll("/[a-z][a-z|_-]*(?: [a-z|_-]+)*", " ")
+                .replaceAll("[a-z_-]+:[a-z_-]+", " ").replaceAll("\\b[A-Z]{2,}\\b", " ");
+        List<String> words = new ArrayList<>();
+        for (String word : visible.toLowerCase(Locale.ROOT).split("[^\\p{L}]+")) if (!word.isEmpty()) words.add(word);
+        return words;
+    }
+    // Machine translation left English phrases in menus ("Show Me the Way", "Herd book"); three English words in a row
+    // copied from the English text mean the line was never translated.
+    @Test void givenTranslatedLanguages_whenCompared_thenNoEnglishPhraseIsLeftInVisibleText() throws Exception {
+        Map<String, String> english = load("lang/en.yml");
+        List<String> leftovers = new ArrayList<>();
+        for (String code : LANGUAGES) {
+            Map<String, String> translated = load("lang/" + code + ".yml");
+            for (var entry : english.entrySet()) {
+                List<String> en = words(entry.getValue()), other = words(translated.getOrDefault(entry.getKey(), ""));
+                for (int i = 0; i + 3 <= other.size(); i++)
+                    if (Collections.indexOfSubList(en, other.subList(i, i + 3)) >= 0) {
+                        leftovers.add(code + entry.getKey() + ": " + String.join(" ", other.subList(i, i + 3)));
+                        break;
+                    }
+            }
+        }
+        assertEquals(List.of(), leftovers);
+    }
     @Test void givenEnglishTutorial_whenPackaged_thenAllFourTranslationsArePresent() throws Exception {
         if (getClass().getClassLoader().getResource("tutorial_en.yml") != null)
             for (String code : LANGUAGES) compare("tutorial_en.yml", "tutorial_" + code + ".yml");
