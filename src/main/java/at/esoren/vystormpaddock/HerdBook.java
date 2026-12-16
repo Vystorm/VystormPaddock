@@ -7,8 +7,6 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,7 +45,7 @@ final class HerdBook implements Listener {
     private final PaddockPlugin plugin;
     private final API core;
     private final Herd herd;
-    private final Map<UUID, Tracking> tracking = new HashMap<>();
+    private final Map<UUID, Tracking> tracking = new java.util.concurrent.ConcurrentHashMap<>();
     private TaskGroup tasks;
     private boolean enabled = true;
     private long trackMillis = 120_000;
@@ -164,7 +162,7 @@ final class HerdBook implements Listener {
         }
     }
 
-    private final java.util.Map<UUID, Integer> pages = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Integer> pages = new java.util.concurrent.ConcurrentHashMap<>();
 
     void openChest(Player player) {
         openChest(player, pages.getOrDefault(player.getUniqueId(), 0));
@@ -242,11 +240,11 @@ final class HerdBook implements Listener {
         int slot = event.getSlot();
         if ((slot == menu.stableSlot - 8 && menu.page.number() > 0) || (slot == menu.stableSlot - 1 && menu.page.hasNext())) {
             int next = menu.page.number() + (slot == menu.stableSlot - 8 ? -1 : 1);
-            Bukkit.getScheduler().runTask(plugin.host, () -> openChest(player, next));
+            PaddockPlugin.nextTick(plugin, player, () -> openChest(player, next));
             return;
         }
         if (slot == menu.stableSlot) {
-            Bukkit.getScheduler().runTask(plugin.host, () -> plugin.openStable(player));
+            PaddockPlugin.nextTick(plugin, player, () -> plugin.openStable(player));
             return;
         }
         if (slot >= menu.entries.size()) return;
@@ -255,7 +253,7 @@ final class HerdBook implements Listener {
         boolean call = !remove && event.getClick().isRightClick();
         // 1.20.0: shift + left click opens the trusted riders of this animal (with trust off it shows the way as before)
         boolean riders = event.getClick().isShiftClick() && event.getClick().isLeftClick() && plugin.ridersAllowed(player);
-        Bukkit.getScheduler().runTask(plugin.host, () -> {
+        PaddockPlugin.nextTick(plugin, player, () -> {
             if (!player.isOnline() || core.compat().inventory().top(player.getOpenInventory()) != menu.inventory) return;
             player.closeInventory();
             if (remove) {
@@ -328,14 +326,23 @@ final class HerdBook implements Listener {
     /** Action bar compass for every player who is tracking an animal. */
     private void tick() {
         long now = System.currentTimeMillis();
-        for (Iterator<Map.Entry<UUID, Tracking>> it = tracking.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<UUID, Tracking> next = it.next();
+        // the global timer only hands out work: each tracking player is updated on his own thread (Folia)
+        for (Map.Entry<UUID, Tracking> next : tracking.entrySet()) {
             Player player = Bukkit.getPlayer(next.getKey());
             Tracking target = next.getValue();
-            if (player == null || !player.getWorld().getName().equals(target.world())) { it.remove(); continue; }
+            if (player == null || !PaddockPlugin.onThread(plugin, player, () -> track(player, target, now))) tracking.remove(next.getKey(), target);
+        }
+    }
+
+    /** One tracking step on the player's thread; the live animal is only read where this thread owns it. */
+    private void track(Player player, Tracking target, long now) {
+        UUID id = player.getUniqueId();
+        if (tracking.get(id) != target) return;
+        if (!player.isOnline() || !player.getWorld().getName().equals(target.world())) { tracking.remove(id, target); return; }
+        {
             double x = target.x(), y = target.y(), z = target.z();
             boolean live = false;
-            if (Bukkit.getEntity(target.animal()) instanceof AbstractHorse horse && horse.isValid() && horse.getWorld().equals(player.getWorld())) {
+            if (Bukkit.getEntity(target.animal()) instanceof AbstractHorse horse && core.tasks().owns(horse) && horse.isValid() && horse.getWorld().equals(player.getWorld())) {
                 x = horse.getLocation().getX();
                 y = horse.getLocation().getY();
                 z = horse.getLocation().getZ();
@@ -344,10 +351,10 @@ final class HerdBook implements Listener {
             Location here = player.getLocation();
             double dx = x - here.getX(), dz = z - here.getZ(), dy = y - here.getY(), blocks = Math.hypot(Math.hypot(dx, dz), dy);
             if (blocks <= FOUND) {
-                it.remove();
+                tracking.remove(id, target);
                 plugin.lang().actionBar(player, live ? "herd-found" : "herd-arrived", "name", target.name());
             } else if (now > target.until()) {
-                it.remove();
+                tracking.remove(id, target);
                 plugin.lang().actionBar(player, "herd-track-end");
             } else {
                 plugin.lang().actionBar(player, "herd-track", "arrow", Herd.arrow(here.getYaw(), dx, dz) + (dy > FOUND ? " ↑" : dy < -FOUND ? " ↓" : ""), "name", target.name(), "distance", Herd.distance(blocks));

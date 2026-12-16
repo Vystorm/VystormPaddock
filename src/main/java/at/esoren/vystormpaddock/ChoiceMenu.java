@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -58,7 +57,7 @@ final class ChoiceMenu implements InventoryHolder {
             if (event.getClickedInventory() != top || !(event.getWhoClicked() instanceof Player player)) return;
             Runnable action = menu.actions.get(event.getSlot());
             if (action == null) return;
-            Bukkit.getScheduler().runTask(plugin.host, () -> {
+            PaddockPlugin.nextTick(plugin, player, () -> {
                 if (!player.isOnline() || plugin.core().compat().inventory().top(player.getOpenInventory()) != top) return;
                 player.closeInventory();
                 action.run();

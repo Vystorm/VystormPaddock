@@ -48,14 +48,15 @@ final class RaceTracker implements Listener {
     private final PaddockPlugin plugin;
     private final API core;
     private final Races races;
-    private final Map<UUID, Run> runs = new HashMap<>();
-    private final Map<UUID, Races.Course> ready = new HashMap<>();
+    // written from the riders' own threads on Folia: concurrent maps; course times and pending records under the races lock
+    private final Map<UUID, Run> runs = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Races.Course> ready = new java.util.concurrent.ConcurrentHashMap<>();
     private record AreaSample(Location at, long tick, boolean allowed) {}
-    private final Map<UUID, AreaSample> areaSamples = new HashMap<>();
+    private final Map<UUID, AreaSample> areaSamples = new java.util.concurrent.ConcurrentHashMap<>();
     private TaskGroup tasks;
     private record Pending(Races.Course course, Races.Time time) {}
-    private final List<Pending> pending = new ArrayList<>();
-    private long ticks;
+    private final List<Pending> pending = java.util.Collections.synchronizedList(new ArrayList<>());
+    private volatile long ticks;
     private boolean enabled = true, announceRecords = true, showCheckpoints = true, recordsInChat;
     private long maxMillis = 600_000;
     private double defaultRadius = 4;
@@ -96,7 +97,7 @@ final class RaceTracker implements Listener {
     }
 
     void stop() {
-        if (!pending.isEmpty()) retryRecords();
+        if (!pending.isEmpty()) synchronized (races) { retryRecords(); }
         if (tasks != null) tasks.close();
         runs.clear();
         ready.clear();
@@ -108,30 +109,36 @@ final class RaceTracker implements Listener {
     // ------------------------------------------------------------------ the clock
 
     private void tick() {
-        ticks++;
-        if (!pending.isEmpty() && ticks % 200 == 0) retryRecords();
+        long ticks = ++this.ticks;
+        if (!pending.isEmpty() && ticks % 200 == 0) synchronized (races) { retryRecords(); }
         if (ticks == 1 || ticks % 1200 == 0) plugin.retryPayments(true);
         if (ticks % 5 == 0 && plugin.training() != null) plugin.training().tick(System.currentTimeMillis());
         if (!enabled || races.courses().isEmpty()) return;
         long now = System.currentTimeMillis();
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        // the global clock only hands out work: every rider is checked on his own thread (Folia)
+        if (tasks != null) tasks.eachPlayer(player -> tick(player, now, ticks));
+        else for (Player player : Bukkit.getOnlinePlayers()) tick(player, now, ticks);
+    }
+
+    private void tick(Player player, long now, long ticks) {
+        {
             UUID id = player.getUniqueId();
             Run run = runs.get(id);
             boolean riding = player.getVehicle() instanceof AbstractHorse;
             Location at = player.getLocation();
             if (run != null) {
-                if (!riding || !at.getWorld().getName().equals(run.course.world())) { cancel(player, "race-cancelled"); continue; }
+                if (!riding || !at.getWorld().getName().equals(run.course.world())) { cancel(player, "race-cancelled"); return; }
                 if (!racingAllowed(player, at)) {
                     runs.remove(id);
                     lang().send(player, "race-boundary", "course", run.course.display());
                     plugin.refundBoundary(id);
-                    continue;
+                    return;
                 }
-                if (now - run.started > maxMillis) { cancel(player, "race-timeout"); continue; }
+                if (now - run.started > maxMillis) { cancel(player, "race-timeout"); return; }
                 int next = Races.advance(run.course, run.next, at.getX(), at.getY(), at.getZ());
                 if (next != run.next) {
                     run.next = next;
-                    if (next >= run.course.points().size()) { finish(player, run, now); continue; }
+                    if (next >= run.course.points().size()) { finish(player, run, now); return; }
                     player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, 1f, 1.6f);
                 }
                 if (ticks % 4 == 0) {
@@ -145,16 +152,16 @@ final class RaceTracker implements Listener {
                     double[] point = run.course.points().get(run.next);
                     player.spawnParticle(Particle.END_ROD, point[0], point[1] + 1.5, point[2], 8, 0.3, 1.0, 0.3, 0.01);
                 }
-                continue;
+                return;
             }
-            if (!riding || !player.hasPermission("vystormpaddock.race")) { if (ready.remove(id) != null) plugin.betsCancelled(id); continue; }
+            if (!riding || !player.hasPermission("vystormpaddock.race")) { if (ready.remove(id) != null) plugin.betsCancelled(id); return; }
             Races.Course was = ready.get(id);
-            if (was == null) continue;
+            if (was == null) return;
             if (!racingAllowed(player, at) || !was.world().equals(at.getWorld().getName())) {
                 ready.remove(id);
                 plugin.refundBoundary(id);
                 lang().send(player, "race-boundary", "course", was.display());
-                continue;
+                return;
             }
             if (Races.reached(was.points().getFirst(), was.radius(), at.getX(), at.getY(), at.getZ())) {
                 if (ticks % 20 == 0) lang().actionBar(player, "race-ready", "course", was.display());
@@ -185,6 +192,11 @@ final class RaceTracker implements Listener {
     }
 
     private void finish(Player player, Run run, long now) {
+        // two riders may finish at the same moment on different threads (Folia): one record and save at a time
+        synchronized (races) { finishLocked(player, run, now); }
+    }
+
+    private void finishLocked(Player player, Run run, long now) {
         runs.remove(player.getUniqueId());
         long millis = now - run.started;
         plugin.betsSettled(player.getUniqueId(), millis);
@@ -402,7 +414,7 @@ final class RaceTracker implements Listener {
         event.setCancelled(true);
         if (event.getClickedInventory() != core.compat().inventory().top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
         int slot = event.getSlot();
-        Bukkit.getScheduler().runTask(plugin.host, () -> {
+        PaddockPlugin.nextTick(plugin, player, () -> {
             if (!player.isOnline() || core.compat().inventory().top(player.getOpenInventory()) != menu.inventory) return;
             if (slot == 45 && menu.page.number() > 0) openChest(player, menu.page.number() - 1);
             else if (slot == 53 && menu.page.hasNext()) openChest(player, menu.page.number() + 1);

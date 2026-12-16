@@ -1,3 +1,10 @@
+## 1.24.0 — 2026-12-16
+
+- Runs on Folia: herd tracking, races, training and calling an animal work there too.
+- Requires Vystorm Core 0.88.0 or newer.
+- Blowing a goat horn calls the animal you last rode, like `/paddock call` (same cooldown, distance and world rules; switch `call.horn`). Nothing happens for players who never rode an own animal.
+- `/paddock compare` now also plans a foal of the two horses: the range of speed, jump and health a foal can get (by the vanilla breeding rule) and the chance it beats the better parent. Foals born from this version on remember their parents, so compare also says when two horses are parent and foal or (half) siblings.
+
 ## 1.23.2 — 2026-12-12
 
 - Minecraft 1.20.6 only: the typed name question for trusting a rider no longer stops with an error. It is only used when the player list is not available, so most servers never saw this.

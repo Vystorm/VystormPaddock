@@ -29,7 +29,8 @@ public final class Races {
         private double radius;
         private String display;
         private final List<double[]> points = new ArrayList<>();
-        private final Map<UUID, Time> times = new LinkedHashMap<>();
+        // read by every rider's thread, written at finishes (Folia): concurrent; order comes from top(), not from the map
+        private final Map<UUID, Time> times = new java.util.concurrent.ConcurrentHashMap<>();
 
         public Course(String name, String world, double radius) {
             this.name = name;

@@ -49,18 +49,18 @@ public final class Herd {
     private Path file(UUID player) { return folder.resolve(player + ".yml"); }
 
     /** All entries of a player, newest sighting first. */
-    public List<Entry> list(UUID player) throws IOException {
+    public synchronized List<Entry> list(UUID player) throws IOException {
         List<Entry> out = new ArrayList<>(book(player).values());
         out.sort((a, b) -> Long.compare(b.seen(), a.seen()));
         return out;
     }
 
-    public Entry get(UUID player, UUID animal) throws IOException { return book(player).get(animal); }
+    public synchronized Entry get(UUID player, UUID animal) throws IOException { return book(player).get(animal); }
 
     /** Records a sighting; writes the file only when it matters (see {@link #worthSaving}). */
     public void put(UUID player, Entry entry) throws IOException { putAndArchive(player, entry, displaced -> {}); }
 
-    void putAndArchive(UUID player, Entry entry, java.util.function.Consumer<Entry> beforeRemoval) throws IOException {
+    synchronized void putAndArchive(UUID player, Entry entry, java.util.function.Consumer<Entry> beforeRemoval) throws IOException {
         Map<UUID, Entry> book = book(player);
         Entry old = book.get(entry.id());
         if (!worthSaving(old, entry)) { book.put(entry.id(), entry); return; }
@@ -83,7 +83,7 @@ public final class Herd {
         cache.put(player, book);
     }
 
-    public boolean remove(UUID player, UUID animal) throws IOException {
+    public synchronized boolean remove(UUID player, UUID animal) throws IOException {
         Map<UUID, Entry> book = book(player);
         if (book.remove(animal) == null) return false;
         save(player, book);
@@ -91,13 +91,13 @@ public final class Herd {
     }
 
     /** Writes the cached book of a player (also the in-memory-only moves) and drops it from the cache. */
-    public void flush(UUID player) throws IOException {
+    public synchronized void flush(UUID player) throws IOException {
         Map<UUID, Entry> book = cache.remove(player);
         if (book != null) save(player, book);
     }
 
     /** Writes and drops every cached book (plugin disable). */
-    public void flushAll() throws IOException {
+    public synchronized void flushAll() throws IOException {
         for (UUID player : List.copyOf(cache.keySet())) flush(player);
     }
 

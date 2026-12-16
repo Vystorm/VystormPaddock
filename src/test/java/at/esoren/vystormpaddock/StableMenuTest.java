@@ -11,7 +11,6 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.Test;
 
 class StableMenuTest {
@@ -36,13 +35,8 @@ class StableMenuTest {
         when(event.getWhoClicked()).thenReturn(player);
         when(event.getCurrentItem()).thenReturn(mock(ItemStack.class));
         when(event.isLeftClick()).thenReturn(true);
-        BukkitScheduler scheduler = mock(BukkitScheduler.class);
+        // the plugin has no TaskGroup here: the delayed click work (PaddockPlugin.nextTick) runs inline
         try (var bukkit = mockStatic(Bukkit.class)) {
-            bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
-            when(scheduler.runTask(eq(plugin.host), any(Runnable.class))).thenAnswer(call -> {
-                ((Runnable) call.getArgument(1)).run();
-                return null;
-            });
             StableMenu.Clicks clicks = new StableMenu.Clicks(plugin, Vystorm.vystorm_core.compat.InventoryCompatInterface.DEFAULT);
             when(event.getSlot()).thenReturn(0);
             clicks.onClick(event);

@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -113,7 +112,7 @@ final class StableMenu implements InventoryHolder {
             if (!(event.getWhoClicked() instanceof Player player) || !event.isLeftClick() && !event.isRightClick()) return;
             int slot = event.getSlot();
             String id = menu.page.animalId(slot);
-            Bukkit.getScheduler().runTask(plugin.host, () -> {
+            PaddockPlugin.nextTick(plugin, player, () -> {
                 if (!player.isOnline() || inventories.top(player.getOpenInventory()) != menu.inventory) return;
                 if (id != null) plugin.summonId(player, id);
                 else if (slot == 46) plugin.openHub(player);

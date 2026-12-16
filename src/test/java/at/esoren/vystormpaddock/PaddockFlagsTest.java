@@ -147,6 +147,7 @@ class PaddockFlagsTest {
         at.setWorld(world);
         when(player.getVehicle()).thenReturn(mock(AbstractHorse.class));
         when(player.hasPermission("vystormpaddock.race")).thenReturn(true);
+        when(player.getUniqueId()).thenReturn(java.util.UUID.randomUUID()); // per-rider state is a concurrent map (Folia)
         var tracker = new RaceTracker(plugin, null, races);
         try (var server = mockStatic(Bukkit.class)) {
             server.when(Bukkit::getOnlinePlayers).thenReturn(List.of(player));

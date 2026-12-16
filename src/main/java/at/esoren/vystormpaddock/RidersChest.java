@@ -7,7 +7,6 @@ import Vystorm.vystorm_core.lang.Lang;
 import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -100,7 +99,7 @@ final class RidersChest implements InventoryHolder {
             if (event.getClickedInventory() != inventories.top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
             int slot = event.getSlot();
             boolean right = event.isRightClick();
-            Bukkit.getScheduler().runTask(plugin.host, () -> {
+            PaddockPlugin.nextTick(plugin, player, () -> {
                 if (!player.isOnline() || inventories.top(player.getOpenInventory()) != menu.inventory) return;
                 if (slot < menu.riders.size()) {
                     Riders.Rider rider = menu.riders.get(slot);

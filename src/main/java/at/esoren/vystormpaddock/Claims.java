@@ -17,7 +17,9 @@ import org.bukkit.plugin.Plugin;
 public final class Claims {
     private final NamespacedKey owner, ownerName, trusted, sire, dam, generation;
     private final NamespacedKey rideOnly;
-    private final java.util.Map<String, String> revoked = new java.util.HashMap<>();
+    /** Parent animal ids of foals born from 1.24 on (relatedness in /paddock compare). */
+    private NamespacedKey sireId, damId;
+    private final java.util.Map<String, String> revoked = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
     private boolean revocationsReadable = true;
     private java.nio.file.Path revocationsFile;
 
@@ -95,6 +97,8 @@ public final class Claims {
         rideOnly = new NamespacedKey(plugin, "riding_only");
         trusted = new NamespacedKey(plugin, "trusted");
         sire = new NamespacedKey(plugin, "sire");
+        sireId = new NamespacedKey(plugin, "sire_id");
+        damId = new NamespacedKey(plugin, "dam_id");
         dam = new NamespacedKey(plugin, "dam");
         generation = new NamespacedKey(plugin, "generation");
     }
@@ -192,6 +196,25 @@ public final class Claims {
         data.set(sire, PersistentDataType.STRING, sireName);
         data.set(dam, PersistentDataType.STRING, damName);
         data.set(generation, PersistentDataType.INTEGER, parentGeneration + 1);
+    }
+
+    /** Remembers the parents' entity ids as well (foals born from 1.24 on). */
+    public void parentIds(Entity child, UUID sireUuid, UUID damUuid) {
+        PersistentDataContainer data = child.getPersistentDataContainer();
+        if (sireUuid != null) data.set(sireId, PersistentDataType.STRING, sireUuid.toString());
+        if (damUuid != null) data.set(damId, PersistentDataType.STRING, damUuid.toString());
+    }
+
+    /** The known parent ids (0 to 2). */
+    public Set<UUID> parentIds(Entity entity) {
+        PersistentDataContainer data = entity.getPersistentDataContainer();
+        Set<UUID> out = new LinkedHashSet<>();
+        for (NamespacedKey key : new NamespacedKey[]{sireId, damId}) {
+            String raw = data.get(key, PersistentDataType.STRING);
+            if (raw == null) continue;
+            try { out.add(UUID.fromString(raw)); } catch (IllegalArgumentException ignored) { }
+        }
+        return out;
     }
 
     public String[] parents(Entity entity) {

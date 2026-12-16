@@ -15,7 +15,7 @@ final class RaceBets {
 
     static final class Book {
         final UUID rider; final String riderName; final String course;
-        final List<Bet> bets = new ArrayList<>();
+        final List<Bet> bets = new java.util.concurrent.CopyOnWriteArrayList<>();
         boolean locked;
         /** Best time to beat in millis; -1 = finishing is enough. */
         long target = -1;
@@ -31,7 +31,7 @@ final class RaceBets {
         double odds(Side side, double cut) { double s = pool(side); return s <= 0 ? 0 : oneSided() ? 1 : pool() * (1 - cut) / s; }
     }
 
-    private final Map<UUID, Book> books = new HashMap<>();
+    private final Map<UUID, Book> books = new java.util.concurrent.ConcurrentHashMap<>();
 
     Book book(UUID rider) { return books.get(rider); }
     Collection<Book> books() { return List.copyOf(books.values()); }

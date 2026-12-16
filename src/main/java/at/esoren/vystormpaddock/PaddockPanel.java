@@ -45,8 +45,8 @@ final class PaddockPanel {
     private final java.util.function.Function<Player, State> initialState;
     private final Source source;
     private final Actions actions;
-    private final Map<UUID, String> selected = new HashMap<>();
-    private final Map<UUID, State> states = new HashMap<>();
+    private final Map<UUID, String> selected = java.util.Collections.synchronizedMap(new HashMap<>());
+    private final Map<UUID, State> states = java.util.Collections.synchronizedMap(new HashMap<>());
     private final Changes changes = new Changes() {
         public void select(Player player, String id) { selected.put(player.getUniqueId(), id); }
         public void state(Player player, State state) {

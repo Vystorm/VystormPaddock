@@ -14,7 +14,7 @@ final class TradeOffers {
         }
     }
 
-    private final Map<UUID, Offer> byBuyer = new HashMap<>();
+    private final Map<UUID, Offer> byBuyer = new java.util.concurrent.ConcurrentHashMap<>();
 
     void put(Offer offer) { byBuyer.put(offer.buyer(), offer); }
 

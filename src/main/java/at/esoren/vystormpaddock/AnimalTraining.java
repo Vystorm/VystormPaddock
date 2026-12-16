@@ -18,7 +18,7 @@ final class AnimalTraining implements Listener {
     private static final UUID JUMP = UUID.nameUUIDFromBytes("vystormpaddock:training_jump".getBytes(StandardCharsets.UTF_8));
     private final PaddockPlugin plugin;
     private final CompatInterface compat;
-    private final Map<UUID, Session> sessions = new HashMap<>();
+    private final Map<UUID, Session> sessions = new java.util.concurrent.ConcurrentHashMap<>();
     private boolean enabled;
     private int levels, jumpTarget;
     private long rideTarget, cooldown;
@@ -155,25 +155,32 @@ final class AnimalTraining implements Listener {
         }
     }
     void tick(long now) {
+        // called from the global race clock: each rider (and the animal under him) is sampled on his own thread (Folia)
         for (var entry : List.copyOf(sessions.entrySet())) {
             Player player = Bukkit.getPlayer(entry.getKey());
             Session session = entry.getValue();
-            AbstractHorse horse = session.animal;
-            if (player == null || !player.isOnline() || player.getVehicle() != horse || !horse.isValid() || horse.isDead() || !may(player, horse) || now - session.started > 600000) {
+            if (player == null || !PaddockPlugin.onThread(plugin, player, () -> step(entry.getKey(), player, session, now)))
                 end(entry.getKey(), now - session.started > 600000 ? "training-timeout" : "training-stopped");
-                continue;
-            }
-            if (!plugin.flags().allowed(PaddockFlags.Key.HORSE_TRAINING, player, player.getLocation())) {
-                end(entry.getKey(), "training-boundary");
-                continue;
-            }
-            try {
-                sample(player, session, now);
-            } catch (RuntimeException failure) {
-                sessions.remove(entry.getKey());
-                plugin.lang().send(player, "training-unavailable");
-                plugin.getLogger().warning("Training stopped; animal data retained: " + failure.getMessage());
-            }
+        }
+    }
+
+    private void step(UUID id, Player player, Session session, long now) {
+        if (sessions.get(id) != session) return;
+        AbstractHorse horse = session.animal;
+        if (!player.isOnline() || player.getVehicle() != horse || !horse.isValid() || horse.isDead() || !may(player, horse) || now - session.started > 600000) {
+            end(id, now - session.started > 600000 ? "training-timeout" : "training-stopped");
+            return;
+        }
+        if (!plugin.flags().allowed(PaddockFlags.Key.HORSE_TRAINING, player, player.getLocation())) {
+            end(id, "training-boundary");
+            return;
+        }
+        try {
+            sample(player, session, now);
+        } catch (RuntimeException failure) {
+            sessions.remove(id);
+            plugin.lang().send(player, "training-unavailable");
+            plugin.getLogger().warning("Training stopped; animal data retained: " + failure.getMessage());
         }
     }
     private void sample(Player player, Session session, long now) {

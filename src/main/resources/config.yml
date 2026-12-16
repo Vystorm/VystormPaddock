@@ -58,6 +58,8 @@ call-across-worlds: false
 # /paddock call and the call button of the herd book. Off: they are switched off.
 call:
   enabled: true
+  # Blowing a goat horn calls the animal you last rode, like /paddock call (same cooldown and worlds).
+  horn: true
 
 # /paddock info and /paddock compare. Off: both are switched off.
 info:

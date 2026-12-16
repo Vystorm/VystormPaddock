@@ -81,8 +81,35 @@ public final class PaddockPlugin implements Listener {
     private long stableRestMillis = 600_000;
     private double reach = 6;
     private Set<String> disabledWorlds = Set.of(), callDisabledWorlds = Set.of(), trainingDisabledWorlds = Set.of();
-    private final Map<UUID, Long> lastSummon = new HashMap<>();
-    private final Map<UUID, Long> lastWarning = new HashMap<>();
+    private final Map<UUID, Long> lastSummon = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastWarning = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Plugin-wide tasks (menu clicks one tick later, animal calls); on Folia on the thread of the player or animal. */
+    private Vystorm.vystorm_core.schedule.TaskGroup tasks;
+
+    Vystorm.vystorm_core.schedule.TaskGroup tasks() { return tasks; }
+
+    /**
+     * Runs work on the thread of an entity (a player or animal): inline when that thread is the current one, else
+     * as soon as it is (Folia). False if the entity is gone. Without tasks (tests that build the plugin by hand) inline.
+     */
+    static boolean onThread(PaddockPlugin plugin, Entity entity, Runnable work) {
+        var group = plugin == null ? null : plugin.tasks;
+        if (group == null) { work.run(); return true; }
+        return group.runFor(entity, work);
+    }
+
+    /** Runs work one tick later on the player's thread (menu clicks close the menu first); inline without tasks. */
+    static void nextTick(PaddockPlugin plugin, Player player, Runnable work) {
+        var group = plugin == null ? null : plugin.tasks;
+        if (group == null) { work.run(); return; }
+        group.entity(player, work);
+    }
+
+    /** Teleports through Core (asynchronous on Folia); a plain teleport without Core (tests). */
+    private java.util.concurrent.CompletableFuture<Boolean> teleport(Entity entity, Location at) {
+        if (core == null) return java.util.concurrent.CompletableFuture.completedFuture(entity.teleport(at));
+        return core.compat().platform().teleportAsync(entity, at, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+    }
     private static final org.bukkit.NamespacedKey LAST_RIDDEN = new org.bukkit.NamespacedKey("vystormpaddock", "last_ridden");
     private boolean mountOnSummon = true, callAcrossWorlds = false, claimFoals = true;
     /** Minimum Vystorm Core: placeholders through api.placeholders(). */
@@ -117,6 +144,7 @@ public final class PaddockPlugin implements Listener {
 
     public void onEnable() {
         core = CoreApi.api().orElseThrow();
+        tasks = core.tasks().of(host, "paddock");
 
         core.admin().updates().spigot(host, 140050);
         host.saveDefaultConfig();
@@ -297,13 +325,16 @@ public final class PaddockPlugin implements Listener {
         if (panels != null) { panels.close(); panels = null; }
         betsRefundAll();
         if (herdBook != null) {
-            // where the animals stand right now, so the herd book is current after a restart
-            for (org.bukkit.World world : Bukkit.getWorlds())
-                for (AbstractHorse horse : world.getEntitiesByClass(AbstractHorse.class)) herdBook.seen(horse);
+            // where the animals stand right now, so the herd book is current after a restart; on Folia a scan over all
+            // worlds is not allowed from here, the chunk unloads at shutdown report the animals (EntitiesUnloadEvent)
+            if (core == null || !core.tasks().regionThreaded())
+                for (org.bukkit.World world : Bukkit.getWorlds())
+                    for (AbstractHorse horse : world.getEntitiesByClass(AbstractHorse.class)) herdBook.seen(horse);
             herdBook.stop();
         }
         if (raceTracker != null) raceTracker.stop();
         if (training != null) training.close();
+        if (tasks != null) { tasks.close(); tasks = null; }
     }
 
     /** Stable, herd book and races in the Vystorm Core main menu (/vmenu): panels, or chest menu entries if the panels cannot be registered. */
@@ -371,6 +402,28 @@ public final class PaddockPlugin implements Listener {
         stages.handle(host, EntityDeathEvent.class, EventStage.OBSERVE, true, this::onDeath);
         stages.handle(host, PlayerTeleportEvent.class, EventStage.OBSERVE, training::teleported);
         stages.handle(host, PlayerTeleportEvent.class, EventStage.OBSERVE, raceTracker::onTeleport);
+        // Air clicks arrive cancelled; the horn call only reacts when the horn itself may be used.
+        stages.handle(host, org.bukkit.event.player.PlayerInteractEvent.class, EventStage.OBSERVE, true, this::onHorn);
+    }
+
+    /**
+     * Blowing a goat horn calls the animal you last rode, like {@code /paddock call} (1.24): the horn sounds as usual and
+     * the animal comes. Silent when the player never rode an own animal, rides right now or the horn is cooling down.
+     */
+    void onHorn(org.bukkit.event.player.PlayerInteractEvent event) {
+        if (!hornCall(event.getAction(), event.getItem() == null ? null : event.getItem().getType(),
+                event.useItemInHand() != org.bukkit.event.Event.Result.DENY)) return;
+        Player player = event.getPlayer();
+        if (player.isInsideVehicle() || player.hasCooldown(org.bukkit.Material.GOAT_HORN)) return;
+        if (!on(Feature.CLAIMS) || !on(Feature.CALL) || !on(Feature.CALL_HORN) || !player.hasPermission("vystormpaddock.use")) return;
+        if (player.getPersistentDataContainer().get(LAST_RIDDEN, org.bukkit.persistence.PersistentDataType.STRING) == null) return;
+        call(player);
+    }
+
+    /** A right-click with a goat horn that the game will play. */
+    static boolean hornCall(org.bukkit.event.block.Action action, org.bukkit.Material item, boolean itemUsable) {
+        return itemUsable && item == org.bukkit.Material.GOAT_HORN
+                && (action == org.bukkit.event.block.Action.RIGHT_CLICK_AIR || action == org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK);
     }
 
     private static Player playerBehind(Entity damager) {
@@ -575,7 +628,10 @@ public final class PaddockPlugin implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreed(org.bukkit.event.entity.EntityBreedEvent event) {
         if (!(event.getEntity() instanceof AbstractHorse foal) || !(event.getFather() instanceof AbstractHorse sire) || !(event.getMother() instanceof AbstractHorse dam)) return;
-        if (on(Feature.BREEDING)) claims.pedigree(foal, name(sire), name(dam), Math.max(claims.generation(sire), claims.generation(dam)));
+        if (on(Feature.BREEDING)) {
+            claims.pedigree(foal, name(sire), name(dam), Math.max(claims.generation(sire), claims.generation(dam)));
+            claims.parentIds(foal, sire.getUniqueId(), dam.getUniqueId());
+        }
         if (!claimFoals || !(event.getBreeder() instanceof Player breeder) || petsHandle(foal)) return;
         if (breeder.getUniqueId().equals(claims.owner(sire)) && breeder.getUniqueId().equals(claims.owner(dam))) {
             if (!flags().allowed(Key.CLAIM_FOALS, foal.getLocation())) return;
@@ -632,28 +688,43 @@ public final class PaddockPlugin implements Listener {
             return;
         }
         if (!horse.getPassengers().isEmpty()) { lang.send(player, "mount-occupied"); return; }
+        // the landing is searched next to the player (his thread); the animal itself is handled on its own thread,
+        // which on Folia may be another region: the teleport then runs asynchronously through Core
         Location at = landing(player.getLocation(), horse, false);
         if (at == null) { lang.send(player, "no-landing"); return; }
+        if (!onThread(this, horse, () -> moveCalledAnimal(player, horse, at, now))) lang.send(player, "call-not-found");
+    }
+
+    /** Runs on the animal's thread: moves it to the landing found next to the player. */
+    private void moveCalledAnimal(Player player, AbstractHorse horse, Location at, long now) {
+        if (!horse.getPassengers().isEmpty()) { lang.send(player, "mount-occupied"); return; }
         Entity leash = horse.isLeashed() ? horse.getLeashHolder() : null;
-        if (!horse.teleport(at)) {
-            if (leash != null && !horse.isLeashed()) horse.setLeashHolder(leash);
-            lang.send(player, "failed");
-            return;
-        }
-        if (horse.isLeashed()) horse.setLeashHolder(null);
-        player.getWorld().playSound(player.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_0, 0.8f, 1.4f);
-        lastSummon.put(player.getUniqueId(), now);
-        herdBook.seen(horse);
-        lang.send(player, "called", "name", name(player, horse));
+        teleport(horse, at).whenComplete((moved, failure) -> onThread(this, horse, () -> {
+                    if (failure != null || !Boolean.TRUE.equals(moved)) {
+                        if (leash != null && !horse.isLeashed()) horse.setLeashHolder(leash);
+                        lang.send(player, "failed");
+                        return;
+                    }
+                    if (horse.isLeashed()) horse.setLeashHolder(null);
+                    onThread(this, player, () -> player.getWorld().playSound(player.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_0, 0.8f, 1.4f));
+                    lastSummon.put(player.getUniqueId(), now);
+                    herdBook.seen(horse);
+                    lang.send(player, "called", "name", name(player, horse));
+                }));
     }
 
     /** Search loaded blocks close to the rider, checking the full footprint and headroom. */
     static Location landing(Location origin, Entity mount, boolean ridden) {
+        return landing(origin, mount.getWidth(), mount.getHeight(), ridden, mount);
+    }
+
+    /** The same for an animal of {@code width} x {@code height}; {@code mount} itself never blocks the spot. */
+    static Location landing(Location origin, double width, double mountHeight, boolean ridden, Entity mount) {
         org.bukkit.World world = origin.getWorld();
         double yaw = Math.toRadians(origin.getYaw());
         int frontX = (int) Math.round(-2 * Math.sin(yaw)), frontZ = (int) Math.round(2 * Math.cos(yaw));
-        double half = Math.max(0.5, mount.getWidth() / 2);
-        int height = Math.max(1, (int) Math.ceil(mount.getHeight() + (ridden ? 1.8 : 0)));
+        double half = Math.max(0.5, width / 2);
+        int height = Math.max(1, (int) Math.ceil(mountHeight + (ridden ? 1.8 : 0)));
         for (int ring = 0; ring <= 3; ring++) for (int dx = -ring; dx <= ring; dx++) for (int dz = -ring; dz <= ring; dz++) {
             if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
             double x = origin.getBlockX() + frontX + dx + 0.5, z = origin.getBlockZ() + frontZ + dz + 0.5;
@@ -677,6 +748,46 @@ public final class PaddockPlugin implements Listener {
             }
         }
         return null;
+    }
+
+    /** Fallback size when no fresh animal of the kind can be made: large enough for every rideable animal (camel). */
+    static final double[] LARGEST_MOUNT = {1.7, 2.4};
+
+    /**
+     * Width and height of an animal of {@code detached}'s kind, from a fresh one made at {@code origin} (never added
+     * to the world): for a detached animal whose own state is not readable on this thread (Folia).
+     */
+    static double[] sizeOf(Location origin, Entity detached) {
+        try {
+            Class<? extends Entity> kind = detached.getType().getEntityClass();
+            Entity probe = kind == null ? null : origin.getWorld().createEntity(origin, kind);
+            if (probe != null) return new double[]{probe.getWidth(), probe.getHeight()};
+        } catch (RuntimeException unknown) {
+            // falls back to the largest mount below
+        }
+        return LARGEST_MOUNT.clone();
+    }
+
+    /**
+     * Adds a detached animal that is not readable on this thread (Folia, stabled in another region) at {@code at}.
+     * Core 0.88.0's spawnAt first asks the animal whether it is in a world, which Folia refuses there; the server's
+     * own {@code Entity#spawnAt} (Paper, so every Folia server) moves it to {@code at} without reading it first.
+     * Called by reflection: the method does not exist on Spigot, where this path is never taken.
+     */
+    static boolean spawnDetached(Entity entity, Location at) {
+        if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return false;
+        try {
+            return (boolean) Entity.class.getMethod("spawnAt", Location.class).invoke(entity, at);
+        } catch (java.lang.reflect.InvocationTargetException failure) {
+            if (failure.getCause() instanceof RuntimeException runtime) throw runtime;
+            throw new IllegalStateException("spawnAt failed", failure.getCause());
+        } catch (ReflectiveOperationException missing) {
+            throw new IllegalStateException("This server cannot add a detached entity (Entity#spawnAt missing)", missing);
+        }
+    }
+
+    private static boolean saddled(Entity entity) {
+        return entity instanceof AbstractHorse horse && horse.getInventory().getSaddle() != null;
     }
 
     void openHub(Player player) {
@@ -1023,7 +1134,7 @@ public final class PaddockPlugin implements Listener {
     }
 
     /** Writes every settled bet to data/bet-log.csv and tells admins online about bets that look arranged. Nothing is blocked. */
-    private void logBets(RaceBets.Book book, long millis, RaceBets.Side winner, Map<UUID, Double> pay) {
+    private synchronized void logBets(RaceBets.Book book, long millis, RaceBets.Side winner, Map<UUID, Double> pay) {
         if (!getConfig().getBoolean(Feature.BET_LOG.path, true)) return;
         long now = System.currentTimeMillis();
         StringBuilder lines = new StringBuilder();
@@ -1089,7 +1200,8 @@ public final class PaddockPlugin implements Listener {
 
     private boolean paying;
 
-    void retryPayments(boolean remind) {
+    // synchronized: payouts may start on several riders' threads at once (Folia)
+    synchronized void retryPayments(boolean remind) {
         if (paying || payments == null || payments.entries().isEmpty()) return;
         paying = true;
         try {
@@ -1434,9 +1546,9 @@ public final class PaddockPlugin implements Listener {
     }
 
     /** The horse a player's trusted riders menu was last opened for (the chest of a Core before 0.71.0 gets no argument). */
-    private final Map<UUID, String> riderTargets = new HashMap<>();
+    private final Map<UUID, String> riderTargets = new java.util.concurrent.ConcurrentHashMap<>();
 
-    final Map<UUID, Integer> riderPages = new HashMap<>();
+    final Map<UUID, Integer> riderPages = new java.util.concurrent.ConcurrentHashMap<>();
 
     String riderTarget(Player player) { return riderTargets.getOrDefault(player.getUniqueId(), ""); }
 
@@ -1477,7 +1589,10 @@ public final class PaddockPlugin implements Listener {
 
     API core() { return core; }
 
-    void compare(Player player) { if (off(player, Feature.INFO)) return; HorseComparison.show(core.compat(), player, lang, (int) Math.ceil(reach)); }
+    void compare(Player player) {
+        if (off(player, Feature.INFO)) return;
+        HorseComparison.show(core.compat(), player, lang, (int) Math.ceil(reach), on(Feature.BREEDING) ? claims : null);
+    }
 
     void info(Player player) {
         if (off(player, Feature.INFO)) return;
@@ -1614,11 +1729,25 @@ public final class PaddockPlugin implements Listener {
             }
             // Reject incompatible entity data before removing the stored animal (e.g. after a server downgrade).
             Entity entity = core.compat().storage().deserializeEntity(chosen.data(), player.getWorld());
-            boolean ride = mountOnSummon && entity instanceof AbstractHorse summoned && summoned.getInventory().getSaddle() != null;
-            Location at = landing(player.getLocation(), entity, ride);
+            // Folia: the detached animal still stands where it was stabled, maybe in another region, so its state can
+            // only be read once it is spawned here. Until then a fresh animal of its kind gives the size, and the
+            // saddle is checked after the spawn. Elsewhere (Paper, Spigot) the entity is always readable here.
+            boolean readable = core.tasks().owns(entity);
+            boolean ride = mountOnSummon && entity instanceof AbstractHorse && (!readable || saddled(entity));
+            Location at;
+            if (readable) at = landing(player.getLocation(), entity, ride);
+            else {
+                double[] size = sizeOf(player.getLocation(), entity);
+                at = landing(player.getLocation(), size[0], size[1], ride, entity);
+                // an unsaddled animal does not need the rider's headroom: try again without it, mount only with room
+                if (at == null && ride) { at = landing(player.getLocation(), size[0], size[1], false, entity); ride = false; }
+            }
             if (at == null) { lang.send(player, "no-landing"); return; }
+            Location spawnAt = at;
             if (!stable.release(player.getUniqueId(), animals, chosen,
-                    () -> core.compat().storage().spawnAt(entity, at), entity::isInWorld)) {
+                    () -> readable ? core.compat().storage().spawnAt(entity, spawnAt) : spawnDetached(entity, spawnAt),
+                    // not owned here (Folia) means it never moved to the landing spot: it is not in the world
+                    () -> core.tasks().owns(entity) && entity.isInWorld())) {
                 lang.send(player, "failed");
                 return;
             }
@@ -1626,6 +1755,7 @@ public final class PaddockPlugin implements Listener {
             lastSummon.put(player.getUniqueId(), now);
             at.getWorld().playSound(at, Sound.ENTITY_HORSE_AMBIENT, 1f, 1f);
             if (entity instanceof AbstractHorse back) herdBook.seen(back);
+            if (ride && !readable) ride = saddled(entity); // spawned here: its state is readable now
             if (ride) entity.addPassenger(player);
             at.getWorld().spawnParticle(org.bukkit.Particle.CLOUD, at.clone().add(0, 0.8, 0), 12, 0.4, 0.4, 0.4, 0.02);
             double healed = 0;

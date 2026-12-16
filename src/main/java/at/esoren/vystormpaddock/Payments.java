@@ -20,7 +20,8 @@ final class Payments {
 
     private final Path file;
     private final AtomicFilesInterface files;
-    private Map<UUID, Entry> entries = Map.of();
+    // bets of riders in different regions are written from their own threads (Folia): one change at a time
+    private volatile Map<UUID, Entry> entries = Map.of();
 
     Payments(Path file, AtomicFilesInterface files) throws IOException {
         this.file = file;
@@ -44,7 +45,7 @@ final class Payments {
 
     Map<UUID, Entry> entries() { return Map.copyOf(entries); }
 
-    UUID prepare(UUID player, UUID rider, String course, double stake, String provider) throws IOException {
+    synchronized UUID prepare(UUID player, UUID rider, String course, double stake, String provider) throws IOException {
         UUID id = UUID.randomUUID();
         var next = new LinkedHashMap<>(entries);
         next.put(id, new Entry(player, rider, course, stake, stake, provider, State.REVIEW, "bet.returned", "withdraw stake or price", System.currentTimeMillis()));
@@ -52,7 +53,7 @@ final class Payments {
         return id;
     }
 
-    void review(UUID id, String operation) throws IOException {
+    synchronized void review(UUID id, String operation) throws IOException {
         var next = new LinkedHashMap<>(entries);
         Entry row = entries.get(id);
         next.put(id, new Entry(row.player, row.rider, row.course, row.stake, row.amount, row.provider,
@@ -60,14 +61,14 @@ final class Payments {
         write(next);
     }
 
-    void state(UUID id, State state) throws IOException {
+    synchronized void state(UUID id, State state) throws IOException {
         var next = new LinkedHashMap<>(entries);
         Entry row = entries.get(id);
         next.put(id, row.change(state, row.amount, row.receipt));
         write(next);
     }
 
-    void tradeRefund(UUID id) throws IOException {
+    synchronized void tradeRefund(UUID id) throws IOException {
         var next = new LinkedHashMap<>(entries);
         Entry row = entries.get(id);
         next.put(id, row.change(State.DUE, row.stake, "trade-refunded"));
@@ -76,20 +77,20 @@ final class Payments {
 
     void held(UUID id) throws IOException { state(id, State.HELD); }
 
-    void remove(UUID id) throws IOException {
+    synchronized void remove(UUID id) throws IOException {
         var next = new LinkedHashMap<>(entries);
         next.remove(id);
         write(next);
     }
 
-    void recover() throws IOException {
+    synchronized void recover() throws IOException {
         if (entries.values().stream().noneMatch(row -> row.state == State.HELD)) return;
         var next = new LinkedHashMap<>(entries);
         next.replaceAll((id, row) -> row.state == State.HELD ? row.change(State.DUE, row.stake, "bet.returned") : row);
         write(next);
     }
 
-    void settle(UUID rider, String course, Map<UUID, Double> payouts, String receipt) throws IOException {
+    synchronized void settle(UUID rider, String course, Map<UUID, Double> payouts, String receipt) throws IOException {
         var next = new LinkedHashMap<>(entries);
         next.replaceAll((id, row) -> {
             if (row.state != State.HELD || !row.rider.equals(rider) || !row.course.equals(course)) return row;

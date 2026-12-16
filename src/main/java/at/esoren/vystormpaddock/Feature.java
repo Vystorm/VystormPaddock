@@ -27,6 +27,8 @@ enum Feature {
     INFO("info.enabled", true),
     DEATH_NOTICES("death-notices.enabled", true),
     CALL("call.enabled", true),
+    /** Blowing a goat horn calls the animal you last rode (1.24). */
+    CALL_HORN("call.horn", true),
     /** Older key that keeps its name; declared as a feature. Off by default. */
     CALL_ACROSS_WORLDS("call-across-worlds", false),
     RENAME("rename.enabled", true),
