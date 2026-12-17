@@ -22,8 +22,13 @@ final class Riders {
     /** A trusted rider as the menu lists it. */
     record Rider(UUID id, String name) {}
 
-    /** {@code loaded}: the horse is loaded and the player may manage it; only then {@code riders} is filled. */
-    record View(String horseId, String horse, boolean loaded, List<Rider> riders) {}
+    /**
+     * {@code own}: not somebody else's horse that staff manage, so "every animal of mine" may be offered next to it.
+     * {@code loaded}: the horse is loaded and the player may manage it; only then {@code riders} is filled.
+     */
+    record View(String horseId, String horse, boolean loaded, List<Rider> riders, boolean own) {
+        View(String horseId, String horse, boolean loaded, List<Rider> riders) { this(horseId, horse, loaded, riders, true); }
+    }
 
     static View view(PaddockPlugin plugin, Player player, String horseId) {
         AbstractHorse horse = plugin.ownedHorse(player, horseId);
@@ -34,7 +39,7 @@ final class Riders {
             riders.add(new Rider(id, name == null ? id.toString().substring(0, 8) : name));
         }
         riders.sort(Comparator.comparing(r -> r.name().toLowerCase(Locale.ROOT)));
-        return new View(horseId, PaddockPlugin.name(horse), true, List.copyOf(riders));
+        return new View(horseId, AnimalFacts.name(horse), true, List.copyOf(riders), player.getUniqueId().equals(plugin.claims().owner(horse)));
     }
 
     /** The herd book's name of an animal that is not loaded, else "?". */
@@ -55,14 +60,14 @@ final class Riders {
     }
 
     /** "Trust a player" with a chosen player (picker): the checks of the command, then its answer. */
-    static PaddockPlugin.Msg add(PaddockPlugin plugin, Player player, String horseId, UUID other, String name) {
+    static Msg add(PaddockPlugin plugin, Player player, String horseId, UUID other, String name) {
         AbstractHorse horse = checked(plugin, player, horseId);
         if (horse == null) return refusal(plugin, player);
         return plugin.trustMsg(horse, other, name, true);
     }
 
     /** Remove one rider: the checks of {@code /paddock untrust}, then its answer. */
-    static PaddockPlugin.Msg remove(PaddockPlugin plugin, Player player, String horseId, Rider rider) {
+    static Msg remove(PaddockPlugin plugin, Player player, String horseId, Rider rider) {
         AbstractHorse horse = checked(plugin, player, horseId);
         if (horse == null) return refusal(plugin, player);
         return plugin.trustMsg(horse, rider.id(), rider.name(), false);
@@ -72,9 +77,9 @@ final class Riders {
         return plugin.ridersAllowed(player) ? plugin.ownedHorse(player, horseId) : null;
     }
 
-    private static PaddockPlugin.Msg refusal(PaddockPlugin plugin, Player player) {
-        if (!PaddockPlugin.enabled(plugin, Feature.TRUST)) return new PaddockPlugin.Msg(false, "feature-off");
-        if (!player.hasPermission("vystormpaddock.use")) return new PaddockPlugin.Msg(false, "denied");
-        return new PaddockPlugin.Msg(false, "riders-not-loaded");
+    private static Msg refusal(PaddockPlugin plugin, Player player) {
+        if (!PaddockPlugin.enabled(plugin, Feature.TRUST)) return new Msg(false, "feature-off");
+        if (!player.hasPermission("vystormpaddock.use")) return new Msg(false, "denied");
+        return new Msg(false, "riders-not-loaded");
     }
 }

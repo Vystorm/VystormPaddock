@@ -6,7 +6,7 @@ import java.util.Comparator;
 
 /** A filtered snapshot; menu slots refer to IDs, never to a later list's positions. */
 record StablePage(List<Stable.Stored> animals, String search, int number, int pages, int matches, Sort sort) {
-    static final int SIZE = 45;
+    static final int SIZE = 36;
 
     private static final org.bukkit.NamespacedKey SORT = new org.bukkit.NamespacedKey("vystormpaddock", "stable_sort");
     static Sort preferred(org.bukkit.entity.Player player) {

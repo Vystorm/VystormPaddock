@@ -1,3 +1,15 @@
+## 1.25.0 — 2026-12-17
+
+- Everyday actions are in the menus now, nobody has to type them. Look at an animal (or ride it), open `/paddock` and choose "Manage": claim it, rename it, trusted riders, sell or give it away, release it, and its owner, health, speed and jump. The stable menu also shows an offer you got (accept or decline) and calls your last mount. The herd book can stop the way-finder, the race menu joins and stops a race and switches bet invitations and record messages, and "Trusted riders" can remove a player from all your animals at once.
+- Help and tab completion show players 1 command instead of 21: `/paddock`. All old commands keep working with the same permissions, also for command blocks and scripts. Admins still see `course` and `reload`. If the stable menu is switched off, the commands are listed as before.
+- All of this works with and without the resource pack. While you ride, the menus open as chest menus at once, without the "Get off your mount first" line.
+- The stable chest menu shows 36 animals per page (was 45) to make room for the new buttons.
+- Fixed: `/paddock compare` often said "Look at another horse" although you were looking at one.
+- Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormPaddock` or in the setup wizard (`/vadmin setup VystormPaddock`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.
+- Members of a Vystorm Estates plot or a Vystorm Protect area may ride and use the animals the owner of that area keeps there, without `/paddock trust`. It ends at the border and as soon as someone is removed from the area. Switch `region-members.enabled` (default on; needs Vystorm Core 0.88.2).
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.24.0 — 2026-12-16
 
 - Runs on Folia: herd tracking, races, training and calling an animal work there too.

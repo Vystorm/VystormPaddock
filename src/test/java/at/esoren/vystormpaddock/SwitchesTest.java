@@ -92,9 +92,9 @@ class SwitchesTest {
     }
 
     @Test void givenStableRestOff_whenTheHealingTimeIsRead_thenThereIsNone() {
-        assertEquals(600_000L, PaddockPlugin.restMillis(10, true));
-        assertEquals(0L, PaddockPlugin.restMillis(10, false));
-        assertEquals(10.0, PaddockPlugin.restedHealth(10, 20, 3_600_000, PaddockPlugin.restMillis(10, false)));
+        assertEquals(600_000L, HorseMath.restMillis(10, true));
+        assertEquals(0L, HorseMath.restMillis(10, false));
+        assertEquals(10.0, HorseMath.restedHealth(10, 20, 3_600_000, HorseMath.restMillis(10, false)));
     }
 
     // ------------------------------------------------------------------ fixture
@@ -211,7 +211,7 @@ class SwitchesTest {
 
     @Test void givenSwitchesOff_whenTheCommandTreeIsBuilt_thenTheirSubcommandsAreHidden() throws Exception {
         PaddockPlugin paddock = plugin();
-        CommandSpec tree = PaddockPlugin.commandSpec(paddock);
+        CommandSpec tree = PaddockCommands.commandSpec(paddock);
         assertTrue(tree.children().values().stream().noneMatch(CommandSpec::hidden));
         assertTrue(tree.children().values().stream().allMatch(sub -> sub.visibleTo(null)));
         // the same built tree follows the switch: no second registration needed
@@ -288,7 +288,7 @@ class SwitchesTest {
 
     @Test void givenOnlyTheNeededSwitchOff_whenTheCommandTreeIsBuilt_thenCourseAndStableStayListedToNameIt() throws Exception {
         PaddockPlugin paddock = plugin(Feature.RACES, Feature.STABLE);
-        CommandSpec tree = PaddockPlugin.commandSpec(paddock);
+        CommandSpec tree = PaddockCommands.commandSpec(paddock);
         assertTrue(tree.children().get("course").visibleTo(null));
         assertTrue(tree.children().get("stable").visibleTo(null));
         assertFalse(tree.children().get("race").visibleTo(null));

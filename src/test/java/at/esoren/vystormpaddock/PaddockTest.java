@@ -84,14 +84,14 @@ class PaddockTest {
 
     @Test
     void deathNoticeUsesBlockCoordinates() {
-        assertEquals("10 64 -4", PaddockPlugin.coords(new org.bukkit.Location(null, 10.7, 64.2, -3.5)));
+        assertEquals("10 64 -4", AnimalFacts.coords(new org.bukkit.Location(null, 10.7, 64.2, -3.5)));
     }
 
     @Test
     void breedingScoreSpansZeroToHundred() {
-        assertEquals(0, PaddockPlugin.rating(0.1125, 0.4, 15));
-        assertEquals(100, PaddockPlugin.rating(0.3375, 1.0, 30));
-        assertEquals(50, PaddockPlugin.rating(0.225, 0.7, 22.5));
+        assertEquals(0, HorseMath.rating(0.1125, 0.4, 15));
+        assertEquals(100, HorseMath.rating(0.3375, 1.0, 30));
+        assertEquals(50, HorseMath.rating(0.225, 0.7, 22.5));
     }
 
     @Test
@@ -101,8 +101,8 @@ class PaddockTest {
 
     @Test
     void horseStatsFormulas() {
-        assertEquals(9.49, PaddockPlugin.blocksPerSecond(0.225), 0.01);
-        assertEquals(1.09, PaddockPlugin.jumpHeight(0.4), 0.05);
-        assertEquals(5.3, PaddockPlugin.jumpHeight(1.0), 0.1);
+        assertEquals(9.49, HorseMath.blocksPerSecond(0.225), 0.01);
+        assertEquals(1.09, HorseMath.jumpHeight(0.4), 0.05);
+        assertEquals(5.3, HorseMath.jumpHeight(1.0), 0.1);
     }
 }

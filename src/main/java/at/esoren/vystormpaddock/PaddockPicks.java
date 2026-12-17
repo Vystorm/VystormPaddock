@@ -6,6 +6,7 @@ import Vystorm.vystorm_core.panel.Result;
 import Vystorm.vystorm_core.picker.PickReturn;
 import Vystorm.vystorm_core.picker.PickedPlayer;
 import Vystorm.vystorm_core.picker.PlayerPick;
+import Vystorm.vystorm_core.picker.PlayerSource;
 import java.util.Set;
 import java.util.UUID;
 import org.bukkit.entity.Player;
@@ -35,6 +36,34 @@ final class PaddockPicks {
         plugin.core().gui().pickers().players(plugin.host, player, pick(plugin, player, horseId), PickReturn.panel(plugin.host, RidersMenu.PANEL, horseId));
     }
 
+    /** "Remove from all my animals": a player, then Core's question, then back to the riders of this horse. */
+    static void pickRevoke(PaddockPlugin plugin, Player player, String horseId) {
+        var lang = plugin.lang();
+        PickedPlayer[] chosen = new PickedPlayer[1];
+        plugin.core().gui().pickers().players(plugin.host, player, PlayerPick.builder(lang.ref("riders-everywhere"))
+                .subtitle(lang.ref("riders-everywhere-hint")).includeSelf(false).single().onPick((who, picks) -> {
+                    if (!picks.chosen().isEmpty()) chosen[0] = picks.chosen().getFirst();
+                    return Result.ok();
+                }).build(), PickReturn.to(who -> {
+                    if (chosen[0] == null) plugin.openRiders(who, horseId);
+                    else plugin.revokeHerd(who, chosen[0].id(), chosen[0].name());
+                }));
+    }
+
+    /** "Sell or give away": an online player, then the price, then the offer; the answers are those of the command. */
+    static void pickBuyer(PaddockPlugin plugin, Player player, String animalId) {
+        var lang = plugin.lang();
+        PickedPlayer[] chosen = new PickedPlayer[1];
+        plugin.core().gui().pickers().players(plugin.host, player, PlayerPick.builder(lang.ref("animal-offer"))
+                .subtitle(lang.ref("animal-offer-hint")).sources(PlayerSource.ONLINE, PlayerSource.NEARBY).includeSelf(false).single().onPick((who, picks) -> {
+                    if (!picks.chosen().isEmpty()) chosen[0] = picks.chosen().getFirst();
+                    return Result.ok();
+                }).build(), PickReturn.to(who -> {
+                    if (chosen[0] == null) plugin.openAnimal(who, animalId);
+                    else plugin.promptPrice(who, animalId, chosen[0].name());
+                }));
+    }
+
     static PlayerPick pick(PaddockPlugin plugin, Player viewer, String horseId) {
         var lang = plugin.lang();
         Set<UUID> already = Set.copyOf(Riders.trusted(plugin, viewer, horseId));
@@ -46,7 +75,7 @@ final class PaddockPicks {
                 .onPick((who, picks) -> {
                     if (picks.chosen().isEmpty()) return Result.ok();
                     PickedPlayer chosen = picks.chosen().getFirst();
-                    PaddockPlugin.Msg msg = Riders.add(plugin, who, horseId, chosen.id(), chosen.name());
+                    Msg msg = Riders.add(plugin, who, horseId, chosen.id(), chosen.name());
                     String text = lang.plain(who, msg.key(), msg.args());
                     return msg.ok() ? Result.ok(text) : Result.error(text);
                 })

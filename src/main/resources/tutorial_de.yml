@@ -3,11 +3,10 @@ permission: vystormpaddock.use
 pages:
   - title: 'Tier beanspruchen'
     text: |
-      Gezähmte Pferde gehören automatisch dir. Schau ein Tier an oder reite es und nutze /paddock claim; /paddock trust PLAYER lässt Freunde reiten.
+      Gezähmte Pferde gehören automatisch dir. Schau ein Tier an und öffne /paddock: beanspruchen, umbenennen, verkaufen oder Freunde reiten lassen.
   - title: 'Stall und Pfeife'
     text: |
-      /paddock öffnet deinen Stall: Tiere einlagern und überall wieder herausholen. /paddock call pfeift das zuletzt gerittene Tier herbei.
+      /paddock öffnet deinen Stall: Tiere einlagern und überall wieder herausholen. Ein Knopf ruft das zuletzt gerittene Tier herbei.
   - title: 'Training und Rennen'
     text: |
       Trainiere dein Reittier, damit es schneller wird und höher springt, und reite Rennen über das Hauptmenü.
-      Mit /paddock help siehst du alle Befehle.

@@ -40,6 +40,8 @@ final class RidersMenu {
     interface Actions {
         Result add(PanelAction a);
         Result remove(PanelAction a, Riders.Rider rider);
+        /** Takes the trust of one player back on every animal ({@code /paddock untrust NAME herd}). */
+        Result removeEverywhere(PanelAction a);
     }
 
     /** Texts with placeholders ({@code ctx::text} in game). */
@@ -51,6 +53,10 @@ final class RidersMenu {
         return build(view, ctx::text, has("panel-list-layout"), new Actions() {
             @Override public Result add(PanelAction a) { return RidersMenu.this.add(a, horseId); }
             @Override public Result remove(PanelAction a, Riders.Rider rider) { return result(a, Riders.remove(plugin, a.player(), horseId, rider)); }
+            @Override public Result removeEverywhere(PanelAction a) {
+                a.closeAndThen(p -> PaddockPicks.pickRevoke(plugin, p, horseId));
+                return Result.ok();
+            }
         });
     }
 
@@ -76,6 +82,10 @@ final class RidersMenu {
             }
         }
         panel.child(section);
+        Ui.Section everywhere = Ui.section(t.of("riders-everywhere-section")).id("everywhere");
+        if (lists) everywhere.list();
+        if (v.own()) panel.child(everywhere.child(Ui.button("untrust-herd").label(t.of("riders-everywhere"))
+                .icon(Ui.item(Material.SHEARS)).tooltip(t.of("riders-everywhere-hint")).onClick(actions::removeEverywhere)));
         panel.footer(Ui.button("open-herd").label(t.of("vmenu-herd")).icon(Ui.item(Material.LEAD)).ghost().navigate("herd", ""));
         return panel;
     }
@@ -91,7 +101,7 @@ final class RidersMenu {
         return Result.ok();
     }
 
-    private Result result(PanelAction a, PaddockPlugin.Msg msg) {
+    private Result result(PanelAction a, Msg msg) {
         a.refresh();
         String text = plugin.lang().plain(a.player(), msg.key(), msg.args());
         return msg.ok() ? Result.ok(text) : Result.error(text);

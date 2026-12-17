@@ -58,10 +58,10 @@ class StablePageTest {
 
     @Test
     void boundariesAndEmptyResultsAreClamped() {
-        for (int size : List.of(0, 1, 44, 45, 46, 90, 91)) {
+        for (int size : List.of(0, 1, 35, 36, 37, 72, 73)) {
             List<Stable.Stored> all = IntStream.range(0, size).mapToObj(StablePageTest::animal).toList();
             StablePage last = StablePage.of(all, null, Integer.MAX_VALUE);
-            assertEquals(Math.max(1, (size + 44) / 45) - 1, last.number());
+            assertEquals(Math.max(1, (size + 35) / 36) - 1, last.number());
             assertEquals(0, StablePage.of(all, "", -5).number());
         }
         StablePage empty = StablePage.of(List.of(animal(0)), "missing", 5);
@@ -86,7 +86,7 @@ class StablePageTest {
         source.removeFirst();
         assertEquals("id-0", page.animalId(0));
         assertEquals("id-1", page.animalId(1));
-        for (int slot : List.of(-1, 2, 45, 48, 49, 53)) assertNull(page.animalId(slot));
+        for (int slot : List.of(-1, 2, 36, 37, 45, 48, 49, 53)) assertNull(page.animalId(slot));
     }
 
     @Test
@@ -95,8 +95,8 @@ class StablePageTest {
         StablePage first = StablePage.of(all, "", 0, StablePage.Sort.NEWEST);
         StablePage second = StablePage.of(all, "", 1, first.sort());
         assertEquals("id-90", first.animalId(0));
-        assertEquals("id-46", first.animalId(44));
-        assertEquals("id-45", second.animalId(0));
+        assertEquals("id-55", first.animalId(35));
+        assertEquals("id-54", second.animalId(0));
         assertEquals("id-0", all.getFirst().id(), "sorting does not mutate the source list");
         assertEquals(StablePage.Sort.NEWEST, second.sort());
     }

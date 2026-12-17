@@ -44,7 +44,8 @@ class PaddockPanelsTest {
 
     @Test void givenMenus_whenRegistered_thenAllHaveAccessChecksAndChestFallbacksWithoutDuplicateMenuEntries() throws Exception {
         create();
-        assertEquals(java.util.Set.of("stable", "herd", "races", "riders"), specs.keySet());
+        assertEquals(java.util.Set.of("stable", "herd", "races", "riders", "animal"), specs.keySet());
+        assertNull(specs.get("animal").menuCategory());
         assertNull(specs.get("riders").menuCategory());
         assertEquals(Vystorm.vystorm_core._uiMethods.menu.MenuCategory.CHARACTER, specs.get("stable").menuCategory());
         assertNotNull(specs.get("herd").menuCategory());

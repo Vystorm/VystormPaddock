@@ -19,6 +19,8 @@ enum Feature {
     /** Older key that keeps its name; declared as a feature. Off by default. */
     ENVIRONMENT("protect-from-environment", false),
     TRUST("trust.enabled", true),
+    /** Members of the owner's plot or protected area may use his animals there (Core 0.88.2, Estates or Protect). */
+    REGION_MEMBERS("region-members.enabled", true),
     STABLE("stable.enabled", true),
     STABLE_MENU("stable-menu.enabled", true),
     REST("stable-rest.enabled", true),

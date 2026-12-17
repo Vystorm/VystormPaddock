@@ -44,7 +44,7 @@ class PaddockCommandsTest {
         when(plugin.isEnabled()).thenReturn(true);
         when(plugin.getName()).thenReturn("VystormPaddock");
         Lang lang = Lang.create("VystormPaddock", Map.of("en", read("en.yml"), "de", read("de.yml"), "zh_cn", read("zh_cn.yml")));
-        return CommandTesting.detached(plugin, lang, PaddockPlugin.commandSpec(handlers));
+        return CommandTesting.detached(plugin, lang, PaddockCommands.commandSpec(handlers));
     }
 
     private Player player(Locale locale, String... permissions) {
@@ -92,10 +92,10 @@ class PaddockCommandsTest {
 
     @Test
     void givenBetConfig_whenCompletingAmount_thenMinAndMaxStake() throws Exception {
-        assertEquals(List.of("10", "1000"), PaddockPlugin.betAmounts(10, 1000, ""));
-        assertEquals(List.of("1000"), PaddockPlugin.betAmounts(10, 1000, "100"));
-        assertEquals(List.of("0.01", "5.50"), PaddockPlugin.betAmounts(0, 5.5, null));
-        assertEquals(List.of("50"), PaddockPlugin.betAmounts(50, 20, ""));
+        assertEquals(List.of("10", "1000"), PaddockCommands.betAmounts(10, 1000, ""));
+        assertEquals(List.of("1000"), PaddockCommands.betAmounts(10, 1000, "100"));
+        assertEquals(List.of("0.01", "5.50"), PaddockCommands.betAmounts(0, 5.5, null));
+        assertEquals(List.of("50"), PaddockCommands.betAmounts(50, 20, ""));
         PaddockPlugin handlers = mock(PaddockPlugin.class);
         YamlConfiguration config = new YamlConfiguration();
         config.set("betting.min", 25);
@@ -116,6 +116,45 @@ class PaddockCommandsTest {
         assertEquals(List.of("创建", "显示名", "检查点", "撤销", "半径", "重置", "删除"),
                 r.suggest(player(Locale.SIMPLIFIED_CHINESE, "vystormpaddock.use", "vystormpaddock.course"), "马场", new String[]{"赛道", ""}));
         assertTrue(r.suggest(player(Locale.GERMANY, PLAYER), "paddock", new String[]{"herde", ""}).contains("stopp"));
+    }
+
+    /** 1.24.0: what the menus do is not listed any more. Counted here: 21 listed player commands before, 1 after. */
+    @Test
+    void givenWorkingMenus_whenListed_thenPlayersOnlySeeTheMainCommandAndEverythingStillRuns() throws Exception {
+        String[] all = {"vystormpaddock.use", "vystormpaddock.race", "vystormpaddock.trade", "vystormpaddock.bet", "vystormpaddock.train"};
+        Player player = player(Locale.US, all);
+        List<String> everyday = List.of("claim", "release", "offer", "accept", "decline", "trust", "untrust", "info", "train", "compare", "rename",
+                "store", "list", "stable", "summon", "call", "herd", "bet", "race", "alerts");
+        assertEquals(1 + 20, 1 + everyday.size());
+        List<String> before = registration(null).suggest(player, "paddock", new String[]{""});
+        assertEquals(everyday, before.subList(0, before.size() - 1), "what 1.23.1 listed, help excluded");
+
+        PaddockPlugin handlers = mock(PaddockPlugin.class);
+        CommandRegistration r = registration(handlers);
+        assertEquals(List.of("help"), r.suggest(player, "paddock", new String[]{""}));
+        r.execute(player, "paddock", new String[]{"help"});
+        for (String name : everyday) assertFalse(String.join("\n", chat).contains("/paddock " + name), name + " in " + chat);
+        r.execute(player, "paddock", new String[]{"claim"});
+        verify(handlers).claim(player);
+        when(handlers.courseNames("", true)).thenReturn(List.of("Derby"));
+        assertTrue(r.suggest(player, "paddock", new String[]{"race", ""}).contains("Derby"), "arguments still complete");
+    }
+
+    @Test
+    void givenStaffOrNoMenu_whenListed_thenTheirCommandsStay() throws Exception {
+        PaddockPlugin handlers = mock(PaddockPlugin.class);
+        CommandRegistration r = registration(handlers);
+        assertEquals(List.of("store", "course", "reload", "help"), r.suggest(player(Locale.US, "vystormpaddock.use", "vystormpaddock.bypass",
+                "vystormpaddock.course", "vystormpaddock.admin"), "paddock", new String[]{""}));
+        assertFalse(PaddockCommands.menuServes(handlers, player(Locale.US, "vystormpaddock.race")), "no vystormpaddock.use, no stable menu");
+        YamlConfiguration off = new YamlConfiguration();
+        off.set(Feature.STABLE_MENU.path, false);
+        var switches = PaddockPlugin.class.getDeclaredField("switches");
+        switches.setAccessible(true);
+        switches.set(handlers, Feature.Switches.read(off));
+        List<String> listed = r.suggest(player(Locale.US, PLAYER), "paddock", new String[]{""});
+        assertTrue(listed.containsAll(List.of("claim", "store", "summon", "race")), listed.toString());
+        assertFalse(listed.contains("stable"), listed.toString());
     }
 
     @Test
@@ -268,7 +307,7 @@ class PaddockCommandsTest {
     void givenLanguageFiles_whenCompared_thenSameCommandKeysAndEveryNodeDescribed() {
         Set<String> english = commandKeys("en");
         for (String code : List.of("de", "zh_cn")) assertEquals(english, commandKeys(code), code);
-        CommandSpec spec = PaddockPlugin.commandSpec(null);
+        CommandSpec spec = PaddockCommands.commandSpec(null);
         for (String code : List.of("en", "de", "zh_cn")) {
             YamlConfiguration yaml = yaml(code);
             List<CommandSpec> nodes = new ArrayList<>(List.of(spec));

@@ -29,6 +29,8 @@ final class PaddockPanels implements PaddockPanel.Actions {
     private final Map<String, PaddockPanel> views = new LinkedHashMap<>();
     /** The riders panel is registered (1.20.0). */
     private boolean riders;
+    /** The panel of one animal is registered (1.24.0). */
+    private boolean animal;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM. HH:mm").withZone(ZoneId.systemDefault());
 
     /** @param panelsPart Core's panel part, {@code api.gui().panels()} */
@@ -49,6 +51,9 @@ final class PaddockPanels implements PaddockPanel.Actions {
             // 1.20.0: the trusted riders of one horse, reached from the herd book's horse view
             panels.register(RidersMenu.PANEL, new RidersMenu(plugin).spec());
             riders = true;
+            // 1.24.0: claim, rename, offer, riders and release of the animal next to the player
+            panels.register(AnimalMenu.PANEL, new AnimalMenu(plugin).spec());
+            animal = true;
         } catch (RuntimeException | LinkageError failure) {
             close();
             throw failure;
@@ -63,6 +68,7 @@ final class PaddockPanels implements PaddockPanel.Actions {
     }
 
     boolean open(Player player, String name) {
+        if (mounted(player)) { fallback(player, name); return true; }
         try { return panels.open(player, name) != PanelOpenResult.NONE; }
         catch (RuntimeException failure) {
             plugin.getLogger().fine("Could not open " + name + " panel: " + failure);
@@ -74,6 +80,9 @@ final class PaddockPanels implements PaddockPanel.Actions {
         views.get("stable").state(player, new PaddockPanel.State(search == null ? "" : search, page, sort));
         return open(player, "stable");
     }
+
+    /** Core shows no screen to a rider and says so in chat each time; riders get the chest form at once instead. */
+    private static boolean mounted(Player player) { return player.isInsideVehicle(); }
 
     private void fallback(Player player, String name) {
         if (name.equals("stable")) {
@@ -87,7 +96,7 @@ final class PaddockPanels implements PaddockPanel.Actions {
 
     /** The trusted riders menu of a horse; false when the player ends up nowhere (the caller opens the chest). */
     boolean openRiders(Player player, String horseId) {
-        if (!riders) return false;
+        if (!riders || mounted(player)) return false;
         try { return panels.open(player, RidersMenu.PANEL, horseId) != PanelOpenResult.NONE; }
         catch (RuntimeException failure) {
             plugin.getLogger().fine("Could not open riders panel: " + failure);
@@ -95,8 +104,19 @@ final class PaddockPanels implements PaddockPanel.Actions {
         }
     }
 
+    /** The menu of one animal; false when the player ends up nowhere (the caller opens the chest). */
+    boolean openAnimal(Player player, String id) {
+        if (!animal || mounted(player)) return false;
+        try { return panels.open(player, AnimalMenu.PANEL, id) != PanelOpenResult.NONE; }
+        catch (RuntimeException failure) {
+            plugin.getLogger().fine("Could not open animal panel: " + failure);
+            return false;
+        }
+    }
+
     void close() {
         List<String> names = new ArrayList<>(views.keySet());
+        if (animal) names.add(AnimalMenu.PANEL);
         if (riders) names.add(RidersMenu.PANEL);
         for (String name : names) {
             try { panels.unregister(name); }
@@ -104,6 +124,7 @@ final class PaddockPanels implements PaddockPanel.Actions {
         }
         views.clear();
         riders = false;
+        animal = false;
     }
 
     private String text(Player player, String key, Object... args) { return plugin.lang().plain(player, key, args); }
@@ -169,7 +190,44 @@ final class PaddockPanels implements PaddockPanel.Actions {
         var horse = name.equals("stable") ? plugin.target(player) : null;
         return new PaddockPanel.Data(name, text(player, PaddockPanel.titleKey(name)), text(player, "panel.entries", "count", count),
                 PaddockPanel.icon(name), List.copyOf(rows), page, pages, count, capacity, navigation, empty,
-                riders && name.equals("herd") && plugin.ridersAllowed(player), horse == null ? null : new PaddockPanel.Target(horse.getUniqueId(), PaddockPlugin.name(horse)));
+                riders && name.equals("herd") && plugin.ridersAllowed(player), horse == null ? null : new PaddockPanel.Target(horse.getUniqueId(), AnimalFacts.name(horse)), extras(player, name, rows));
+    }
+
+    /** The everyday actions of a menu; each one is offered under the conditions of its command and checked again by it. */
+    private PaddockPanel.Extras extras(Player player, String name, List<PaddockPanel.Row> rows) {
+        List<PaddockPanel.Extra> answers = new ArrayList<>(), buttons = new ArrayList<>();
+        java.util.Set<String> near = new java.util.HashSet<>();
+        String offerText = null, hint = null;
+        if (name.equals("stable")) {
+            TradeOffers.Offer offer = plugin.openOffer(player);
+            if (offer != null) {
+                offerText = plugin.offerText(player, offer);
+                answers.add(new PaddockPanel.Extra("accept", offer.id().toString(), text(player, "offer-accept"), org.bukkit.Material.LIME_DYE, plugin.buyCheck(player, offer), true));
+                answers.add(new PaddockPanel.Extra("decline", offer.id().toString(), text(player, "offer-decline"), org.bukkit.Material.RED_DYE, null, true));
+            }
+            if (plugin.canCall(player)) buttons.add(new PaddockPanel.Extra("whistle", text(player, "whistle"), org.bukkit.Material.GOAT_HORN, true));
+        } else if (name.equals("herd")) {
+            for (PaddockPanel.Row row : rows) if (plugin.near(player, row.id()) != null) near.add(row.id());
+            if (herd.isTracking(player)) buttons.add(new PaddockPanel.Extra("track-stop", text(player, "track-stop"), org.bukkit.Material.BARRIER, false));
+        } else {
+            for (Races.Course course : races.joinable(player)) buttons.add(new PaddockPanel.Extra("race-join", course.name(),
+                    text(player, "race-start", "course", course.display()), org.bukkit.Material.LIME_DYE, null, true));
+            if (races.racing(player)) buttons.add(new PaddockPanel.Extra("race-stop", text(player, "race-stop"), org.bukkit.Material.BARRIER, true));
+            else if (!rows.isEmpty()) hint = text(player, "race-start-how");
+            if (races.recordAlerts()) buttons.add(alerts(player, "records"));
+            if (plugin.canBet(player)) buttons.add(alerts(player, "bets"));
+        }
+        return new PaddockPanel.Extras(offerText, answers, buttons, hint, near);
+    }
+
+    private PaddockPanel.Extra alerts(Player player, String kind) {
+        return new PaddockPanel.Extra("alerts-" + kind, text(player, "alerts-" + kind + "-state", "state", plugin.alertState(player, kind)),
+                org.bukkit.Material.BELL, false);
+    }
+
+    private Result result(Player player, Msg msg) {
+        String text = text(player, msg.key(), msg.args());
+        return msg.ok() ? Result.ok(text) : Result.error(text);
     }
 
     private String type(Player player, String type) {
@@ -178,10 +236,27 @@ final class PaddockPanels implements PaddockPanel.Actions {
     }
 
     @Override public Result act(Player player, String action, String id) {
-        String name = (action.equals("summon") || action.equals("store")) ? "stable" : action.equals("race-info") ? "races" : "herd";
+        String name = switch (action) {
+            case "summon", "store", "accept", "decline", "whistle" -> "stable";
+            case "race-info", "race-join", "race-stop", "alerts-records", "alerts-bets" -> "races";
+            default -> "herd";
+        };
         if (!allowed(player, name)) {
             plugin.lang().send(player, "denied");
             return Result.error(text(player, "denied"));
+        }
+        switch (action) {
+            case "accept", "decline" -> {
+                if (!player.hasPermission("vystormpaddock.trade")) { plugin.lang().send(player, "denied"); return Result.error(text(player, "denied")); }
+                if (action.equals("accept")) plugin.accept(player, id); else plugin.decline(player, id);
+                return Result.ok();
+            }
+            case "whistle" -> { plugin.call(player); return Result.ok(); }
+            case "race-join" -> { races.join(player, id); return Result.ok(); }
+            case "race-stop" -> { races.race(player, new String[]{"race", "stop"}); return Result.ok(); }
+            case "alerts-records", "alerts-bets" -> { return result(player, plugin.toggleAlerts(player, action.substring("alerts-".length()))); }
+            case "track-stop" -> { return result(player, new Msg(true, herd.stopTracking(player) ? "herd-track-stopped" : "herd-not-tracking")); }
+            default -> { }
         }
         if (action.equals("summon")) plugin.summonId(player, id);
         else if (action.equals("store")) {

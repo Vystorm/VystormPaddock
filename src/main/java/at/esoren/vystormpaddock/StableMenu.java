@@ -19,11 +19,17 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
-/** Searchable stable with page controls and one icon per stored animal; click to summon it. */
+/**
+ * Searchable stable with one icon per stored animal (click to summon it), a row of actions for the animal the player
+ * rides or looks at, trade offers and the other Paddock menus (1.24.0), and the page controls below.
+ */
 final class StableMenu implements InventoryHolder {
     private Inventory inventory;
     private StablePage page;
     private java.util.UUID target;
+    /** The trade offer the buttons answer; they carry its id, so a newer offer is never accepted by mistake. */
+    private String offer;
+    static final int ANIMAL = 37, WHISTLE = 38, ACCEPT = 39, OFFER = 40, DECLINE = 41, HERD = 42, RACES = 43;
 
     @Override
     public Inventory getInventory() { return inventory; }
@@ -87,8 +93,28 @@ final class StableMenu implements InventoryHolder {
         menu.target = horse == null ? null : horse.getUniqueId();
         inventory.setItem(46, button(platform, plugin.lang(), player, Material.COMPASS, "hub-menu"));
         inventory.setItem(47, horse == null ? button(platform, plugin.lang(), player, Material.SADDLE, "store-target")
-                : button(platform, plugin.lang(), player, Material.SADDLE, "store-animal", "name", PaddockPlugin.name(horse)));
+                : button(platform, plugin.lang(), player, Material.SADDLE, "store-animal", "name", AnimalFacts.name(horse)));
         if (plugin.canTrain(player)) inventory.setItem(51, button(platform, plugin.lang(), player, Material.HAY_BLOCK, Feature.TRAINING.label()));
+        inventory.setItem(ANIMAL, horse == null ? hinted(platform, plugin.lang(), player, Material.NAME_TAG, "animal-none", "animal-none-hint")
+                : button(platform, plugin.lang(), player, Material.NAME_TAG, "animal-manage", "name", plugin.name(player, horse)));
+        if (plugin.canCall(player)) inventory.setItem(WHISTLE, button(platform, plugin.lang(), player, Material.GOAT_HORN, "whistle"));
+        if (plugin.herdBook() != null && plugin.herdBook().enabled()) inventory.setItem(HERD, button(platform, plugin.lang(), player, Material.LEAD, "vmenu-herd"));
+        if (plugin.canRace(player)) inventory.setItem(RACES, button(platform, plugin.lang(), player, Material.GOLDEN_HORSE_ARMOR, "vmenu-races"));
+        TradeOffers.Offer open = plugin.openOffer(player);
+        menu.offer = open == null ? null : open.id().toString();
+        if (open == null) return;
+        ItemStack text = new ItemStack(Material.PAPER);
+        platform.editMeta(text, meta -> platform.displayName(meta, net.kyori.adventure.text.Component.text(plugin.offerText(player, open)).decoration(TextDecoration.ITALIC, false)));
+        inventory.setItem(OFFER, text);
+        inventory.setItem(ACCEPT, button(platform, plugin.lang(), player, Material.LIME_DYE, "offer-accept"));
+        inventory.setItem(DECLINE, button(platform, plugin.lang(), player, Material.RED_DYE, "offer-decline"));
+    }
+
+    private static ItemStack hinted(PlatformCompatInterface platform, Lang lang, Player player, Material material, String key, String hint) {
+        ItemStack item = button(platform, lang, player, material, key);
+        platform.editMeta(item, meta -> platform.lore(meta, List.of(net.kyori.adventure.text.Component.text(lang.plain(player, hint),
+                net.kyori.adventure.text.format.NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))));
+        return item;
     }
 
     static ItemStack button(PlatformCompatInterface platform, Lang lang, Player player, Material material, String key, Object... values) {
@@ -123,6 +149,13 @@ final class StableMenu implements InventoryHolder {
                 else if (slot == 53 && menu.page.number() + 1 < menu.page.pages()) plugin.openStable(player, menu.page.search(), menu.page.number() + 1, menu.page.sort());
                 else if (slot == 48 && !menu.page.search().isEmpty()) plugin.openStable(player, "", 0, menu.page.sort());
                 else if (slot == 50) plugin.openStable(player, menu.page.search(), 0, menu.page.sort().next());
+                else if (slot == ANIMAL && menu.target == null) plugin.lang().send(player, "no-target");
+                else if (slot == ANIMAL) plugin.openAnimal(player, menu.target.toString());
+                else if (slot == WHISTLE) { player.closeInventory(); plugin.call(player); }
+                else if (slot == HERD) plugin.herdBook().open(player);
+                else if (slot == RACES) plugin.raceTracker().open(player);
+                else if (slot == ACCEPT && menu.offer != null) { player.closeInventory(); plugin.acceptAsked(player, menu.offer); }
+                else if (slot == DECLINE && menu.offer != null) { player.closeInventory(); plugin.decline(player, menu.offer); }
             });
         }
 

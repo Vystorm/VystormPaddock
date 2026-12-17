@@ -137,7 +137,12 @@ class PaddockPanelTest {
         }
         var children = (container instanceof Panel ? Panel.class : Ui.Element.class).getDeclaredField("children");
         children.setAccessible(true);
-        for (Object child : (List<?>) children.get(container)) {
+        List<Object> all = new java.util.ArrayList<>((List<?>) children.get(container));
+        if (container instanceof Panel) {
+            var footer = Panel.class.getDeclaredField("footer"); footer.setAccessible(true);
+            all.addAll((List<?>) footer.get(container));
+        }
+        for (Object child : all) {
             Object found = handler(child, id);
             if (found != null) return found;
         }
@@ -161,6 +166,46 @@ class PaddockPanelTest {
         when(click.player()).thenReturn(player);
         when(actions.act(player, "store", horse.id().toString())).thenReturn(Result.ok());
         assertTrue(((Ui.Click) handler(stable, "store")).handle(click).success());
+        verify(click).refresh();
+    }
+
+    private PaddockPanel.Data with(String menu, PaddockPanel.Target target, PaddockPanel.Extras extras) {
+        return new PaddockPanel.Data(menu, "Menu", "", Material.CHEST, List.of(row("a", "Amber"), row("b", "Blaze")), 0, 1, 2, 3, List.of(), "Empty", false, target, extras);
+    }
+
+    @Test void givenAnOfferAndATarget_whenStableRendered_thenAcceptAsksAndTheAnimalMenuIsReachable() throws Exception {
+        var extras = new PaddockPanel.Extras("Alex offers you Comet (50)", List.of(
+                new PaddockPanel.Extra("accept", "o1", "Accept", Material.LIME_DYE, "Buy Comet for 50?", true),
+                new PaddockPanel.Extra("decline", "o1", "Decline", Material.RED_DYE, null, true)),
+                List.of(new PaddockPanel.Extra("whistle", "Call my last mount", Material.GOAT_HORN, true)), null, java.util.Set.of());
+        var target = new PaddockPanel.Target(UUID.randomUUID(), "Amber");
+        Panel stable = PaddockPanel.panel(context("en"), with("stable", target, extras), PaddockPanel.State.DEFAULT, null, actions, changes);
+        JsonObject document = PanelTesting.render(stable);
+        assertTrue(PanelTesting.ids(document).containsAll(List.of("offer", "accept", "decline", "whistle", "manage")), PanelTesting.ids(document).toString());
+        assertTrue(PanelTesting.find(document, "accept").get("confirm").toString().contains("Buy Comet for 50?"));
+        assertNull(PanelTesting.find(document, "decline").get("confirm"));
+        assertTrue(PanelTesting.find(document, "manage").toString().contains(target.id().toString()));
+        PanelAction click = mock(PanelAction.class);
+        ((Ui.Click) handler(stable, "decline")).handle(click);
+        var run = org.mockito.ArgumentCaptor.forClass(java.util.function.Consumer.class);
+        verify(click).closeAndThen(run.capture());
+        run.getValue().accept(player);
+        verify(actions).act(player, "decline", "o1");
+    }
+
+    @Test void givenTheHerdBook_whenAnAnimalIsFarAway_thenItHasNoManageButton() throws Exception {
+        var extras = new PaddockPanel.Extras(null, List.of(), List.of(new PaddockPanel.Extra("track-stop", "Stop", Material.BARRIER, false)), null, java.util.Set.of("a"));
+        for (String chosen : List.of("a", "b")) {
+            Panel herd = PaddockPanel.panel(context("en"), with("herd", null, extras), PaddockPanel.State.DEFAULT, chosen, actions, changes);
+            JsonObject document = PanelTesting.render(herd);
+            assertEquals(chosen.equals("a"), PanelTesting.find(document, "manage") != null);
+            assertNotNull(PanelTesting.find(document, "track-stop"));
+        }
+        PanelAction click = mock(PanelAction.class);
+        when(click.player()).thenReturn(player);
+        when(actions.act(player, "track-stop", "")).thenReturn(Result.ok("stopped"));
+        Panel herd = PaddockPanel.panel(context("en"), with("herd", null, extras), PaddockPanel.State.DEFAULT, "a", actions, changes);
+        assertTrue(((Ui.Click) handler(herd, "track-stop")).handle(click).success());
         verify(click).refresh();
     }
 

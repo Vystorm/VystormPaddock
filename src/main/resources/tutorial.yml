@@ -3,11 +3,10 @@ permission: vystormpaddock.use
 pages:
   - title: 'Claim your animal'
     text: |
-      Tamed horses become yours automatically. Look at or ride an animal and use /paddock claim; /paddock trust PLAYER lets a friend ride it.
+      Tamed horses become yours automatically. Look at an animal and open /paddock to claim it, rename it, sell it or let friends ride it.
   - title: 'Stable and whistle'
     text: |
-      /paddock opens your stable: store animals and bring them out anywhere. /paddock call whistles for the animal you rode last.
+      /paddock opens your stable: store animals and bring them out anywhere. A button calls the animal you rode last.
   - title: 'Training and races'
     text: |
       Train your own mount to make it faster and jump higher, and race it on courses from the main menu.
-      Type /paddock help to see every command.

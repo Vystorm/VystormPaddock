@@ -21,6 +21,12 @@ protect-from-environment: false
 trust:
   enabled: true
 
+# Members of a plot (Vystorm Estates) or protected area (Vystorm Protect) may ride and use the animals its owner keeps
+# there, without /paddock trust. Nothing is stored: it ends at the border and when someone leaves the area. Needs
+# Vystorm Core 0.88.2. Off: only the owner and trusted players.
+region-members:
+  enabled: true
+
 # Virtual stable: /paddock store, summon and list. Off: these commands are switched off; stored animals stay saved.
 stable:
   enabled: true

@@ -111,6 +111,12 @@ public final class Claims {
 
     void switches(boolean trust, boolean pets) { trustOn = trust; petsOn = pets; }
 
+    /** Members of plots and protected areas, asked live where the animal stands; NONE without Core 0.88.2. */
+    RegionTrust regions = RegionTrust.NONE;
+    private volatile boolean regionsOn = true;
+
+    void regionMembers(boolean on) { regionsOn = on; }
+
     /** Owner: Paddock claim, else the Vystorm Pets owner (while pets-protection is on), else null. */
     public UUID owner(Entity entity) {
         String raw = entity.getPersistentDataContainer().get(owner, PersistentDataType.STRING);
@@ -169,7 +175,8 @@ public final class Claims {
         UUID id = owner(entity);
         if (id == null || id.equals(player.getUniqueId())) return true;
         if (player.hasPermission("vystormpaddock.bypass")) return true;
-        return trustOn && trusted(entity).contains(player.getUniqueId());
+        return trustOn && trusted(entity).contains(player.getUniqueId())
+                || regions != RegionTrust.NONE && regionsOn && regions.trusts(entity.getLocation(), id, player.getUniqueId());
     }
 
     static Set<UUID> parse(String raw) {

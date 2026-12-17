@@ -235,7 +235,7 @@ final class RaceTracker implements Listener {
             catch (RuntimeException | LinkageError ignored) { }
             return;
         }
-        for (Player other : Bukkit.getOnlinePlayers()) if (!PaddockPlugin.muted(other, "records"))
+        for (Player other : Bukkit.getOnlinePlayers()) if (!PaddockBets.muted(other, "records"))
             lang().send(other, "race-record", "player", name, "course", course.display(), "time", Races.time(millis));
     }
 
@@ -327,6 +327,9 @@ final class RaceTracker implements Listener {
         showCourse(player, args[1]);
     }
 
+    /** The menu's start button: the checks and answers of {@code /paddock race join NAME}. */
+    void join(Player player, String name) { race(player, new String[]{"race", "join " + name}); }
+
     /** Resolve a fresh course directly, including courses whose names also happen to be command keywords. */
     void showCourse(Player player, String name) {
         if (!plugin.isEnabled() || !player.isOnline() || !player.hasPermission("vystormpaddock.race")) { lang().send(player, "denied"); return; }
@@ -350,6 +353,20 @@ final class RaceTracker implements Listener {
         if (rank > 10) lang().send(player, "race-your-rank", "rank", Integer.toString(rank), "time", Races.time(course.times().get(player.getUniqueId()).millis()));
     }
 
+    /** The courses whose start circle the player stands in on an animal, as {@code /paddock race join} asks; none while racing. */
+    List<Races.Course> joinable(Player player) {
+        if (!enabled || !(player.getVehicle() instanceof AbstractHorse) || runs.containsKey(player.getUniqueId())) return List.of();
+        Location at = player.getLocation();
+        return readyCourses().stream().filter(course -> course != ready.get(player.getUniqueId()) && course.world().equals(at.getWorld().getName())
+                && Races.reached(course.points().getFirst(), course.radius(), at.getX(), at.getY(), at.getZ())).toList();
+    }
+
+    /** On a run or waiting in a start circle: there is something to stop. */
+    boolean racing(Player player) { return runs.containsKey(player.getUniqueId()) || ready.containsKey(player.getUniqueId()); }
+
+    /** Record lines only reach chat with races.announce-records-in-chat, so only then there is something to mute. */
+    boolean recordAlerts() { return announceRecords && recordsInChat; }
+
     private static String place(double[] point) { return Math.round(point[0]) + " " + Math.round(point[1]) + " " + Math.round(point[2]); }
 
     List<Races.Course> readyCourses() {
@@ -360,7 +377,7 @@ final class RaceTracker implements Listener {
 
     private static final class Menu implements InventoryHolder {
         private Inventory inventory;
-        private List<Races.Course> courses;
+        private List<Races.Course> courses, joinable = List.of();
         private ChestPage<Races.Course> page;
 
         @Override
@@ -405,6 +422,14 @@ final class RaceTracker implements Listener {
         if (holder.page.number() > 0) inventory.setItem(45, StableMenu.button(platform, lang(), player, Material.ARROW, "menu-previous"));
         if (holder.page.hasNext()) inventory.setItem(53, StableMenu.button(platform, lang(), player, Material.ARROW, "menu-next"));
         if (plugin.canBet(player)) inventory.setItem(49, StableMenu.button(platform, lang(), player, Material.GOLD_INGOT, "bet-menu"));
+        // 1.24.0: start, stop and the two message switches; riders always get this chest, a screen needs them on foot
+        if (player.hasPermission("vystormpaddock.use")) inventory.setItem(46, StableMenu.button(platform, lang(), player, Material.CHEST, "herd-stable"));
+        holder.joinable = joinable(player);
+        if (!holder.joinable.isEmpty()) inventory.setItem(47, StableMenu.button(platform, lang(), player, Material.LIME_DYE,
+                holder.joinable.size() == 1 ? "race-start" : "race-start-choose", "course", holder.joinable.getFirst().display()));
+        if (racing(player)) inventory.setItem(48, StableMenu.button(platform, lang(), player, Material.BARRIER, "race-stop"));
+        if (recordAlerts()) inventory.setItem(50, StableMenu.button(platform, lang(), player, Material.BELL, "alerts-records-state", "state", plugin.alertState(player, "records")));
+        if (plugin.canBet(player)) inventory.setItem(51, StableMenu.button(platform, lang(), player, Material.GOLD_NUGGET, "alerts-bets-state", "state", plugin.alertState(player, "bets")));
         player.openInventory(inventory);
     }
 
@@ -419,6 +444,13 @@ final class RaceTracker implements Listener {
             if (slot == 45 && menu.page.number() > 0) openChest(player, menu.page.number() - 1);
             else if (slot == 53 && menu.page.hasNext()) openChest(player, menu.page.number() + 1);
             else if (slot == 49 && plugin.canBet(player)) plugin.openBets(player);
+            else if (slot == 46 && player.hasPermission("vystormpaddock.use")) plugin.openStable(player);
+            else if (slot == 47 && menu.joinable.size() == 1) { player.closeInventory(); join(player, menu.joinable.getFirst().name()); }
+            else if (slot == 47 && !menu.joinable.isEmpty()) ChoiceMenu.open(plugin, player, lang().plain(player, "race-start-choose"), menu.joinable.stream()
+                    .map(course -> new ChoiceMenu.Choice(Material.GOLDEN_HORSE_ARMOR, course.display(), () -> join(player, course.name()))).toList(), 0);
+            else if (slot == 48 && racing(player)) { player.closeInventory(); race(player, new String[]{"race", "stop"}); }
+            else if (slot == 50 && recordAlerts()) { plugin.tell(player, plugin.toggleAlerts(player, "records")); openChest(player, menu.page.number()); }
+            else if (slot == 51 && plugin.canBet(player)) { plugin.tell(player, plugin.toggleAlerts(player, "bets")); openChest(player, menu.page.number()); }
             else if (slot >= 0 && slot < menu.courses.size()) {
                 showCourse(player, menu.courses.get(slot).name());
                 openChest(player, menu.page.number());

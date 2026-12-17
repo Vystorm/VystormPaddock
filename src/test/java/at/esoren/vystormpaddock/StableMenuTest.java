@@ -40,7 +40,7 @@ class StableMenuTest {
             StableMenu.Clicks clicks = new StableMenu.Clicks(plugin, Vystorm.vystorm_core.compat.InventoryCompatInterface.DEFAULT);
             when(event.getSlot()).thenReturn(0);
             clicks.onClick(event);
-            verify(plugin).summonId(player, "id-54");
+            verify(plugin).summonId(player, "id-63");
             when(event.getSlot()).thenReturn(45);
             clicks.onClick(event);
             verify(plugin).openStable(player, "horse", 0, StablePage.Sort.NEWEST);
@@ -65,8 +65,26 @@ class StableMenuTest {
             verify(plugin).openHub(player);
             when(event.getSlot()).thenReturn(49);
             clicks.onClick(event);
+            // 1.24.0: the action row acts on the displayed animal and offer
+            when(event.getSlot()).thenReturn(StableMenu.ANIMAL);
+            clicks.onClick(event);
+            verify(plugin).openAnimal(player, target.toString());
+            when(event.getSlot()).thenReturn(StableMenu.WHISTLE);
+            clicks.onClick(event);
+            verify(plugin).call(player);
+            when(event.getSlot()).thenReturn(StableMenu.ACCEPT);
+            clicks.onClick(event);
+            verify(plugin, never()).acceptAsked(any(), any());
+            set(menu, "offer", "offer-1");
+            clicks.onClick(event);
+            verify(plugin).acceptAsked(player, "offer-1");
+            when(event.getSlot()).thenReturn(StableMenu.DECLINE);
+            clicks.onClick(event);
+            verify(plugin).decline(player, "offer-1");
+            when(event.getSlot()).thenReturn(StableMenu.OFFER);
+            clicks.onClick(event);
             verifyNoMoreInteractions(plugin);
-            verify(event, times(8)).setCancelled(true);
+            verify(event, times(14)).setCancelled(true);
 
             // Bottom inventory and a closed menu cannot trigger delayed actions.
             when(event.getClickedInventory()).thenReturn(mock(Inventory.class));

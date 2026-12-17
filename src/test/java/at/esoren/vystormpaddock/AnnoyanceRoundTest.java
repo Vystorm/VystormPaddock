@@ -123,12 +123,12 @@ class AnnoyanceRoundTest {
         when(horse.getHeight()).thenReturn(1.6);
         Location here = new Location(world, 0, 64, 0);
         when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenReturn(air);
-        assertNull(PaddockPlugin.landing(here, horse, false));
+        assertNull(PaddockCalls.landing(here, horse, false));
         when(world.getBlockAt(anyInt(), eq(63), anyInt())).thenReturn(floor);
-        assertNotNull(PaddockPlugin.landing(here, horse, true));
+        assertNotNull(PaddockCalls.landing(here, horse, true));
         when(world.getBlockAt(anyInt(), eq(66), anyInt())).thenReturn(floor);
-        assertNotNull(PaddockPlugin.landing(here, horse, false));
-        assertNull(PaddockPlugin.landing(here, horse, true));
+        assertNotNull(PaddockCalls.landing(here, horse, false));
+        assertNull(PaddockCalls.landing(here, horse, true));
     }
 
     @Test void stableSelectionDistinguishesAmbiguityAndLocalizedSpecies() {
@@ -417,8 +417,8 @@ class AnnoyanceRoundTest {
         when(horse.isLeashed()).thenReturn(true, false);
         var leash = mock(Entity.class);
         when(horse.getLeashHolder()).thenReturn(leash);
-        try (var placement = mockStatic(PaddockPlugin.class, CALLS_REAL_METHODS)) {
-            placement.when(() -> PaddockPlugin.landing(at, horse, false)).thenReturn(at);
+        try (var placement = mockStatic(PaddockCalls.class, CALLS_REAL_METHODS)) {
+            placement.when(() -> PaddockCalls.landing(at, horse, false)).thenReturn(at);
             plugin.callAnimal(player, horse);
             verify(horse).setLeashHolder(leash);
             verify(lang).send(player, "failed");
@@ -569,7 +569,7 @@ class AnnoyanceRoundTest {
         when(jump.getBaseValue()).thenReturn(0.6);
         when(jump.getValue()).thenReturn(0.75);
         when(hp.getBaseValue()).thenReturn(20d);
-        assertEquals(PaddockPlugin.rating(0.2, 0.6, 20), plugin.breedingRating(horse));
+        assertEquals(HorseMath.rating(0.2, 0.6, 20), plugin.breedingRating(horse));
         verify(speed, never()).getValue();
         verify(jump, never()).getValue();
     }

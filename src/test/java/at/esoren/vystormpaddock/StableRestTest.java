@@ -9,16 +9,16 @@ class StableRestTest {
 
     @Test
     void animalsHealEvenlyAndFullyAfterTheRestTime() {
-        assertEquals(10, PaddockPlugin.restedHealth(10, 30, 0, TEN_MINUTES), 1e-9);
-        assertEquals(20, PaddockPlugin.restedHealth(10, 30, TEN_MINUTES / 2, TEN_MINUTES), 1e-9);
-        assertEquals(30, PaddockPlugin.restedHealth(10, 30, TEN_MINUTES, TEN_MINUTES), 1e-9);
-        assertEquals(30, PaddockPlugin.restedHealth(10, 30, TEN_MINUTES * 50, TEN_MINUTES), 1e-9);
+        assertEquals(10, HorseMath.restedHealth(10, 30, 0, TEN_MINUTES), 1e-9);
+        assertEquals(20, HorseMath.restedHealth(10, 30, TEN_MINUTES / 2, TEN_MINUTES), 1e-9);
+        assertEquals(30, HorseMath.restedHealth(10, 30, TEN_MINUTES, TEN_MINUTES), 1e-9);
+        assertEquals(30, HorseMath.restedHealth(10, 30, TEN_MINUTES * 50, TEN_MINUTES), 1e-9);
     }
 
     @Test
     void noHealingWhenSwitchedOffOrAlreadyHealthy() {
-        assertEquals(10, PaddockPlugin.restedHealth(10, 30, TEN_MINUTES, 0), 1e-9);
-        assertEquals(30, PaddockPlugin.restedHealth(30, 30, TEN_MINUTES, TEN_MINUTES), 1e-9);
-        assertEquals(10, PaddockPlugin.restedHealth(10, 30, -5, TEN_MINUTES), 1e-9, "clock went backwards");
+        assertEquals(10, HorseMath.restedHealth(10, 30, TEN_MINUTES, 0), 1e-9);
+        assertEquals(30, HorseMath.restedHealth(30, 30, TEN_MINUTES, TEN_MINUTES), 1e-9);
+        assertEquals(10, HorseMath.restedHealth(10, 30, -5, TEN_MINUTES), 1e-9, "clock went backwards");
     }
 }

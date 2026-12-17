@@ -24,6 +24,7 @@ class RidersMenuTest {
     private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
 
     private static final RidersMenu.Actions NONE = new RidersMenu.Actions() {
+        @Override public Vystorm.vystorm_core.panel.Result removeEverywhere(Vystorm.vystorm_core.panel.PanelAction a) { return Vystorm.vystorm_core.panel.Result.ok(); }
         @Override public Result add(PanelAction a) { return Result.ok(); }
         @Override public Result remove(PanelAction a, Riders.Rider rider) { return Result.ok(); }
     };
@@ -111,11 +112,11 @@ class RidersMenuTest {
         when(plugin.ownedHorse(owner, "h1")).thenReturn(horse);
         when(plugin.trustMsg(any(), any(), anyString(), anyBoolean())).thenCallRealMethod();
 
-        PaddockPlugin.Msg added = Riders.add(plugin, owner, "h1", ALEX, "Alex");
+        Msg added = Riders.add(plugin, owner, "h1", ALEX, "Alex");
         assertTrue(added.ok());
         assertEquals("trusted", added.key());
         assertEquals(Set.of(ALEX), stored);
-        PaddockPlugin.Msg removed = Riders.remove(plugin, owner, "h1", new Riders.Rider(ALEX, "Alex"));
+        Msg removed = Riders.remove(plugin, owner, "h1", new Riders.Rider(ALEX, "Alex"));
         assertEquals("untrusted", removed.key());
         assertTrue(stored.isEmpty());
 

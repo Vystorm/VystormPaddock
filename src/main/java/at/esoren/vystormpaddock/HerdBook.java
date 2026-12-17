@@ -89,7 +89,7 @@ final class HerdBook implements Listener {
         if (owner == null) return;
         Location at = horse.getLocation();
         try {
-            herd.putAndArchive(owner, new Herd.Entry(horse.getUniqueId(), PaddockPlugin.name(horse), horse.getType().name(), at.getWorld().getName(),
+            herd.putAndArchive(owner, new Herd.Entry(horse.getUniqueId(), AnimalFacts.name(horse), horse.getType().name(), at.getWorld().getName(),
                     at.getX(), at.getY(), at.getZ(), System.currentTimeMillis(), horse.getCustomName() == null), removed -> {
                 Player online = Bukkit.getPlayer(owner);
                 if (online != null) plugin.lang().send(online, "herd-archived", "name", removed.name(), "id", removed.id().toString());
@@ -185,7 +185,7 @@ final class HerdBook implements Listener {
     private static final class Menu implements InventoryHolder {
         private Inventory inventory;
         private List<Herd.Entry> entries;
-        private int stableSlot;
+        private int stableSlot, stopSlot = -1;
         private ChestPage<Herd.Entry> page;
 
         @Override
@@ -222,6 +222,10 @@ final class HerdBook implements Listener {
         }
         if (holder.page.number() > 0) inventory.setItem(size - 9, StableMenu.button(platform, lang, player, Material.ARROW, "menu-previous"));
         if (holder.page.hasNext()) inventory.setItem(size - 2, StableMenu.button(platform, lang, player, Material.ARROW, "menu-next"));
+        if (isTracking(player)) {
+            holder.stopSlot = size - 5;
+            inventory.setItem(holder.stopSlot, StableMenu.button(platform, lang, player, Material.BARRIER, "track-stop"));
+        }
         holder.stableSlot = size - 1;
         ItemStack stable = new ItemStack(Material.CHEST);
         platform.editMeta(stable, meta -> {
@@ -241,6 +245,14 @@ final class HerdBook implements Listener {
         if ((slot == menu.stableSlot - 8 && menu.page.number() > 0) || (slot == menu.stableSlot - 1 && menu.page.hasNext())) {
             int next = menu.page.number() + (slot == menu.stableSlot - 8 ? -1 : 1);
             PaddockPlugin.nextTick(plugin, player, () -> openChest(player, next));
+            return;
+        }
+        if (slot == menu.stopSlot) {
+            PaddockPlugin.nextTick(plugin, player, () -> {
+                if (!player.isOnline() || core.compat().inventory().top(player.getOpenInventory()) != menu.inventory) return;
+                plugin.stopTracking(player);
+                openChest(player);
+            });
             return;
         }
         if (slot == menu.stableSlot) {
@@ -362,6 +374,8 @@ final class HerdBook implements Listener {
         }
     }
 
-    /** Stops tracking for a player (command /paddock herd stop). */
+    boolean isTracking(Player player) { return tracking.containsKey(player.getUniqueId()); }
+
+    /** Stops tracking for a player (command /paddock herd stop and the herd book's button). */
     boolean stopTracking(Player player) { return tracking.remove(player.getUniqueId()) != null; }
 }

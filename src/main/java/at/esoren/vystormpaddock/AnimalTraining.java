@@ -263,7 +263,7 @@ final class AnimalTraining implements Listener {
     public void teleported(PlayerTeleportEvent e) {
         end(e.getPlayer().getUniqueId(), "training-teleport");
     }
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    /** Stage OBSERVE of Vystorm Core (was MONITOR), registered in PaddockPlugin.handleSharedEvents; not called for a cancelled teleport. */
     public void teleport(EntityTeleportEvent e) {
         for (var entry : List.copyOf(sessions.entrySet())) if (entry.getValue().animal.equals(e.getEntity())) end(entry.getKey(), "training-teleport");
     }

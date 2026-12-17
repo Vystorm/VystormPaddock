@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -14,9 +16,11 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
-/** Chest choices shared by betting, training and the legacy confirmation fallback. */
+/** Chest choices shared by betting, training, the animal menu and the legacy confirmation fallback. */
 final class ChoiceMenu implements InventoryHolder {
-    record Choice(Material icon, String label, Runnable select) {}
+    record Choice(Material icon, String label, List<String> lore, Runnable select) {
+        Choice(Material icon, String label, Runnable select) { this(icon, label, List.of(), select); }
+    }
     private Inventory inventory;
     private final Map<Integer, Runnable> actions = new HashMap<>();
 
@@ -31,7 +35,11 @@ final class ChoiceMenu implements InventoryHolder {
         for (int i = 0; i < page.entries().size(); i++) {
             Choice choice = page.entries().get(i);
             ItemStack item = new ItemStack(choice.icon());
-            platform.editMeta(item, meta -> platform.displayName(meta, Component.text(choice.label())));
+            platform.editMeta(item, meta -> {
+                platform.displayName(meta, Component.text(choice.label()).decoration(TextDecoration.ITALIC, false));
+                if (!choice.lore().isEmpty()) platform.lore(meta, choice.lore().stream()
+                        .map(line -> (Component) Component.text(line, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)).toList());
+            });
             menu.inventory.setItem(i, item);
             if (choice.select() != null) menu.actions.put(i, choice.select());
         }

@@ -23,13 +23,14 @@ import org.bukkit.inventory.ItemStack;
  * player picker on Core 0.71.0, else a typed name), back to the herd book. Clicks run one tick later.
  */
 final class RidersChest implements InventoryHolder {
-    static final int ROWS = 45, BACK = 45, ADD = 49, CLOSE = 53;
+    static final int ROWS = 45, BACK = 45, EVERYWHERE = 47, ADD = 49, CLOSE = 53;
 
     private Inventory inventory;
     private String horseId;
     private List<Riders.Rider> riders = List.of();
     private UUID armed;
     private ChestPage<Riders.Rider> page;
+    private boolean own;
 
     @Override public Inventory getInventory() { return inventory; }
 
@@ -60,6 +61,8 @@ final class RidersChest implements InventoryHolder {
         if (holder.page.hasNext()) inventory.setItem(52, StableMenu.button(platform, lang, player, Material.ARROW, "menu-next"));
         inventory.setItem(BACK, item(platform, lang, player, Material.LEAD, "riders-back-item", null));
         inventory.setItem(ADD, item(platform, lang, player, Material.NAME_TAG, "riders-add-item", "riders-add-lore", "name", view.horse()));
+        holder.own = view.own();
+        if (view.own()) inventory.setItem(EVERYWHERE, item(platform, lang, player, Material.SHEARS, "riders-everywhere", "riders-everywhere-hint"));
         inventory.setItem(CLOSE, item(platform, lang, player, Material.BARRIER, "riders-close-item", null));
         player.openInventory(inventory);
     }
@@ -105,13 +108,14 @@ final class RidersChest implements InventoryHolder {
                     Riders.Rider rider = menu.riders.get(slot);
                     if (!right) { if (menu.armed != null) open(plugin, player, menu.horseId, null); return; }
                     if (!rider.id().equals(menu.armed)) { open(plugin, player, menu.horseId, rider.id()); return; }
-                    PaddockPlugin.Msg msg = Riders.remove(plugin, player, menu.horseId, rider);
+                    Msg msg = Riders.remove(plugin, player, menu.horseId, rider);
                     plugin.lang().send(player, msg.key(), msg.args());
                     open(plugin, player, menu.horseId, null);
                 } else if ((slot == 46 && menu.page.number() > 0) || (slot == 52 && menu.page.hasNext())) {
                     plugin.riderPages.put(player.getUniqueId(), menu.page.number() + (slot == 46 ? -1 : 1));
                     open(plugin, player, menu.horseId);
                 } else if (slot == ADD) add(plugin, player, menu.horseId);
+                else if (slot == EVERYWHERE && menu.own) { player.closeInventory(); PaddockPicks.pickRevoke(plugin, player, menu.horseId); }
                 else if (slot == BACK) { player.closeInventory(); plugin.herdBook().open(player); }
                 else if (slot == CLOSE) player.closeInventory();
             });

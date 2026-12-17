@@ -7,9 +7,12 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.DoubleUnaryOperator;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Horse;
 import org.bukkit.entity.Player;
+import org.bukkit.util.RayTraceResult;
 
 /**
  * Compare ordinary horses using the same attribute estimates as /paddock info, and plan a foal of the two (1.24):
@@ -24,22 +27,32 @@ final class HorseComparison {
     /** {@code claims}: null = no foal plan (breeding records switched off). */
     static void show(CompatInterface compat, Player player, Lang lang, int reach, Claims claims) {
         if (!(player.getVehicle() instanceof Horse ridden)) { lang.send(player, "compare-ride"); return; }
-        if (!(compat.gameplay().getTargetEntity(player, reach) instanceof Horse other) || other.equals(ridden)) {
-            lang.send(player, "compare-target");
-            return;
-        }
-        lang.send(player, "compare-header", "ridden", PaddockPlugin.name(ridden), "target", PaddockPlugin.name(other));
+        Horse other = other(compat, player, ridden, reach);
+        if (other == null) { lang.send(player, "compare-target"); return; }
+        lang.send(player, "compare-header", "ridden", AnimalFacts.name(ridden), "target", AnimalFacts.name(other));
         Stats a = Stats.read(compat.server(), ridden), b = Stats.read(compat.server(), other);
-        row(player, lang, "compare-speed", PaddockPlugin.blocksPerSecond(a.speed()), PaddockPlugin.blocksPerSecond(b.speed()));
-        row(player, lang, "compare-jump", PaddockPlugin.jumpHeight(a.jump()), PaddockPlugin.jumpHeight(b.jump()));
+        row(player, lang, "compare-speed", HorseMath.blocksPerSecond(a.speed()), HorseMath.blocksPerSecond(b.speed()));
+        row(player, lang, "compare-jump", HorseMath.jumpHeight(a.jump()), HorseMath.jumpHeight(b.jump()));
         row(player, lang, "compare-health", a.maxHealth() / 2, b.maxHealth() / 2);
         if (claims == null || !ridden.isAdult() || !other.isAdult()) return;
         lang.send(player, "compare-foal-header");
-        foalRow(player, lang, "compare-foal-speed", Foal.of(a.speed(), b.speed(), MIN_SPEED, MAX_SPEED), PaddockPlugin::blocksPerSecond);
-        foalRow(player, lang, "compare-foal-jump", Foal.of(a.jump(), b.jump(), MIN_JUMP, MAX_JUMP), PaddockPlugin::jumpHeight);
+        foalRow(player, lang, "compare-foal-speed", Foal.of(a.speed(), b.speed(), MIN_SPEED, MAX_SPEED), HorseMath::blocksPerSecond);
+        foalRow(player, lang, "compare-foal-jump", Foal.of(a.jump(), b.jump(), MIN_JUMP, MAX_JUMP), HorseMath::jumpHeight);
         foalRow(player, lang, "compare-foal-health", Foal.of(a.maxHealth(), b.maxHealth(), MIN_HEALTH, MAX_HEALTH), v -> v / 2);
         Kin kin = kin(ridden.getUniqueId(), claims.parentIds(ridden), other.getUniqueId(), claims.parentIds(other));
         if (kin != Kin.NONE) lang.send(player, "compare-kin-" + kin.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+    }
+
+    /**
+     * The other horse the rider looks at. The plain target lookup misses it now and then while riding (seen on 26.2
+     * at an unchanged angle), so a second look counts other horses only; blocks still hide them.
+     */
+    private static Horse other(CompatInterface compat, Player player, Horse ridden, int reach) {
+        if (compat.gameplay().getTargetEntity(player, reach) instanceof Horse seen && !seen.equals(ridden)) return seen;
+        Location eye = player.getEyeLocation();
+        RayTraceResult hit = player.getWorld().rayTrace(eye, eye.getDirection(), reach, FluidCollisionMode.NEVER, true, 0.2,
+                entity -> entity instanceof Horse && !entity.equals(ridden));
+        return hit != null && hit.getHitEntity() instanceof Horse horse ? horse : null;
     }
 
     record Stats(double speed, double jump, double maxHealth) {

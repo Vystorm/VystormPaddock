@@ -19,7 +19,11 @@ final class PaddockPanel {
     /** {@code riders} (1.20.0): the herd book's horse view leads to the trusted riders menu. */
     record Target(UUID id, String name) {}
     record Data(String name, String title, String subtitle, Material icon, List<Row> rows,
-                int page, int pages, int count, int capacity, List<String> navigation, String empty, boolean riders, Target target) {
+                int page, int pages, int count, int capacity, List<String> navigation, String empty, boolean riders, Target target, Extras extras) {
+        Data(String name, String title, String subtitle, Material icon, List<Row> rows, int page, int pages, int count,
+             int capacity, List<String> navigation, String empty, boolean riders, Target target) {
+            this(name, title, subtitle, icon, rows, page, pages, count, capacity, navigation, empty, riders, target, Extras.NONE);
+        }
         Data(String name, String title, String subtitle, Material icon, List<Row> rows, int page, int pages, int count,
              int capacity, List<String> navigation, String empty, boolean riders) {
             this(name, title, subtitle, icon, rows, page, pages, count, capacity, navigation, empty, riders, null);
@@ -28,6 +32,17 @@ final class PaddockPanel {
              int page, int pages, int count, int capacity, List<String> navigation, String empty) {
             this(name, title, subtitle, icon, rows, page, pages, count, capacity, navigation, empty, false);
         }
+    }
+    /** A button for an everyday action (1.24.0); {@code close}: the answer comes in chat, so the menu closes first. */
+    record Extra(String action, String id, String label, Material icon, String question, boolean close) {
+        Extra(String action, String label, Material icon, boolean close) { this(action, "", label, icon, null, close); }
+    }
+    /**
+     * Everyday actions next to the list: {@code offer} with its {@code answers} stands above it, {@code buttons} in the
+     * footer, {@code hint} below the list, and the animals of {@code near} have a "manage" button.
+     */
+    record Extras(String offer, List<Extra> answers, List<Extra> buttons, String hint, java.util.Set<String> near) {
+        static final Extras NONE = new Extras(null, List.of(), List.of(), null, java.util.Set.of());
     }
     record State(String search, int page, StablePage.Sort sort) {
         static final State DEFAULT = new State("", 0, StablePage.Sort.OLDEST);
@@ -98,6 +113,7 @@ final class PaddockPanel {
                         action(ctx, actions, "call", chosen),
                         action(ctx, actions, "remove", chosen).danger().confirm(ctx.text("panel.remove"),
                                 ctx.text("panel.remove-confirm", "name", chosen.name())));
+                    if (data.extras().near().contains(chosen.id())) detail.child(manage(ctx, chosen.id(), chosen.name()));
                     if (data.riders()) detail.child(Ui.button("riders").label(ctx.text("riders-button")).icon(Ui.item(Material.SADDLE))
                             .tooltip(ctx.text("riders-button-hint")).navigate(RidersMenu.PANEL, chosen.id()));
                 }
@@ -109,6 +125,9 @@ final class PaddockPanel {
         Panel panel = Panel.page(data.title()).subtitle(data.subtitle()).icon(Ui.item(data.icon())).size(Panel.Size.LARGE);
         if (data.name().equals("stable")) {
             Target target = data.target();
+            if (data.extras().offer() != null) panel.child(Ui.section(data.extras().offer()).id("offer")
+                    .child(Ui.row().gap(8).children(data.extras().answers().stream().map(extra -> extra(ctx, actions, extra)).toArray(Ui.Button[]::new))));
+            if (target != null) detail.child(manage(ctx, target.id().toString(), target.name()));
             detail.child(Ui.button("store").label(target == null ? ctx.text("store-target") : ctx.text("store-animal", "name", target.name()))
                     .disabled(target == null).onClick(a -> {
                         if (target == null) return Result.error(ctx.text("no-target"));
@@ -135,9 +154,11 @@ final class PaddockPanel {
                     .id("capacity").label(ctx.text("menu-title", "count", data.count(), "max", data.capacity())));
         }
         panel.child(Ui.row().gap(8).children(list, detail));
+        if (data.extras().hint() != null) panel.child(Ui.text(data.extras().hint()).id("hint").style(Ui.TextStyle.MUTED));
         panel.child(Ui.badge(ctx.text("panel.page", "page", data.page() + 1, "pages", data.pages())).id("page"));
         panel.footer(page(ctx, "previous", data.page() - 1, data.page() == 0, state, changes),
                 page(ctx, "next", data.page() + 1, data.page() + 1 >= data.pages(), state, changes));
+        for (Extra extra : data.extras().buttons()) panel.footer(extra(ctx, actions, extra).ghost());
         for (String destination : data.navigation()) {
             panel.footer(Ui.button("open-" + destination).label(ctx.text(titleKey(destination)))
                     .icon(Ui.item(icon(destination))).ghost().onClick(a -> {
@@ -145,6 +166,21 @@ final class PaddockPanel {
                     }));
         }
         return panel;
+    }
+
+    private static Ui.Button manage(PanelContext ctx, String id, String name) {
+        return Ui.button("manage").label(ctx.text("animal-manage", "name", name)).icon(Ui.item(Material.NAME_TAG))
+                .tooltip(ctx.text("animal-manage-hint")).navigate(AnimalMenu.PANEL, id);
+    }
+
+    private static Ui.Button extra(PanelContext ctx, Actions actions, Extra extra) {
+        Ui.Button button = Ui.button(extra.action()).label(extra.label()).icon(Ui.item(extra.icon())).onClick(a -> {
+            if (extra.close()) { a.closeAndThen(p -> actions.act(p, extra.action(), extra.id())); return Result.ok(); }
+            Result result = actions.act(a.player(), extra.action(), extra.id());
+            a.refresh();
+            return result;
+        });
+        return extra.question() == null ? button : button.confirm(ctx.text("confirm-title"), extra.question());
     }
 
     private static Ui.Button action(PanelContext ctx, Actions actions, String action, Row row) {

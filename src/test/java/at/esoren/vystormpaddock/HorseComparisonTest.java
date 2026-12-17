@@ -9,11 +9,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Horse;
 import org.bukkit.entity.Camel;
 import org.bukkit.entity.Player;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +28,7 @@ import org.mockito.MockedStatic;
 class HorseComparisonTest {
     private final Player player = mock(Player.class);
     private final List<String> chat = new ArrayList<>();
+    private final World world = mock(World.class);
     private Lang lang;
     private MockedStatic<HorseComparison.Stats> stats;
     private static final Vystorm.vystorm_core.compat.CompatInterface COMPAT = new Vystorm.vystorm_core.compat.CompatInterface() {};
@@ -34,6 +41,8 @@ class HorseComparisonTest {
             lang = Lang.create("VystormPaddock", Map.of("en", new String(in.readAllBytes(), StandardCharsets.UTF_8)));
         }
         when(player.locale()).thenReturn(Locale.US);
+        when(player.getWorld()).thenReturn(world);
+        when(player.getEyeLocation()).thenReturn(new Location(world, 0, 0, 0));
         doAnswer(i -> { chat.add(PlainTextComponentSerializer.plainText().serialize((Component) i.getArgument(0))); return null; })
                 .when(player).sendMessage(any(Component.class));
     }
@@ -64,6 +73,24 @@ class HorseComparisonTest {
         verify(ridden, never()).getHealth();
         verify(target, never()).getHealth();
         verify(player).getTargetEntity(9);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void findsTheOtherHorseWhenTheFirstLookMissesIt() {
+        Horse ridden = horse("Ridden", 0.225, 1.0, 20), target = horse("Target", 0.3375, 0.4, 30);
+        when(player.getVehicle()).thenReturn(ridden);
+        when(player.getTargetEntity(6)).thenReturn(ridden);
+        when(world.rayTrace(any(), any(), eq(6.0), any(), eq(true), eq(0.2), any())).thenAnswer(i -> {
+            Predicate<Entity> filter = i.getArgument(6);
+            assertFalse(filter.test(ridden));
+            assertFalse(filter.test(mock(Camel.class)));
+            assertTrue(filter.test(target));
+            return new RayTraceResult(new Vector(), target);
+        });
+        HorseComparison.show(COMPAT, player, lang, 6);
+        assertEquals(4, chat.size());
+        assertTrue(chat.get(0).contains("Target"));
     }
 
     @Test

@@ -73,8 +73,8 @@ class FoliaSummonTest {
         when(horse.spawnAt(any(Location.class))).thenAnswer(call -> { spawned.set(true); return true; });
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
 
-        try (var placement = mockStatic(PaddockPlugin.class, CALLS_REAL_METHODS)) {
-            placement.when(() -> PaddockPlugin.landing(eq(here), anyDouble(), anyDouble(), anyBoolean(), eq(horse))).thenReturn(here);
+        try (var placement = mockStatic(PaddockCalls.class, CALLS_REAL_METHODS)) {
+            placement.when(() -> PaddockCalls.landing(eq(here), anyDouble(), anyDouble(), anyBoolean(), eq(horse))).thenReturn(here);
             plugin.summonId(player, "id-1");
         } catch (ExceptionInInitializerError | NoClassDefFoundError noServer) {
             // the summon sound needs a running server's registries: it is played right after the spawn
