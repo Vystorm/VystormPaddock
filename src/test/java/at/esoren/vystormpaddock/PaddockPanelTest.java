@@ -71,6 +71,9 @@ class PaddockPanelTest {
         assertTrue(document.toString().contains("Summon"));
         assertTrue(PanelTesting.find(document, "previous").get("disabled").getAsBoolean());
         assertFalse(PanelTesting.find(document, "next").get("disabled").getAsBoolean());
+        assertFalse(document.toString().contains("2 entries"), "the capacity bar already counts the stable (1.26.0)");
+        assertNotNull(PanelTesting.find(document, "page"), "two pages: the page badge stays");
+        assertTrue(document.toString().contains("Name or animal type"), "search hint as placeholder");
     }
 
     @Test void givenHerd_whenRendered_thenTrackCallAndConfirmedRemovalArePresent() throws Exception {
@@ -80,6 +83,9 @@ class PaddockPanelTest {
         assertTrue(confirmation.contains("Blaze"), confirmation);
         assertFalse(confirmation.contains("Amber"), confirmation);
         assertNull(PanelTesting.find(document, "summon"));
+        List<String> ids = PanelTesting.ids(document);
+        assertTrue(ids.indexOf("call") < ids.indexOf("remove"), "removal is the last animal button (1.26.0): " + ids);
+        assertTrue(document.toString().contains("2 entries"), "herd book keeps its count line");
     }
 
     @Test void givenRaceCourses_whenRendered_thenDetailsAndTopTenHaveTabs() throws Exception {
@@ -93,9 +99,11 @@ class PaddockPanelTest {
         for (String menu : List.of("stable", "herd", "races")) {
             JsonObject document = PanelTesting.render(PaddockPanel.panel(context("en"), data(menu, List.of(), 0, 1),
                     PaddockPanel.State.DEFAULT, "gone", actions, changes));
-            assertNotNull(PanelTesting.find(document, "empty"));
+            assertNull(PanelTesting.find(document, "empty"), "the empty list says it; no second line (1.26.0)");
             for (String action : List.of("summon", "track", "call", "remove", "race-info")) assertNull(PanelTesting.find(document, action));
-            assertTrue(PanelTesting.find(document, "next").get("disabled").getAsBoolean());
+            assertNull(PanelTesting.find(document, "next"), "one page: no page arrows (1.26.0)");
+            assertNull(PanelTesting.find(document, "previous"));
+            assertNull(PanelTesting.find(document, "page"), "one page: no \"Page 1/1\" badge (1.26.0)");
         }
     }
 

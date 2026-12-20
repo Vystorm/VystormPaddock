@@ -1,3 +1,12 @@
+## 1.26.0 — 2026-12-20
+
+- Stable menu (`/paddock`, then Stable): no more "3 entries" line under the title, the capacity bar already shows "Stable (3/10)". The search field is just called "Search" and shows "Name or animal type" inside it.
+- The store button reads "Store animal" when you neither ride nor look at an animal, and tells you why when you point at it (screen and chest menu).
+- Herd book: "Remove entry" is now the last button of an animal, after "Manage" and "Trusted riders".
+- "Page 1/1" is only shown when a list really has more than one page. Buttons like "Call my last mount" or "Join a race" come first in the bottom row, before the page arrows. The page arrows themselves also only appear when there is a second page, and an empty list no longer repeats "No matching animals" next to itself.
+- Stable chest menu: the sort button just says "Sort: oldest first" (clicking it still changes the order).
+- Shorter field names in the animal details so they are no longer cut on screens (French, Italian, Portuguese, Russian and German).
+
 ## 1.25.0 — 2026-12-17
 
 - Everyday actions are in the menus now, nobody has to type them. Look at an animal (or ride it), open `/paddock` and choose "Manage": claim it, rename it, trusted riders, sell or give it away, release it, and its owner, health, speed and jump. The stable menu also shows an offer you got (accept or decline) and calls your last mount. The herd book can stop the way-finder, the race menu joins and stops a race and switches bet invitations and record messages, and "Trusted riders" can remove a player from all your animals at once.

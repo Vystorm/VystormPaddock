@@ -110,32 +110,37 @@ final class PaddockPanel {
                 case "stable" -> detail.child(action(ctx, actions, "summon", chosen).primary());
                 case "herd" -> {
                     detail.children(action(ctx, actions, "track", chosen).primary(),
-                        action(ctx, actions, "call", chosen),
-                        action(ctx, actions, "remove", chosen).danger().confirm(ctx.text("panel.remove"),
-                                ctx.text("panel.remove-confirm", "name", chosen.name())));
+                        action(ctx, actions, "call", chosen));
                     if (data.extras().near().contains(chosen.id())) detail.child(manage(ctx, chosen.id(), chosen.name()));
                     if (data.riders()) detail.child(Ui.button("riders").label(ctx.text("riders-button")).icon(Ui.item(Material.SADDLE))
                             .tooltip(ctx.text("riders-button-hint")).navigate(RidersMenu.PANEL, chosen.id()));
+                    // 1.26.0: the destructive button comes last
+                    detail.child(action(ctx, actions, "remove", chosen).danger().confirm(ctx.text("panel.remove"),
+                            ctx.text("panel.remove-confirm", "name", chosen.name())));
                 }
                 case "races" -> detail.child(action(ctx, actions, "race-info", chosen).primary());
                 default -> throw new IllegalArgumentException(data.name());
             }
-        } else detail.child(Ui.text(data.empty()).id("empty"));
+        } else if (!data.rows().isEmpty()) detail.child(Ui.text(data.empty()).id("empty"));
+        // 1.26.0: an empty list already says "No matching animals"; the detail column does not repeat it
 
-        Panel panel = Panel.page(data.title()).subtitle(data.subtitle()).icon(Ui.item(data.icon())).size(Panel.Size.LARGE);
+        Panel panel = Panel.page(data.title()).icon(Ui.item(data.icon())).size(Panel.Size.LARGE);
+        // 1.26.0: the stable's capacity bar already counts the animals; no second "3 entries" line there
+        if (!data.name().equals("stable")) panel.subtitle(data.subtitle());
         if (data.name().equals("stable")) {
             Target target = data.target();
             if (data.extras().offer() != null) panel.child(Ui.section(data.extras().offer()).id("offer")
                     .child(Ui.row().gap(8).children(data.extras().answers().stream().map(extra -> extra(ctx, actions, extra)).toArray(Ui.Button[]::new))));
             if (target != null) detail.child(manage(ctx, target.id().toString(), target.name()));
-            detail.child(Ui.button("store").label(target == null ? ctx.text("store-target") : ctx.text("store-animal", "name", target.name()))
-                    .disabled(target == null).onClick(a -> {
+            Ui.Button store = Ui.button("store").label(target == null ? ctx.text("store-target") : ctx.text("store-animal", "name", target.name()));
+            if (target == null) store.tooltip(ctx.text("store-target-hint"));
+            detail.child(store.disabled(target == null).onClick(a -> {
                         if (target == null) return Result.error(ctx.text("no-target"));
                         Result result = actions.act(a.player(), "store", target.id().toString());
                         if (result.success()) a.refresh();
                         return result;
                     }));
-            panel.child(Ui.input("search", ctx.text("panel.search")).value(state.search()).maxLength(100)
+            panel.child(Ui.input("search", ctx.text("panel.search")).placeholder(ctx.text("panel.search-hint")).value(state.search()).maxLength(100)
                     .search((a, query) -> {
                         changes.state(a.player(), new State(query, 0, state.sort())); a.refresh(); return Result.ok();
                     }));
@@ -155,10 +160,12 @@ final class PaddockPanel {
         }
         panel.child(Ui.row().gap(8).children(list, detail));
         if (data.extras().hint() != null) panel.child(Ui.text(data.extras().hint()).id("hint").style(Ui.TextStyle.MUTED));
-        panel.child(Ui.badge(ctx.text("panel.page", "page", data.page() + 1, "pages", data.pages())).id("page"));
-        panel.footer(page(ctx, "previous", data.page() - 1, data.page() == 0, state, changes),
-                page(ctx, "next", data.page() + 1, data.page() + 1 >= data.pages(), state, changes));
+        if (data.pages() > 1) panel.child(Ui.badge(ctx.text("panel.page", "page", data.page() + 1, "pages", data.pages())).id("page"));
+        // 1.26.0: everyday actions (whistle, join a race) first, then paging and the other menus
         for (Extra extra : data.extras().buttons()) panel.footer(extra(ctx, actions, extra).ghost());
+        // 1.26.0: page arrows only when there is a second page
+        if (data.pages() > 1) panel.footer(page(ctx, "previous", data.page() - 1, data.page() == 0, state, changes),
+                page(ctx, "next", data.page() + 1, data.page() + 1 >= data.pages(), state, changes));
         for (String destination : data.navigation()) {
             panel.footer(Ui.button("open-" + destination).label(ctx.text(titleKey(destination)))
                     .icon(Ui.item(icon(destination))).ghost().onClick(a -> {

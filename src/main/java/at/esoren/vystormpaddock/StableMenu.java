@@ -92,7 +92,7 @@ final class StableMenu implements InventoryHolder {
         var platform = plugin.core().compat().platform();
         menu.target = horse == null ? null : horse.getUniqueId();
         inventory.setItem(46, button(platform, plugin.lang(), player, Material.COMPASS, "hub-menu"));
-        inventory.setItem(47, horse == null ? button(platform, plugin.lang(), player, Material.SADDLE, "store-target")
+        inventory.setItem(47, horse == null ? hinted(platform, plugin.lang(), player, Material.SADDLE, "store-target", "store-target-hint")
                 : button(platform, plugin.lang(), player, Material.SADDLE, "store-animal", "name", AnimalFacts.name(horse)));
         if (plugin.canTrain(player)) inventory.setItem(51, button(platform, plugin.lang(), player, Material.HAY_BLOCK, Feature.TRAINING.label()));
         inventory.setItem(ANIMAL, horse == null ? hinted(platform, plugin.lang(), player, Material.NAME_TAG, "animal-none", "animal-none-hint")
