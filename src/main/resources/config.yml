@@ -38,6 +38,7 @@ stable-menu:
 # How many animals fit into a player's stable. Per player or group: permission vystormpaddock.slots.<n> (largest wins).
 stable-slots: 3
 
+# Seconds a player waits between two summons or calls. 0 = no wait.
 summon-cooldown-seconds: 10
 
 # Animals heal while they stand in the stable: evenly over this many minutes, fully after it (0 = no healing).
@@ -54,6 +55,7 @@ disabled-worlds: []
 
 # Worlds where calling or training is disabled. Older files without these keys inherit disabled-worlds.
 call-disabled-worlds: []
+# The same list for training.
 training-disabled-worlds: []
 
 # Ride the animal right away when it is summoned (only with a saddle).
@@ -122,12 +124,17 @@ training:
   # Animal training: riding and jumping exercises raise speed and jump strength (/paddock train). Off: no training;
   # reached levels stay on the animals.
   enabled: true
+  # Highest training level (1-10).
   max-level: 5
+  # Blocks to ride for one speed level (4 to 10000).
   ride-metres: 300
+  # Jumps for one jump level (1 to 1000).
   jumps: 12
+  # Seconds until the same animal can train again (0 to 86400).
   cooldown-seconds: 60
   # Total training bonuses are capped at +0.05 speed and +0.15 jump strength.
   speed-per-level: 0.005
+  # Jump strength added per level; the line above is the speed added per level.
   jump-per-level: 0.02
 
 betting:
@@ -137,7 +144,9 @@ betting:
   # goes to the winning side by stake; if one side is empty everyone gets their stake back. Riders cannot bet on
   # themselves. Open bets are refunded when the rider gets off, logs out or the server stops.
   enabled: true
+  # Smallest amount of one bet.
   min: 10
+  # Largest amount of one bet.
   max: 1000
   # Share the house keeps from a decided pool (0-0.5).
   house-cut: 0.05
