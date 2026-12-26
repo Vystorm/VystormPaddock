@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 class RidersMenuTest {
     private static final UUID ALEX = UUID.fromString("00000000-0000-0000-0000-00000000a1e7");
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
 
     private static final RidersMenu.Actions NONE = new RidersMenu.Actions() {
         @Override public Vystorm.vystorm_core.panel.Result removeEverywhere(Vystorm.vystorm_core.panel.PanelAction a) { return Vystorm.vystorm_core.panel.Result.ok(); }

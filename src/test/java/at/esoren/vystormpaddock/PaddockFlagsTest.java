@@ -43,7 +43,7 @@ class PaddockFlagsTest {
             expected.add(key.id());
             expected.add(key.id() + "-desc");
         }
-        for (var locale : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (var locale : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             try (var reader = new InputStreamReader(getClass().getResourceAsStream("/lang/" + locale + ".yml"), StandardCharsets.UTF_8)) {
                 var section = YamlConfiguration.loadConfiguration(reader).getConfigurationSection("area-flag");
                 assertNotNull(section);

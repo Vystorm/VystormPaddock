@@ -325,7 +325,27 @@ public final class PaddockPlugin implements Listener {
     String configProblem;
     boolean configLoaded;
 
+    /**
+     * Whether an open inventory is one of this plugin's chest menus (stable, riders' chest, choices, herd book, race
+     * tracker or any later one): its holder is a class of this plugin.
+     */
+    static boolean ownMenu(Object holder) {
+        return holder != null && holder.getClass().getName().startsWith("at.esoren.vystormpaddock.");
+    }
+
+    /** Closes this plugin's chest menus, so no icon can be taken out of a menu whose clicks nobody handles any more. */
+    void closeMenus() {
+        var inventory = core == null ? null : core.compat().inventory();
+        if (inventory == null) return;
+        for (Player player : java.util.List.copyOf(host.getServer().getOnlinePlayers())) {
+            if (Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded() && !Vystorm.vystorm_core.schedule.TaskGroup.owns(player)) continue;   // Folia: players are kicked before plugins stop
+            try { if (ownMenu(inventory.top(player.getOpenInventory()).getHolder())) player.closeInventory(); }
+            catch (RuntimeException failure) { host.getLogger().fine("Menu of " + player.getName() + " could not close: " + failure); }
+        }
+    }
+
     public void onDisable() {
+        closeMenus();
         if (panels != null) { panels.close(); panels = null; }
         bets().betsRefundAll();
         if (herdBook != null) {

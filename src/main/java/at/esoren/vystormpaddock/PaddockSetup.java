@@ -104,7 +104,7 @@ final class PaddockSetup {
      * false is returned so that a reload keeps the last good settings (Bukkit would hand back the jar defaults).
      */
     boolean readConfig() {
-        plugin.configProblem = YamlCheck.problem(new java.io.File(plugin.getDataFolder(), "config.yml"));
+        plugin.configProblem = plugin.core.data().yaml().problem(new java.io.File(plugin.getDataFolder(), "config.yml"));
         if (plugin.configProblem != null) {
             plugin.getLogger().severe("config.yml has a YAML error at " + plugin.configProblem + ". The file was left unchanged; "
                     + (plugin.configLoaded ? "the last working settings stay in use." : "features are inactive until repair.") + " Fix it and run /paddock reload.");

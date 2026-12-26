@@ -39,7 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
  * are empty while their feature is off.
  */
 class SwitchesTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final List<String> PLACEHOLDERS = List.of("stable_slots", "stable_stored", "mount_speed_level", "mount_jump_level",
             "mount_owner", "race_best", "race_rank", "race_record", "race_courses");
     @TempDir Path dir;
@@ -296,7 +296,7 @@ class SwitchesTest {
     }
 
     @Test void givenEveryLanguage_whenRead_thenTheNeedsMessageNamesTheSwitch() {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             assertTrue(YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/lang/" + code + ".yml")).getString("feature-needs", "").matches(".*\\{name}.*\\{switch}.*"), code);
     }
 

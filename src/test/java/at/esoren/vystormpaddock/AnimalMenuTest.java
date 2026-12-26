@@ -129,7 +129,7 @@ class AnimalMenuTest {
     }
 
     @Test void givenEachView_whenRendered_thenOnlyItsButtonsExistAndReleaseAsks() throws Exception {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             var lang = PaddockPanelTest.lang();
             RidersMenu.Text text = (key, args) -> lang.plain(code, key, args);
             var all = new AnimalMenu.View(HORSE.toString(), "Amber", Material.SADDLE, true, List.<String[]>of(new String[]{"animal-owner", "Alex"}), false, true, true, true, true, true);

@@ -17,7 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The rankings paddock:race-records and paddock:courses-finished in Core's placeholders (Core 0.67.0). */
 class PaddockRankingsTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final Plugin PADDOCK = PlaceholderTesting.plugin("VystormPaddock");
     private static final UUID ALEX = UUID.nameUUIDFromBytes("alex".getBytes()), SAM = UUID.nameUUIDFromBytes("sam".getBytes()),
             KIM = UUID.nameUUIDFromBytes("kim".getBytes());
@@ -139,7 +139,7 @@ class PaddockRankingsTest {
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
         assertTrue(config.getBoolean("rankings.enabled", false), "on by default");
-        assertEquals("0.88.0", PaddockPlugin.MIN_CORE, "the minimum Core version (Folia scheduling since the next release)");
+        assertEquals("0.91.0", PaddockPlugin.MIN_CORE, "the minimum Core version (YAML checks from Core since 1.27.0)");
     }
 
     /** Only PaddockRankings may name Core's ranking types: on an older Core a class that does fails to load. */

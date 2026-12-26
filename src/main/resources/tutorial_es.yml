@@ -1,0 +1,12 @@
+title: 'Paddock'
+permission: vystormpaddock.use
+pages:
+  - title: 'Reclama tu animal'
+    text: |
+      Los caballos domesticados pasan a ser tuyos automáticamente. Mira un animal y abre /paddock para reclamarlo, renombrarlo, venderlo o dejar que tus amigos lo monten.
+  - title: 'Establo y silbido'
+    text: |
+      /paddock abre tu establo: guarda animales y sácalos en cualquier lugar. Un botón llama al último animal que montaste.
+  - title: 'Entrenamiento y carreras'
+    text: |
+      Entrena tu propia montura para que sea más rápida y salte más alto, y compite con ella en circuitos desde el menú principal.

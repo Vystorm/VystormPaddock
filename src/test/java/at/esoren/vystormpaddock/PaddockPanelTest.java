@@ -29,7 +29,7 @@ class PaddockPanelTest {
 
     static Lang lang() throws Exception {
         Map<String, String> files = new HashMap<>();
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             try (var input = PaddockPanelTest.class.getResourceAsStream("/lang/" + code + ".yml")) {
                 files.put(code, new String(input.readAllBytes(), StandardCharsets.UTF_8));
             }
@@ -112,7 +112,7 @@ class PaddockPanelTest {
     }
 
     @Test void givenEachLanguage_whenRendered_thenNoPanelTranslationKeysLeak() throws Exception {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             for (String menu : List.of("stable", "herd", "races")) {
                 JsonObject document = PanelTesting.render(PaddockPanel.panel(context(code), data(menu, List.of(row("a", "Amber")), 0, 1),
                         PaddockPanel.State.DEFAULT, null, actions, changes));

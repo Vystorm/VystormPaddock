@@ -1,3 +1,12 @@
+## 1.27.0 — 2026-12-26
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling now comes from Vystorm Core: a config.yml with a typo is still left as it is and reported with line and column, the same as before.
+
+## 1.26.2 — 2026-12-26
+
+- Stopping or reloading the plugin now closes every paddock menu a player has open (stable, riders' chest, choices, herd book, race tracker), so no icon can be taken out of a menu that no longer answers clicks.
+
 ## 1.26.1 — 2026-12-22
 
 - config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.

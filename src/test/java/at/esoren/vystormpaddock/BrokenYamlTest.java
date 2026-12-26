@@ -21,6 +21,8 @@ import org.junit.jupiter.api.io.TempDir;
 class BrokenYamlTest {
     private static final String BROKEN = "# my gallery\nmax-distance: 12\nthis line has no colon\nmode: fit\n";
     @TempDir Path dir;
+    /** Core's YAML part (0.91.0): the config check goes through it. */
+    private final Vystorm.vystorm_core.config.YamlFilesInterface yaml = spy(new Vystorm.vystorm_core.config.YamlFilesInterface() {});
 
     private PaddockPlugin plugin() throws Exception {
         PaddockPlugin plugin = mock(PaddockPlugin.class, org.mockito.Mockito.withSettings().useConstructor(mock(PaddockBootstrap.class)).defaultAnswer(CALLS_REAL_METHODS));
@@ -32,6 +34,9 @@ class BrokenYamlTest {
         doAnswer(call -> { config.set(bukkitLoad(configFile)); return null; }).when(plugin).reloadConfig();
         doAnswer(call -> { config.get().save(configFile); return null; }).when(plugin.host).saveConfig();
         field(plugin, "lang", mock(Lang.class));
+        Vystorm.vystorm_core.API core = mock(Vystorm.vystorm_core.API.class, RETURNS_DEEP_STUBS);
+        when(core.data().yaml()).thenReturn(yaml);
+        field(plugin, "core", core);
         return plugin;
     }
 
@@ -48,6 +53,7 @@ class BrokenYamlTest {
         assertFalse(plugin.readConfig());
         verify(plugin.host, never()).saveConfig();
         assertArrayEquals(BROKEN.getBytes(), Files.readAllBytes(config));
+        verify(yaml).problem(config.toFile());
     }
 
     @Test void givenABrokenConfig_whenReloaded_thenTheLastGoodSettingsStayAndTheAnswerNamesLineAndColumn() throws Exception {
