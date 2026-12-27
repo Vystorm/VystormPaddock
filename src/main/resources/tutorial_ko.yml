@@ -1,0 +1,12 @@
+title: 'Paddock'
+permission: vystormpaddock.use
+pages:
+  - title: '동물 등록'
+    text: |
+      길들인 말은 자동으로 내 것이 됩니다. 동물을 보고 /paddock을 열면 등록, 이름 변경, 판매, 친구에게 태우기를 할 수 있습니다.
+  - title: '마구간과 휘파람'
+    text: |
+      /paddock이 마구간을 엽니다. 동물을 맡기고 어디서든 꺼낼 수 있습니다. 버튼 하나로 마지막으로 탄 동물을 부릅니다.
+  - title: '훈련과 경주'
+    text: |
+      내 탈것을 훈련해 더 빠르고 높이 뛰게 하고, 메인 메뉴의 코스에서 경주하세요.

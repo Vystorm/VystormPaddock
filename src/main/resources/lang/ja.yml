@@ -1,0 +1,639 @@
+usage-trust: "<gray>/paddock trust|untrust プレイヤー（動物を見るか乗った状態で）。"
+denied: "<red>この権限がありません。"
+player-only: "<red>ゲーム内で実行してください。"
+reloaded: "<green>Vystorm Paddockを再読み込みしました。"
+no-target: "<red>動物を見るか、動物に乗ってください。"
+not-claimed: "<red>この動物は誰のものでもありません。手なずけてから /paddock で登録してください。"
+not-yours: "<red>この動物は <yellow>{owner}</yellow> のものです。"
+already-yours: "<gray>この動物はすでにあなたのものです。"
+tame-first: "<red>先にこの動物を自分で手なずけてください。"
+claimed: "<green>🐎 <yellow>{name}</yellow> があなたのものになりました。乗れるのはあなたと信頼したプレイヤーだけです。"
+released: "<gray>{name} の登録を解除しました。"
+trusted: "<green>{player} が {name} に乗れるようになりました。"
+untrusted: "<gray>{player} は {name} に乗れなくなりました。"
+unknown-player: "<red>不明なプレイヤー: {player} <gray>綴りを確認してください。このサーバーに参加したことがあるプレイヤーが必要です。"
+info: "<gold>{name}</gold> <gray>– 所有者 <yellow>{owner}</yellow>、信頼: <white>{trusted}</white>、<white>{stats}"
+stored: "<green>{name} を厩舎に預けました ({count}/{max})。/paddock で連れ戻せます。"
+stable-full: "<red>厩舎がいっぱいです（{max}頭）。"
+list-header: "<gold>あなたの厩舎 ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>空です。自分の動物を見て /paddock で預けてください。"
+not-in-stable: "<red>厩舎にそのような動物はいません。/paddock を見てください。"
+summoned: "<green>🐎 {name} が来ました。"
+summoned-healed: "<green>🐎 {name} が来ました。厩舎で休んで元気です <gray>(+{hearts} ❤)"
+cooldown: "<red>再び呼ぶまで{seconds}秒待ってください。"
+world-disabled: "<red>このワールドでは呼び出せません。"
+died-at: "<red>☠ あなたの動物 {name} が {place} ({world}) で死にました。"
+died-killed: "<red>☠ あなたの動物 {name} が {place} ({world}) で {player} に倒されました。"
+failed: "<red>失敗しました。詳細はサーバーログを確認してください。"
+pet-managed: "<gray>この動物はVystormのペットです。/pet で管理してください。Paddockは保護するだけです。"
+list-hover: "<gray>クリックで {name} を呼ぶ"
+info-breeding: "<gray>繁殖スコア <gold>{rating}/100</gold>、父 <white>{sire}</white>、母 <white>{dam}</white>、{generation}世代"
+foal: "<green>🐴 {sire} と {dam} の子が生まれ、あなたのものになりました（繁殖スコア {rating}/100）。"
+usage-rename: "<gray>/paddock rename 名前（動物を見るか乗った状態で）。"
+renamed: "<green>動物の名前が <yellow>{name}</yellow> になりました。"
+call-not-found: "<red>最後に乗った動物は近くにいません（未ロード、厩舎、またはいなくなりました）。"
+call-other-world: "<red>あなたの動物は別のワールドにいます。"
+called: "<green>📯 {name} が駆けつけます。"
+menu-title: "厩舎 ({count}/{max})"
+menu-name: "<gold>{name}"
+menu-lore:
+  - "<gray>{type}"
+  - "<gray>預けた日 {date}"
+  - "<yellow>クリックで呼ぶ"
+herd-title: "群れ名簿 ({count})"
+herd-lore:
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>最終確認 {date}、{status}"
+  - "<yellow>左クリック: 道案内"
+  - "<yellow>右クリック: ここへ呼ぶ"
+  - "<red>Shift + 右クリック: 項目を削除"
+  - "<yellow>Shift + 左クリック: 信頼する騎手"
+herd-away: "{distance}先"
+herd-elsewhere: "別のワールド"
+herd-loaded: "現在近く"
+herd-unloaded: "チャンク未ロード"
+herd-stable: "<gold>あなたの厩舎"
+herd-stable-lore:
+  - "<gray>預けている動物"
+  - "<yellow>クリックで開く"
+herd-empty: "<gray>群れ名簿は空です。登録した動物は、乗るかエリアが読み込まれるとここに表示されます。"
+herd-disabled: "<red>このサーバーでは群れ名簿が無効です。"
+herd-removed: "<gray>{name} を群れ名簿から削除しました。"
+herd-not-loaded: "<gray>{name} は遠すぎて呼べません。矢印を追ってください。"
+herd-other-world: "<red>{name} はワールド {world} で最後に確認されました。"
+herd-tracking: "<green>🧭 アクションバーの矢印に従って {name} まで進みます。群れ名簿で停止できます。"
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 {name} はすぐそこにいます。"
+herd-arrived: "<gray>{name} が最後に確認された場所です。"
+herd-track-end: "<gray>道案内を停止しました。"
+herd-track-stopped: "<gray>道案内を停止しました。"
+herd-not-tracking: "<gray>追跡中の動物はいません。"
+vmenu-herd: "群れ名簿"
+vmenu-herd-desc: "馬の居場所と道順"
+vmenu-races: "競馬"
+vmenu-races-desc: "コース、記録、自己ベスト"
+race-title: "レースコース"
+race-lore:
+  - "<gray>{world}: {place} からスタート"
+  - "<gray>チェックポイント{checkpoints}個"
+  - "<gold>記録: {record}"
+  - "<gray>自己ベスト: {best}"
+  - "<yellow>クリックでトップ10"
+race-disabled: "<red>このサーバーではレースが無効です。"
+race-none: "<gray>レースコースはまだありません。"
+race-unknown: "<red>{course} というコースはありません。"
+race-not-running: "<gray>レースに参加していません。"
+race-info: "<gold>🏁 {course}</gold> <gray>– <white>{place}</white> ({world}) からスタート、チェックポイント{checkpoints}個。スタートサークルを出るとタイム計測が始まります。"
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>まだタイムがありません。一番乗りになろう！"
+race-your-rank: "<gray>あなた: {rank}位 ({time})"
+race-ready: "<yellow>🏁 {course}: スタートサークルを出るとタイム計測開始"
+race-go: "<green>🏁 スタート！{course} – ゴールまでゲート{total}個。"
+race-progress: "<gold>⏱ {time}</gold> <gray>ゲート {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>{course} のレースをキャンセルしました。"
+race-timeout: "<red>{course} のレースをキャンセル: 時間切れです。"
+race-finish: "<green>🏁 {course} を <white>{time}</white> で完走。自己ベストは {best} のままです（{rank}位）。"
+race-finish-best: "<green>🏁 {course} を <white>{time}</white> で完走 – 自己ベスト更新！{rank}位。"
+race-record: "<gold>🏆 {player} が {course} で新記録: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete コース, /paddock course radius コース ブロック数"
+course-bad-name: "<red>コース名: 英数字、-、_ で最大24文字。"
+course-exists: "<red>{course} というコースはすでにあります。"
+course-created: "<green>コース {course} を作成しました。スタートは立っている場所です（半径 {radius}）。/paddock course point {course} でチェックポイントを追加してください。最後の点がゴールです。"
+course-other-world: "<red>このコースはワールド {world} にあります。"
+course-point: "<green>{course} に点 {number} を追加しました。最後の点がゴールです。"
+course-no-point: "<red>スタートだけが残っています。"
+course-undone: "<gray>{course} の最後の点を削除しました（スタート以外あと{count}個）。"
+course-radius: "<green>{course} の半径が {radius} ブロックになりました。"
+course-reset: "<gray>{course} のすべてのタイムを削除しました。"
+course-deleted: "<gray>コース {course} を削除しました。"
+
+# Vystorm Core経由の /paddock: プレイヤーごとの説明、ヘルプ、タブ補完。commands.paddock直下の "aliases" は
+# 追加のルートコマンド（サーバー全体。管理者が言語を選びます: Coreのconfig commands.localized-aliases）。サブコマンドの "name"
+# と "aliases" はすべての言語で使え、英語も常に使えます。
+compare-ride: "<red>馬に乗って、別の馬と比較してください。"
+compare-target: "<red>乗ったまま、届く範囲の別の馬を見てください。"
+compare-header: "<gold>{ridden}（乗馬中）→ {target}（見ている馬）。差分: 見ている馬 − 乗馬中。速度とジャンプは推定値です。"
+compare-speed: "<gray>速度 (ブロック/秒): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>ジャンプ (ブロック): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>最大体力 (❤): <white>{ridden} → {target}</white> ({delta})"
+compare-foal-header: "<gold>この2頭の子が持ちうる値:"
+compare-foal-speed: "<gray>速度 (ブロック/秒): <white>{low} – {high}</white>、速い親を超える確率: <white>{chance}%"
+compare-foal-jump: "<gray>ジャンプ (ブロック): <white>{low} – {high}</white>、高く跳ぶ親を超える確率: <white>{chance}%"
+compare-foal-health: "<gray>最大体力 (❤): <white>{low} – {high}</white>、体力の高い親を超える確率: <white>{chance}%"
+compare-kin-parent: "<yellow>この2頭は親子です。"
+compare-kin-full-siblings: "<yellow>この2頭は同じ親の兄弟です。"
+compare-kin-half-siblings: "<yellow>この2頭は半兄弟です。"
+
+menu-page-title: "厩舎 {page}/{pages}"
+menu-previous: "<yellow>前のページ"
+menu-next: "<yellow>次のページ"
+menu-summary: "<gold>厩舎 {count}/{max} — {matches}件一致"
+menu-clear: "<yellow>検索をクリア: {search}"
+menu-no-matches: "<gray>一致する動物がいません"
+menu-sort-oldest: "<yellow>並び順: 古い順"
+menu-sort-newest: "<yellow>並び順: 新しい順"
+menu-sort-name: "<yellow>並び順: 名前"
+menu-sort-type: "<yellow>並び順: 動物の種類"
+
+commands:
+  paddock:
+    description: "馬の登録、保護、厩舎、呼び出し。群れ名簿と競馬"
+    aliases: []
+    sub:
+      train:
+        name: "train"
+        aliases: []
+        description: "乗馬とジャンプの制限付き訓練で、自分の騎乗動物を鍛える"
+        args:
+          exercise: "EXERCISE"
+      claim:
+        name: claim
+        aliases: []
+        description: "見ている、または乗っている手なずけた動物を登録"
+      release:
+        name: release
+        aliases: []
+        description: "動物の登録を解除"
+      offer:
+        name: offer
+        aliases: []
+        description: "見ている動物をプレイヤーに提供"
+        args:
+          player: PLAYER
+          price: PRICE
+      accept:
+        name: accept
+        aliases: []
+        description: "受けた動物の提供を受け入れる"
+        args:
+          offer: "OFFER ID"
+      decline:
+        name: decline
+        aliases: []
+        description: "受けた動物の提供を断る"
+        args:
+          offer: "OFFER ID"
+      trust:
+        name: trust
+        aliases: []
+        description: "プレイヤーがあなたの動物に乗って使えるようにする"
+        args:
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "プレイヤーのあなたの動物へのアクセスを取り消す"
+        args:
+          player: PLAYER
+      compare:
+        name: compare
+        aliases: []
+        description: "乗っている馬と見ている馬を比較"
+      info:
+        name: info
+        aliases: []
+        description: "動物の所有者、信頼するプレイヤー、能力、繁殖"
+      rename:
+        name: rename
+        aliases: []
+        description: "動物に名前を付ける"
+        args:
+          name: NAME
+      store:
+        name: store
+        aliases: []
+        description: "動物を厩舎に入れる"
+      list:
+        name: list
+        aliases: []
+        description: "厩舎の動物を一覧表示"
+      stable:
+        name: stable
+        aliases: []
+        description: "厩舎を開く。名前や英語の動物名で検索可能"
+        args:
+          search: "SEARCH"
+      summon:
+        name: summon
+        aliases: []
+        description: "動物を厩舎から出す"
+        args:
+          animal: "NUMBER|NAME|--id ID"
+      call:
+        name: call
+        aliases: []
+        description: "最後に乗った動物を口笛で呼ぶ"
+      herd:
+        name: herd
+        aliases: []
+        description: "ワールドにいる動物の群れ名簿。stopで案内矢印を終了"
+        args:
+          stop: stop
+      bet:
+        name: bet
+        aliases: []
+        description: "スタート待ちの騎手に賭ける: 自己ベストを超えるか外すか"
+        args:
+          rider: "RIDER"
+          side: "beat|miss"
+          amount: "AMOUNT"
+      race:
+        name: race
+        aliases: []
+        description: "レースコース、記録、タイム。stopで走行を終了"
+        args:
+          course: "COURSE|stop"
+      course:
+        name: course
+        aliases: []
+        description: "レースコースを作成・編集"
+        sub:
+          create:
+            name: create
+            aliases: []
+            description: "立っている場所から始まる新しいコース"
+            args:
+              course: COURSE
+          label:
+            name: label
+            description: "コースの表示名を設定"
+            args:
+              label: "Name"
+          point:
+            name: point
+            aliases: []
+            description: "立っている場所にチェックポイントを追加（最後がゴール）"
+            args:
+              course: COURSE
+          undo:
+            name: undo
+            aliases: []
+            description: "最後のチェックポイントを削除"
+            args:
+              course: COURSE
+          radius:
+            name: radius
+            aliases: []
+            description: "チェックポイントの大きさ (1～16ブロック)"
+            args:
+              course: COURSE
+              blocks: BLOCKS
+          reset:
+            name: reset
+            aliases: []
+            description: "コースのすべてのタイムを削除"
+            args:
+              course: COURSE
+          delete:
+            name: delete
+            aliases: []
+            description: "コースを削除"
+            args:
+              course: COURSE
+      alerts:
+        name: alerts
+        description: "レース記録の告知または賭けの招待を切り替え"
+        args:
+          kind: "records|bets"
+      reload:
+        name: reload
+        aliases: []
+        description: "configと言語ファイルを再読み込み"
+    values:
+      ride: "乗る"
+      jump: "跳ぶ"
+      status: "状態"
+      stop: "停止"
+
+# 無料機能リリース: 訓練
+training-stopped: "訓練を停止しました。保存済みの進捗は残ります。"
+training-requirements: "サバイバルで、自分の成体のウマ、ロバ、ラバ、ラクダに乗ってください。ペットと無効なワールドでは訓練できません。"
+training-status: "訓練: 速度 {speed}/{max}、ジャンプ {jump}/{max}、乗馬 {ride}/{rideGoal} m、ジャンプ {jumps}/{jumpGoal}回、回復 {cooldown}秒。"
+training-usage: "/paddock train ride|jump|status|stop を使ってください。"
+training-max: "この訓練は最大レベルに達しています。"
+training-unavailable: "この動物はその訓練ができないか、訓練データに管理者の確認が必要です。"
+training-ride: "乗馬訓練を開始: 地上を移動してください。テレポート、降りる、10分経過で終了します。"
+training-jump: "ジャンプ訓練を開始: 平らな地面で、長さ2ブロック以上・高さ0.6ブロック以上のジャンプで着地してください。"
+training-level: "訓練が向上！速度 {speed}/{max}、ジャンプ {jump}/{max}。動物は回復時間が必要です。"
+bet:
+  suspicious-party: "<gold>⚠ 賭けの確認: {player}（{rider}の一行）が、{course} で {rider} が外すことに賭けて {amount} を獲得。"
+  suspicious-abort: "<gold>⚠ 賭けの確認: {rider} が {course} で走行を中止したため、{player} が「負ける」で {amount} を獲得。"
+  open: "<gold>🏇 賭け受付中: {rider} が {course} のスタートにいます。{target} を超えられる？ <click:run_command:'/paddock bet'><yellow>[今すぐ賭ける]</yellow></click>"
+  target-finish: "ゴール"
+  closed-rider: "<gold>🏇 {count}件の賭けが一緒に走ります – 賞金プール {pool}。スタート！"
+  closed: "<gray>🏇 {rider} への賭けを締め切りました – プール {pool}。"
+  won: "<green>🏇 {rider} が成功 – {amount} を獲得！ · {course} · 賭け金 {stake} · 入金 {amount}"
+  returned: "<gray>🏇 {rider} への賭けを返金: {amount}。 · {course} · 賭け金 {stake} · 入金 {amount}"
+  lost: "<red>🏇 {rider} への賭けは外れました。 · {course} · 賭け金 {stake} · 入金 {amount}"
+  refund: "<gray>🏇 {rider} の走行が始まりませんでした – {amount} が戻りました。 · {course} · 賭け金 {stake} · 入金 {amount}"
+  disabled: "<gray>このサーバーではレースの賭けが無効です。"
+  no-economy: "<red>レースの賭けには経済プラグインが必要です。"
+  none-open: "<gray>今スタートで待っている騎手はいません。"
+  row: "<yellow>{rider}</yellow> <gray>{course} · プール {pool} · 超える ×{beat} · 外す ×{miss}"
+  usage: "<gray>/paddock bet [騎手 beat|miss 金額]"
+  placed: "<green>🏇 {rider} に {amount} – {side}（現在のオッズ ×{odds}）。"
+  on-you: "<gold>🏇 {player} があなたの走行に賭けました – プール {pool}。"
+  side-beat: "自己ベストを超える"
+  side-miss: "超えられない"
+  word-beat: "勝つ"
+  word-miss: "負ける"
+  error-closed: "<red>{rider} はレースのスタートで待っていないか、すでに走行が始まっています。"
+  error-self: "<red>自分の走行には賭けられません。"
+  error-twice: "<red>この走行にはすでに賭けています。"
+  error-amount: "<red>賭け金は{min}～{max}です。"
+  error-full: "<red>この走行にはこれ以上賭けられません。"
+  error-money: "<red>そんなにお金がありません。"
+trade:
+  disabled: "<gray>このサーバーでは動物の取引が無効です。"
+  not-owner: "<red>この動物を提供できるのは所有者だけです。"
+  buyer-offline: "<red>{player} はオンラインではありません。"
+  self: "<red>自分には売れません。"
+  buyer-no-permission: "<red>{player} はここで動物を所有できません。"
+  bad-price: "<red>250や99.50のように価格を指定してください（価格なし = 贈り物）。"
+  no-economy: "<red>価格にはVault経済が必要です。代わりに贈り物として提供してください。"
+  free: "無料"
+  offered: "<green>{name} を {player} に提供しました ({price})。"
+  incoming: "<gold>🐴 {player} が {name} ({type}) を {price} で提供しています。{seconds}秒間有効。"
+  accept-button: "<green>[受け入れる]"
+  decline-button: "<red>[断る]"
+  none: "<gray>未処理の動物の提供はありません。"
+  gone: "<red>{name} はもう利用できません。"
+  too-poor: "<red>{price} が必要です。"
+  payment-failed: "<red>支払いが完了しませんでした。何も変わっていません。"
+  bought: "<green>🐴 {name} があなたのものになりました（{player} から、{price}）。"
+  sold: "<green>🐴 {player} が {name} を受け取りました ({price})。"
+  sold-inbox: "{player} があなたの動物 {name} を購入しました ({price})。"
+  declined: "<gray>{name} を断りました。"
+  declined-seller: "<gray>{player} が {name} を断りました。"
+panel:
+  sort-oldest: "古い順"
+  sort-newest: "新しい順"
+  sort-name: "名前"
+  sort-type: "動物の種類"
+  details: "詳細"
+  records: "トップ10"
+  search: "検索"
+  search-hint: "名前または動物の種類"
+  sort: "動物を並べ替え"
+  summon: "呼ぶ"
+  track: "道案内"
+  call: "ここへ呼ぶ"
+  remove: "項目を削除"
+  remove-confirm: "{name} を群れ名簿から削除しますか？動物はその場に残ります。"
+  race-info: "コースをチャットに表示"
+  page: "{page}/{pages}ページ"
+  entries: "{count}件"
+  type: "動物の種類"
+  stored: "預けた日"
+  world: "ワールド"
+  place: "場所"
+  seen: "最終確認"
+  status: "状態"
+  checkpoints: "チェックポイント"
+  record: "記録"
+  best: "自己ベスト"
+  none: "なし"
+  types:
+    horse: "ウマ"
+    donkey: "ロバ"
+    mule: "ラバ"
+    llama: "ラマ"
+    trader_llama: "商人のラマ"
+    camel: "ラクダ"
+    skeleton_horse: "スケルトンホース"
+    zombie_horse: "ゾンビホース"
+    other: "動物"
+feature-off: "<red>この機能はこのサーバーで無効です。"
+switches:
+  region-members: "区画や保護エリアのメンバーが、そこであなたの動物を使えます (Core 0.88.2、EstatesまたはProtect)"
+  claims: "プラグイン全体: 登録した動物、厩舎、レースなど"
+  auto-claim: "手なずけると動物を自動登録"
+  environment: "登録した動物は落下、火、モブから安全"
+  trust: "信頼するプレイヤーがあなたの動物を使える"
+  stable: "仮想厩舎: 預ける、呼ぶ、一覧表示"
+  stable-menu: "検索できる厩舎メニュー"
+  rest: "厩舎にいる間、動物が回復"
+  mount-on-summon: "呼び出した動物にすぐ乗る"
+  info: "動物の情報と比較"
+  death-notices: "動物がいつどこで死んだか所有者に通知"
+  call: "最後に乗った動物を呼ぶ"
+  call-horn: "ヤギの角笛を吹くと最後に乗った動物を呼ぶ"
+  call-across-worlds: "他のワールドの動物も呼ぶ"
+  rename: "名札なしで動物の名前を変更"
+  breeding: "父・母・世代つきの繁殖記録"
+  claim-foals: "あなたの動物の子はあなたのもの"
+  pets: "Vystorm Petsの動物を所有者のために保護"
+  herd: "各動物の最終確認場所つきの群れ名簿"
+  races: "コースと記録つきの競馬"
+  courses: "レースコースの作成と変更"
+  record-announcements: "新しいコース記録を全員に知らせる"
+  checkpoints: "次のチェックポイントをパーティクルで表示"
+  betting: "レースの賭け"
+  bet-log: "精算した賭けを記録し、不審なものに印を付ける"
+  training: "速度とジャンプの動物訓練"
+  trade: "他のプレイヤーに動物を売る・贈る"
+  rankings: "ボードとプレースホルダー用のランキング paddock:race-records と paddock:courses-finished（Vystorm Core 0.67.0が必要）"
+  tutorial: "メインメニューのチュートリアル"
+placeholder:
+  stable_slots: "プレイヤーの厩舎の枠数"
+  stable_stored: "プレイヤーの厩舎にいる動物の数"
+  mount_speed_level: "騎乗中の動物の速度訓練レベル"
+  mount_jump_level: "騎乗中の動物のジャンプ訓練レベル"
+  mount_owner: "騎乗中の動物の所有者"
+  race_best: "コースでのプレイヤーの自己ベスト"
+  race_rank: "コースでのプレイヤーの順位。タイムがなければ0"
+  race_record: "コースの記録タイム"
+  race_courses: "レース可能なコース"
+switch-names:
+  region-members: "エリアのメンバー"
+  claims: "登録した動物"
+  auto-claim: "手なずけ時の登録"
+  environment: "環境からの保護"
+  trust: "信頼"
+  stable: "仮想厩舎"
+  stable-menu: "厩舎ブラウザ"
+  rest: "厩舎で休憩"
+  mount-on-summon: "呼び出し時に騎乗"
+  info: "情報と比較"
+  death-notices: "死亡通知"
+  call: "呼び出し"
+  call-horn: "角笛の呼び出し"
+  call-across-worlds: "ワールドをまたぐ呼び出し"
+  rename: "名前変更"
+  breeding: "繁殖記録"
+  claim-foals: "子は自動登録"
+  pets: "Vystorm Petsとの連携"
+  herd: "群れ名簿"
+  races: "競馬"
+  courses: "コース作成"
+  record-announcements: "記録の告知"
+  checkpoints: "チェックポイントのパーティクル"
+  betting: "レースの賭け"
+  bet-log: "賭けの記録"
+  training: "動物訓練"
+  trade: "動物の取引"
+  rankings: "ランキング"
+  tutorial: "チュートリアル"
+feature-needs: "<red>これには「{name}」({switch}) が必要ですが、このサーバーでは無効です。"
+config-broken: "<red>{file} を再読み込みしませんでした: {problem} でYAMLエラー。ファイルは変更せず、最後に動作した設定が使われます。"
+rankings:
+  race-records:
+    label: "コース記録"
+    description: "騎手が記録を持つレースコース"
+  courses-finished:
+    label: "完走したコース"
+    description: "騎手が一度でも完走したレースコース"
+riders-button: "信頼する騎手"
+riders-button-hint: "この動物に乗れるほかの人"
+riders-title: "信頼する騎手: {name}"
+riders-section: "信頼する騎手 ({count})"
+riders-not-loaded: "<gray>この動物は今ロードされていません。近づいてから、信頼する騎手をもう一度開いてください。"
+riders-add: "プレイヤーを信頼"
+riders-add-hint: "そのプレイヤーが {name} に乗れるようになります"
+riders-none: "{name} に乗れる人はまだほかにいません。"
+riders-remove-hint: "クリックで信頼を取り消す"
+riders-remove-title: "信頼を取り消しますか？"
+riders-remove-text: "{player} は {name} に乗れなくなりました。"
+riders-pick-title: "プレイヤーを信頼"
+riders-pick-subtitle: "この動物に乗れるのは誰ですか？"
+riders-prompt-title: "プレイヤーを信頼"
+riders-prompt: "この動物に乗れるプレイヤーの名前:"
+riders-prompt-failed: "<gray>動物を見て /paddock trust プレイヤー と入力してください。"
+riders-chest-title: "信頼する騎手: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>{name} に乗れます"
+  - "<red>右クリック2回: 信頼を取り消す"
+riders-armed-lore:
+  - "<red>もう一度右クリック: {player} は乗れなくなります"
+  - "<gray>ほかのクリックなら信頼を維持します"
+riders-back-item: "<yellow>群れ名簿に戻る"
+riders-add-item: "<green>プレイヤーを信頼"
+riders-add-lore:
+  - "<gray>そのプレイヤーが {name} に乗れるようになります"
+  - "<yellow>クリックで選ぶ"
+riders-close-item: "<red>閉じる"
+
+area-flag:
+  animal-protection: "動物の保護"
+  animal-protection-desc: "拒否すると、ここで他のプレイヤーが登録済みの動物に乗る、傷つける、リードでつなぐ、操作することを防げます。"
+  environment-protection: "環境保護"
+  environment-protection-desc: "拒否すると、ここで登録済みの動物が環境ダメージを受けるようになります。"
+  auto-claim: "手なずけ時の登録"
+  auto-claim-desc: "拒否すると、ここで手なずけても動物が自動登録されません。"
+  claim-foals: "子馬の登録"
+  claim-foals-desc: "拒否すると、ここで生まれた子馬が自動登録されません。"
+  stable-store: "厩舎への預け入れ"
+  stable-store-desc: "拒否すると、ここでプレイヤーが動物を預けられなくなります。"
+  stable-summon: "厩舎からの呼び出し"
+  stable-summon-desc: "拒否すると、ここでプレイヤーが厩舎の動物を呼び出せなくなります。"
+  call-animal: "動物の呼び出し"
+  call-animal-desc: "拒否すると、ここでプレイヤーが動物を自分のもとへ呼べなくなります。"
+  horse-races: "競馬"
+  horse-races-desc: "拒否すると、ここで騎手がタイムトライアルを開始・継続できなくなります。"
+  horse-training: "馬の訓練"
+  horse-training-desc: "拒否すると、ここで騎手が訓練の進捗を得られなくなります。"
+  race-betting: "レースの賭け"
+  race-betting-desc: "拒否すると、ここでプレイヤーがレースの賭けをできなくなります。"
+
+offer-stale: "この提供は期限切れか、置き換えられました。"
+release-check: "{name} を手放し、信頼する騎手と群れ名簿の項目を消去しますか？"
+selection-changed: "選択が変わりました。もう一度開いてください。"
+confirm-title: "確認"
+course-check: "コース {course} に「{action}」を実行しますか？{count}件の記録が消えます。"
+vmenu-stable-desc: "動物を預けて呼び出します。"
+store-target: "動物を預ける"
+store-target-hint: "先に動物に乗るか見てください"
+store-animal: "{name} を預ける"
+hub-menu: "ハブ"
+bet-menu: "騎手に賭ける"
+stake-menu: "賭け金を選ぶ"
+bet-check: "{rider} ({side}) に {amount} を賭けますか？"
+
+mount-occupied: "<red>動物に同乗者がいます。"
+no-landing: "<red>近くに空いている対応した場所がありません。"
+payment-pending: "支払い保留中。参照 {id}。"
+bet-review: "レースの賭けを確認 · {course} · {rider} · 賭け金 → 払戻 (純利益): {details}"
+race-join: "スタートで騎乗したまま {course} に参加"
+race-boundary: "レース {course} はレース境界で終了しました。"
+alerts-setting: "メッセージ: {state}"
+trade-location: "{world} の {place} にコース"
+mount-stats: "%.0f/%.0f ❤、%.1f ブロック/秒、ジャンプ %.1f"
+herd-archived: "群れ名簿がいっぱいです。{name} ({id}) の最後の場所を保管しました。"
+stable-unavailable: "利用できない厩舎項目 · {id}"
+revoke-herd: "{player} の群れ全体へのアクセスを取り消しますか？"
+race-overlap: "スタートが {course} と重なっています。騎手はどちらのコースも選べます。"
+remove-time: "{course} の {player} のタイム {time} を削除しますか？"
+radius-preview: "{course}: 半径を {old} → {new} に変更し、{count}件の記録を保管しますか？"
+record-pending: "{course} · {time} 保存待ち。"
+training-timeout: "訓練時間が終了しました。"
+training-boundary: "訓練はエリア境界で終了しました。"
+training-teleport: "テレポートで訓練が終了しました。"
+training-ready: "回復完了。訓練が再び有効です。"
+offline-capacity: "所有者がオフラインです。/paddock store override で容量の例外を記録してください。"
+pool-refundable: "片側だけのプール: 賭け金は返金されます。"
+boundary-refund: "{rider} がレース境界を越えました。賭け金を返金: {amount}。 · {course} · 賭け金 {stake} · 入金 {amount}"
+race-already-running: "先に現在のレースを終えるか止めてください。"
+trade-refunded: "取引の返金を入金: {amount}。 · {course} · 賭け金 {stake} · 入金 {amount}"
+ride-rights: "乗るだけ"
+legacy-rights: "乗る、扱う、インベントリにアクセス、ダメージを与える"
+trade-permission: "{player} には動物取引の権限がありません。"
+call-unloaded: "最後の騎乗動物 ({id}) は利用できません。厩舎か群れ名簿で最終確認場所を確認してください。"
+course-label: "名前 · {course} → {label}"
+call-disabled-worlds: "呼び出しなしのワールド"
+call-disabled-worlds-desc: "騎乗動物を口笛で呼べないワールド。"
+training-disabled-worlds: "訓練なしのワールド"
+training-disabled-worlds-desc: "乗馬とジャンプの訓練が無効なワールド。"
+alerts-usage: "レース記録の告知または賭けの招待を切り替え · /paddock alerts records|bets"
+call-unknown: "口笛を使う前に、登録した騎乗動物に乗ってください。"
+training-jump-height: "高さ0.6ブロック以上跳んでください。"
+training-jump-distance: "着地前に2ブロック以上進んでください。"
+training-jump-landing: "踏み切りの高さから1ブロック以内に着地してください。"
+
+# 日常操作のメニュー (1.24.0): 動物1頭、取引の提供、群れ名簿、レース、騎手
+animal-manage: "{name} を管理"
+animal-manage-hint: "情報、名前、騎手、売却、手放し"
+animal-none: "見ている動物がいません"
+animal-none-hint: "動物を見るか乗ってから、このメニューを開いてください"
+animal-too-far: "<red>動物が遠すぎます。近づいてメニューをもう一度開いてください。"
+animal-actions: "操作"
+animal-owner: "所有者"
+animal-free: "なし"
+animal-riders: "騎手"
+animal-stats: "能力"
+animal-breeding: "繁殖"
+animal-claim: "この動物を登録"
+animal-claim-hint: "登録すると、あなたと信頼したプレイヤーだけが使えます"
+animal-rename: "名前変更"
+animal-rename-hint: "32文字まで"
+animal-offer: "売る・贈る"
+animal-offer-hint: "オンラインのプレイヤーを選びます。相手の承認が必要です"
+animal-price: "{player} への {name} の価格"
+animal-price-hint: "0 なら贈り物になります"
+animal-compare: "馬を比較"
+animal-compare-hint: "一方の馬に乗り、もう一方を見てください"
+animal-compare-how: "2頭の馬を比べるには、一方に乗り、もう一方を見て /paddock を開いてください。"
+animal-release: "手放す"
+animal-release-hint: "動物は誰のものでもなくなります"
+offer-from: "{player} が {name} を提供しています ({price})"
+offer-buy-check: "{name} を {price} で購入しますか？"
+offer-accept: "受け入れる"
+offer-decline: "断る"
+whistle: "最後の騎乗動物を呼ぶ"
+track-stop: "道案内を止める"
+race-start: "{course} に参加"
+race-start-choose: "レースを選ぶ"
+race-start-how: "参加するにはスタートサークルに入ってください。"
+race-stop: "レースを止める"
+alerts-records-state: "記録メッセージ: {state}"
+alerts-bets-state: "賭けの招待: {state}"
+riders-everywhere-section: "すべての動物"
+riders-everywhere: "プレイヤーをすべてから外す"
+riders-everywhere-hint: "すべての動物で信頼を取り消します"
+herd-untrusted: "<gray>{player} はあなたのどの動物にも乗れなくなりました。"
+state-on: "オン"
+state-off: "オフ"
+command-help-hint: "/paddock help"

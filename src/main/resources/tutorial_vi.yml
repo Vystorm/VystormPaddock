@@ -1,0 +1,12 @@
+title: 'Paddock'
+permission: vystormpaddock.use
+pages:
+  - title: 'Nhận thú của bạn'
+    text: |
+      Ngựa đã thuần hóa tự động thuộc về bạn. Nhìn một con thú và mở /paddock để nhận, đổi tên, bán hoặc cho bạn bè cưỡi.
+  - title: 'Chuồng và còi'
+    text: |
+      /paddock mở chuồng của bạn: gửi thú và đưa chúng ra ở bất cứ đâu. Một nút gọi con thú bạn cưỡi gần nhất.
+  - title: 'Huấn luyện và đua'
+    text: |
+      Huấn luyện tọa kỵ của bạn để nhanh hơn và nhảy cao hơn, rồi đua trên các đường đua từ menu chính.

@@ -1,0 +1,12 @@
+title: 'Paddock'
+permission: vystormpaddock.use
+pages:
+  - title: 'Claim je dier'
+    text: |
+      Getemde paarden worden automatisch van jou. Kijk naar een dier en open /paddock om het te claimen, te hernoemen, te verkopen of vrienden erop te laten rijden.
+  - title: 'Stal en fluitje'
+    text: |
+      /paddock opent je stal: stal dieren en haal ze overal weer tevoorschijn. Een knop roept het dier waarop je het laatst reed.
+  - title: 'Training en races'
+    text: |
+      Train je eigen rijdier om het sneller te maken en hoger te laten springen, en race ermee op banen vanuit het hoofdmenu.

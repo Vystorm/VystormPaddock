@@ -306,9 +306,9 @@ class PaddockCommandsTest {
     @Test
     void givenLanguageFiles_whenCompared_thenSameCommandKeysAndEveryNodeDescribed() {
         Set<String> english = commandKeys("en");
-        for (String code : List.of("de", "zh_cn")) assertEquals(english, commandKeys(code), code);
+        for (String code : List.of("de", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el")) assertEquals(english, commandKeys(code), code);
         CommandSpec spec = PaddockCommands.commandSpec(null);
-        for (String code : List.of("en", "de", "zh_cn")) {
+        for (String code : List.of("en", "de", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el")) {
             YamlConfiguration yaml = yaml(code);
             List<CommandSpec> nodes = new ArrayList<>(List.of(spec));
             while (!nodes.isEmpty()) {

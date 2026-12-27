@@ -8,7 +8,15 @@
     "it": "Alcune scelte rapide per Vystorm Paddock. Il resto resta predefinito.",
     "pt_br": "Algumas escolhas rápidas para Vystorm Paddock. O resto fica no padrão.",
     "ru": "Несколько быстрых решений для Vystorm Paddock. Остальное останется по умолчанию.",
-    "zh_cn": "Vystorm Paddock 的几个快速选项，其余保持默认。"
+    "zh_cn": "Vystorm Paddock 的几个快速选项，其余保持默认。",
+    "nl": "Een paar snelle keuzes voor Vystorm Paddock. Al het andere blijft op de standaardwaarden.",
+    "pl": "Kilka szybkich wyborów dla Vystorm Paddock. Wszystko inne zostaje na ustawieniach domyślnych.",
+    "id": "Beberapa pilihan cepat untuk Vystorm Paddock. Semua yang lain tetap pada nilai bawaan.",
+    "ja": "Vystorm Paddockのかんたん設定です。それ以外は初期値のままです。",
+    "ko": "Vystorm Paddock을 위한 간단한 선택 몇 가지입니다. 나머지는 기본값으로 유지됩니다.",
+    "tr": "Vystorm Paddock için birkaç hızlı seçim. Geri kalan her şey varsayılan kalır.",
+    "vi": "Vài lựa chọn nhanh cho Vystorm Paddock. Mọi thứ khác giữ mặc định.",
+    "el": "Μερικές γρήγορες επιλογές για το Vystorm Paddock. Όλα τα άλλα μένουν στις προεπιλογές."
   },
   "gameplay": {
     "groups": [
@@ -22,7 +30,15 @@
           "it": "Proprietà e protezione degli animali",
           "pt_br": "Posse e proteção de animais",
           "ru": "Владение и защита животных",
-          "zh_cn": "动物归属与保护"
+          "zh_cn": "动物归属与保护",
+          "nl": "Dierclaims en bescherming",
+          "pl": "Przypisanie i ochrona zwierząt",
+          "id": "Klaim dan perlindungan hewan",
+          "ja": "動物の登録と保護",
+          "ko": "동물 등록과 보호",
+          "tr": "Hayvan sahiplenme ve koruma",
+          "vi": "Nhận và bảo vệ thú",
+          "el": "Δήλωση και προστασία ζώων"
         },
         "description": {
           "en": "Tamed horses, donkeys, llamas and camels belong to their player: other players cannot ride or hurt them. Taming and breeding claim automatically. Stable, calling and training need this.",
@@ -32,7 +48,15 @@
           "it": "Cavalli, asini, lama e cammelli addomesticati appartengono al loro giocatore: gli altri non possono cavalcarli né ferirli. Addomesticare e allevare li assegna in automatico. Stalla, richiamo e addestramento ne hanno bisogno.",
           "pt_br": "Cavalos, burros, lhamas e camelos domados pertencem ao seu jogador: outros não podem montá-los nem feri-los. Domar e procriar os reivindica automaticamente. Estábulo, chamado e treinamento precisam disso.",
           "ru": "Приручённые лошади, ослы, ламы и верблюды принадлежат своему игроку: другие не могут на них ездить или ранить их. Приручение и разведение закрепляют животное автоматически. Конюшне, призыву и тренировке это нужно.",
-          "zh_cn": "驯服的马、驴、羊驼和骆驼归其玩家所有：其他玩家无法骑乘或伤害它们。驯服和繁殖会自动认领。马厩、召唤和训练都需要此项。"
+          "zh_cn": "驯服的马、驴、羊驼和骆驼归其玩家所有：其他玩家无法骑乘或伤害它们。驯服和繁殖会自动认领。马厩、召唤和训练都需要此项。",
+          "nl": "Getemde paarden, ezels, lama's en kamelen zijn van hun speler: andere spelers kunnen er niet op rijden of ze pijn doen. Temmen en fokken claimen automatisch. Stal, oproepen en training hebben dit nodig.",
+          "pl": "Oswojone konie, osły, lamy i wielbłądy należą do swojego gracza: inni gracze nie mogą na nich jeździć ani ich ranić. Oswajanie i hodowla przypisują automatycznie. Stajnia, przywoływanie i trening tego wymagają.",
+          "id": "Kuda, keledai, llama, dan unta jinak menjadi milik pemainnya: pemain lain tidak bisa menunggangi atau melukainya. Menjinakkan dan membiakkan mengklaim secara otomatis. Kandang, pemanggilan, dan latihan membutuhkan ini.",
+          "ja": "手なずけたウマ、ロバ、ラマ、ラクダはそのプレイヤーのものになり、他のプレイヤーは乗ったり傷つけたりできません。手なずけと繁殖で自動登録されます。厩舎、呼び出し、訓練にはこれが必要です。",
+          "ko": "길들인 말, 당나귀, 라마, 낙타는 해당 플레이어의 것이 되어 다른 플레이어는 타거나 해칠 수 없습니다. 길들이기와 번식은 자동 등록됩니다. 마구간, 소환, 훈련에 이것이 필요합니다.",
+          "tr": "Evcilleştirilen atlar, eşekler, lamalar ve develer oyuncularına aittir: diğer oyuncular onlara binemez veya zarar veremez. Evcilleştirme ve yetiştirme otomatik sahiplenir. Ahır, çağırma ve eğitim buna ihtiyaç duyar.",
+          "vi": "Ngựa, lừa, llama và lạc đà đã thuần hóa thuộc về người chơi của chúng: người chơi khác không thể cưỡi hay làm hại chúng. Thuần hóa và nhân giống tự động nhận. Chuồng, gọi và huấn luyện cần điều này.",
+          "el": "Τα δαμασμένα άλογα, γαϊδούρια, λάμα και καμήλες ανήκουν στον παίκτη τους: οι άλλοι παίκτες δεν μπορούν να τα καβαλήσουν ή να τα πληγώσουν. Η εξημέρωση και η αναπαραγωγή δηλώνουν αυτόματα. Ο στάβλος, η κλήση και η εκπαίδευση το χρειάζονται."
         },
         "recommended": true,
         "switches": ["claims.enabled", "auto-claim-on-tame", "claim-foals", "pets-protection.enabled", "protect-from-environment"]
@@ -47,7 +71,15 @@
           "it": "Stalla e richiamo",
           "pt_br": "Estábulo e chamado",
           "ru": "Конюшня и призыв",
-          "zh_cn": "马厩与召唤"
+          "zh_cn": "马厩与召唤",
+          "nl": "Stal en oproepen",
+          "pl": "Stajnia i przywoływanie",
+          "id": "Kandang dan pemanggilan",
+          "ja": "厩舎と呼び出し",
+          "ko": "마구간과 소환",
+          "tr": "Ahır ve çağırma",
+          "vi": "Chuồng và gọi thú",
+          "el": "Στάβλος και κλήση"
         },
         "description": {
           "en": "Players store claimed animals in a virtual stable, summon them anywhere and whistle the last ridden one to them. Stored animals heal.",
@@ -57,7 +89,15 @@
           "it": "I giocatori mettono gli animali in una stalla virtuale, li evocano ovunque e richiamano con un fischio l’ultimo cavalcato. Gli animali in stalla guariscono.",
           "pt_br": "Jogadores guardam animais num estábulo virtual, invocam-nos em qualquer lugar e chamam com um assobio o último montado. Animais guardados se curam.",
           "ru": "Игроки держат животных в виртуальной конюшне, призывают их где угодно и подзывают свистом последнее, на котором ехали. В конюшне животные лечатся.",
-          "zh_cn": "玩家可将认领的动物存入虚拟马厩，随处召唤，并用口哨唤来上次骑乘的动物。存放的动物会恢复生命。"
+          "zh_cn": "玩家可将认领的动物存入虚拟马厩，随处召唤，并用口哨唤来上次骑乘的动物。存放的动物会恢复生命。",
+          "nl": "Spelers stallen geclaimde dieren in een virtuele stal, roepen ze overal op en fluiten het laatst bereden dier naar zich toe. Gestalde dieren genezen.",
+          "pl": "Gracze oddają przypisane zwierzęta do wirtualnej stajni, przywołują je gdziekolwiek i gwiżdżą na ostatnio dosiadane. Zwierzęta w stajni się leczą.",
+          "id": "Pemain menyimpan hewan yang diklaim di kandang virtual, memanggilnya di mana saja, dan bersiul memanggil hewan yang terakhir ditunggangi. Hewan yang disimpan akan pulih.",
+          "ja": "登録した動物を仮想厩舎に預け、どこでも呼び出し、最後に乗った動物を口笛で呼べます。預けた動物は回復します。",
+          "ko": "플레이어는 등록한 동물을 가상 마구간에 맡기고, 어디서든 소환하고, 마지막으로 탄 동물을 휘파람으로 부릅니다. 맡긴 동물은 회복됩니다.",
+          "tr": "Oyuncular sahiplendikleri hayvanları sanal bir ahıra bırakır, her yerden çağırır ve en son bindiklerini ıslıkla yanlarına çağırır. Ahırdaki hayvanlar iyileşir.",
+          "vi": "Người chơi gửi thú đã nhận vào chuồng ảo, triệu hồi chúng ở bất cứ đâu và huýt sáo gọi con vừa cưỡi. Thú trong chuồng hồi máu.",
+          "el": "Οι παίκτες αποθηκεύουν δηλωμένα ζώα σε έναν εικονικό στάβλο, τα καλούν οπουδήποτε και σφυρίζουν για το τελευταίο που καβάλησαν. Τα αποθηκευμένα ζώα θεραπεύονται."
         },
         "recommended": true,
         "switches": ["stable.enabled", "stable-rest.enabled", "mount-on-summon", "call.enabled", "call-across-worlds"]
@@ -72,7 +112,15 @@
           "it": "Addestramento degli animali",
           "pt_br": "Treinamento de animais",
           "ru": "Тренировка животных",
-          "zh_cn": "动物训练"
+          "zh_cn": "动物训练",
+          "nl": "Dierentraining",
+          "pl": "Trening zwierząt",
+          "id": "Latihan hewan",
+          "ja": "動物の訓練",
+          "ko": "동물 훈련",
+          "tr": "Hayvan eğitimi",
+          "vi": "Huấn luyện thú",
+          "el": "Εκπαίδευση ζώων"
         },
         "description": {
           "en": "Riding and jumping exercises raise an animal's speed and jump strength a little.",
@@ -82,7 +130,15 @@
           "it": "Gli esercizi di corsa e salto aumentano un po’ velocità e salto di un animale.",
           "pt_br": "Exercícios de corrida e salto aumentam um pouco a velocidade e o pulo de um animal.",
           "ru": "Упражнения в езде и прыжках немного повышают скорость и прыжок животного.",
-          "zh_cn": "骑行和跳跃练习会略微提高动物的速度和跳跃力。"
+          "zh_cn": "骑行和跳跃练习会略微提高动物的速度和跳跃力。",
+          "nl": "Rij- en springoefeningen verhogen de snelheid en sprongkracht van een dier een beetje.",
+          "pl": "Ćwiczenia jazdy i skoków nieco zwiększają szybkość i siłę skoku zwierzęcia.",
+          "id": "Latihan menunggang dan melompat sedikit menaikkan kecepatan dan kekuatan lompat hewan.",
+          "ja": "乗馬とジャンプの訓練で、動物の速度とジャンプ力が少し上がります。",
+          "ko": "타기와 점프 훈련으로 동물의 속도와 점프력이 조금 오릅니다.",
+          "tr": "Binme ve zıplama egzersizleri bir hayvanın hızını ve zıplama gücünü biraz artırır.",
+          "vi": "Bài tập cưỡi và nhảy tăng nhẹ tốc độ và sức nhảy của thú.",
+          "el": "Οι ασκήσεις ιππασίας και άλματος αυξάνουν λίγο την ταχύτητα και τη δύναμη άλματος ενός ζώου."
         },
         "recommended": true,
         "switches": ["training.enabled"]
@@ -99,7 +155,15 @@
           "it": "Solo proprietà e protezione",
           "pt_br": "Só posse e proteção",
           "ru": "Только владение и защита",
-          "zh_cn": "仅归属与保护"
+          "zh_cn": "仅归属与保护",
+          "nl": "Alleen claims en bescherming",
+          "pl": "Tylko przypisanie i ochrona",
+          "id": "Hanya klaim dan perlindungan",
+          "ja": "登録と保護のみ",
+          "ko": "등록과 보호만",
+          "tr": "Yalnızca sahiplenme ve koruma",
+          "vi": "Chỉ nhận và bảo vệ",
+          "el": "Μόνο δήλωση και προστασία"
         },
         "groups": ["claims"]
       }
@@ -116,7 +180,15 @@
         "it": "Quanti animali per giocatore nella stalla?",
         "pt_br": "Quantos animais por jogador no estábulo?",
         "ru": "Сколько животных в конюшне у игрока?",
-        "zh_cn": "每位玩家的马厩可存放多少动物？"
+        "zh_cn": "每位玩家的马厩可存放多少动物？",
+        "nl": "Hoeveel dieren mag elke speler in de stal houden?",
+        "pl": "Ile zwierząt może trzymać w stajni każdy gracz?",
+        "id": "Berapa banyak hewan yang boleh disimpan setiap pemain di kandang?",
+        "ja": "プレイヤー1人が厩舎に預けられる動物の数は？",
+        "ko": "플레이어마다 마구간에 몇 마리까지 둘 수 있나요?",
+        "tr": "Her oyuncu ahırda kaç hayvan tutabilsin?",
+        "vi": "Mỗi người chơi được giữ bao nhiêu thú trong chuồng?",
+        "el": "Πόσα ζώα μπορεί να κρατά κάθε παίκτης στον στάβλο;"
       },
       "type": "number",
       "target": "config.yml:stable-slots",
@@ -133,7 +205,15 @@
         "it": "Attivare le gare?",
         "pt_br": "Ativar corridas?",
         "ru": "Включить скачки?",
-        "zh_cn": "启用比赛？"
+        "zh_cn": "启用比赛？",
+        "nl": "Races inschakelen?",
+        "pl": "Włączyć wyścigi?",
+        "id": "Aktifkan balapan?",
+        "ja": "レースを有効にしますか？",
+        "ko": "경주를 켤까요?",
+        "tr": "Yarışlar etkinleştirilsin mi?",
+        "vi": "Bật đua?",
+        "el": "Ενεργοποίηση αγώνων;"
       },
       "type": "choice",
       "recommended": "on",
@@ -148,7 +228,15 @@
             "it": "Attiva le gare senza scommesse",
             "pt_br": "Ativar corridas sem apostas",
             "ru": "Включить гонки без ставок",
-            "zh_cn": "启用比赛，不启用押注"
+            "zh_cn": "启用比赛，不启用押注",
+            "nl": "Races zonder wedden inschakelen",
+            "pl": "Włącz wyścigi bez zakładów",
+            "id": "Aktifkan balapan tanpa taruhan",
+            "ja": "賭けなしでレースを有効化",
+            "ko": "베팅 없이 경주 켜기",
+            "tr": "Bahissiz yarışları etkinleştir",
+            "vi": "Bật đua không cược",
+            "el": "Ενεργοποίηση αγώνων χωρίς στοιχήματα"
           },
           "set": {
             "config.yml:races.enabled": true,
@@ -165,7 +253,15 @@
             "it": "Attiva le gare con scommesse",
             "pt_br": "Ativar corridas com apostas",
             "ru": "Включить гонки со ставками",
-            "zh_cn": "启用比赛和押注"
+            "zh_cn": "启用比赛和押注",
+            "nl": "Races met wedden inschakelen",
+            "pl": "Włącz wyścigi z zakładami",
+            "id": "Aktifkan balapan dengan taruhan",
+            "ja": "賭けありでレースを有効化",
+            "ko": "베팅 있는 경주 켜기",
+            "tr": "Bahisli yarışları etkinleştir",
+            "vi": "Bật đua có cược",
+            "el": "Ενεργοποίηση αγώνων με στοιχήματα"
           },
           "set": {
             "config.yml:races.enabled": true,
@@ -182,7 +278,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:races.enabled": false
@@ -200,7 +304,15 @@
         "it": "Attivare l’addestramento?",
         "pt_br": "Ativar treinamento?",
         "ru": "Включить тренировку?",
-        "zh_cn": "启用动物训练？"
+        "zh_cn": "启用动物训练？",
+        "nl": "Dierentraining inschakelen?",
+        "pl": "Włączyć trening zwierząt?",
+        "id": "Aktifkan latihan hewan?",
+        "ja": "動物の訓練を有効にしますか？",
+        "ko": "동물 훈련을 켤까요?",
+        "tr": "Hayvan eğitimi etkinleştirilsin mi?",
+        "vi": "Bật huấn luyện thú?",
+        "el": "Ενεργοποίηση εκπαίδευσης ζώων;"
       },
       "type": "choice",
       "recommended": "on",
@@ -215,7 +327,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:training.enabled": true
@@ -231,7 +351,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:training.enabled": false
@@ -249,7 +377,15 @@
         "it": "Richiamare gli animali tra i mondi?",
         "pt_br": "Chamar animais entre mundos?",
         "ru": "Призывать животных между мирами?",
-        "zh_cn": "允许跨世界召唤动物？"
+        "zh_cn": "允许跨世界召唤动物？",
+        "nl": "Mogen dieren tussen werelden worden geroepen?",
+        "pl": "Czy zwierzęta mogą być przywoływane między światami?",
+        "id": "Bolehkah hewan dipanggil lintas dunia?",
+        "ja": "ワールドをまたいで動物を呼べるようにしますか？",
+        "ko": "동물을 월드 간에 부를 수 있게 할까요?",
+        "tr": "Hayvanlar dünyalar arasında çağrılabilsin mi?",
+        "vi": "Cho phép gọi thú giữa các thế giới?",
+        "el": "Να μπορούν τα ζώα να κληθούν μεταξύ κόσμων;"
       },
       "type": "choice",
       "recommended": "off",
@@ -264,7 +400,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:call-across-worlds": true
@@ -280,7 +424,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:call-across-worlds": false
@@ -298,7 +450,15 @@
         "it": "Permettere ai giocatori di vendere o regalare i propri animali?",
         "pt_br": "Permitir que jogadores vendam ou deem seus animais?",
         "ru": "Разрешить игрокам продавать и дарить своих животных?",
-        "zh_cn": "允许玩家互相出售或赠送自己的动物？"
+        "zh_cn": "允许玩家互相出售或赠送自己的动物？",
+        "nl": "Spelers hun geclaimde dieren aan elkaar laten verkopen of schenken?",
+        "pl": "Pozwolić graczom sprzedawać lub darować sobie nawzajem przypisane zwierzęta?",
+        "id": "Izinkan pemain menjual atau memberikan hewan yang diklaim satu sama lain?",
+        "ja": "プレイヤー同士で登録した動物を売る・贈ることを許可しますか？",
+        "ko": "플레이어끼리 등록한 동물을 팔거나 선물하게 할까요?",
+        "tr": "Oyuncular sahiplendikleri hayvanları birbirine satabilsin veya hediye edebilsin mi?",
+        "vi": "Cho phép người chơi bán hoặc tặng thú đã nhận cho nhau?",
+        "el": "Να μπορούν οι παίκτες να πουλούν ή να δωρίζουν τα δηλωμένα ζώα τους μεταξύ τους;"
       },
       "type": "choice",
       "recommended": "on",
@@ -313,7 +473,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:trade.enabled": true
@@ -329,7 +497,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:trade.enabled": false

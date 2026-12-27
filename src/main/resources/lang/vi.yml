@@ -1,0 +1,639 @@
+usage-trust: "<gray>/paddock trust|untrust NGƯỜI_CHƠI khi đang nhìn hoặc cưỡi thú của bạn."
+denied: "<red>Bạn không có quyền làm việc này."
+player-only: "<red>Hãy chạy lệnh này trong game."
+reloaded: "<green>Đã tải lại Vystorm Paddock."
+no-target: "<red>Hãy nhìn một con thú hoặc cưỡi nó."
+not-claimed: "<red>Con thú này chưa có chủ. Hãy thuần hóa nó rồi nhận trong /paddock."
+not-yours: "<red>Con thú này thuộc về <yellow>{owner}</yellow>."
+already-yours: "<gray>Con thú này đã là của bạn."
+tame-first: "<red>Hãy tự thuần hóa con thú này trước."
+claimed: "<green>🐎 <yellow>{name}</yellow> giờ là của bạn. Chỉ bạn và người chơi được tin cậy mới cưỡi được."
+released: "<gray>{name} không còn được nhận nữa."
+trusted: "<green>{player} giờ được phép cưỡi {name}."
+untrusted: "<gray>{player} không còn được cưỡi {name}."
+unknown-player: "<red>Người chơi không xác định: {player} <gray>Kiểm tra chính tả – người chơi phải từng vào máy chủ này."
+info: "<gold>{name}</gold> <gray>– chủ <yellow>{owner}</yellow>, được tin cậy: <white>{trusted}</white>, <white>{stats}"
+stored: "<green>{name} đang ở chuồng của bạn ({count}/{max}). Lấy lại trong /paddock."
+stable-full: "<red>Chuồng của bạn đã đầy ({max} chỗ)."
+list-header: "<gold>Chuồng của bạn ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>Trống. Hãy nhìn một con thú của bạn và gửi vào chuồng trong /paddock."
+not-in-stable: "<red>Không có con thú như vậy trong chuồng – xem /paddock."
+summoned: "<green>🐎 {name} đã ở đây."
+summoned-healed: "<green>🐎 {name} đã ở đây, khỏe lại nhờ chuồng <gray>(+{hearts} ❤)"
+cooldown: "<red>Chờ {seconds} giây trước khi triệu hồi lại."
+world-disabled: "<red>Không được triệu hồi trong thế giới này."
+died-at: "<red>☠ Thú {name} của bạn đã chết tại {place} ({world})."
+died-killed: "<red>☠ Thú {name} của bạn bị {player} giết tại {place} ({world})."
+failed: "<red>Không được; chi tiết có trong nhật ký máy chủ."
+pet-managed: "<gray>Con thú này là thú cưng Vystorm – quản lý bằng /pet. Paddock chỉ bảo vệ nó."
+list-hover: "<gray>Nhấp để triệu hồi {name}"
+info-breeding: "<gray>Điểm nhân giống <gold>{rating}/100</gold>, bố <white>{sire}</white>, mẹ <white>{dam}</white>, thế hệ {generation}"
+foal: "<green>🐴 Một con ngựa con của {sire} và {dam} đã chào đời và thuộc về bạn (điểm nhân giống {rating}/100)."
+usage-rename: "<gray>/paddock rename TÊN khi đang nhìn hoặc cưỡi thú của bạn."
+renamed: "<green>Thú của bạn giờ tên là <yellow>{name}</yellow>."
+call-not-found: "<red>Con thú bạn cưỡi gần nhất không ở gần (chưa tải, đang trong chuồng hoặc đã mất)."
+call-other-world: "<red>Thú của bạn đang ở thế giới khác."
+called: "<green>📯 {name} đang chạy tới."
+menu-title: "Chuồng ({count}/{max})"
+menu-name: "<gold>{name}"
+menu-lore:
+  - "<gray>{type}"
+  - "<gray>Gửi {date}"
+  - "<yellow>Nhấp để triệu hồi"
+herd-title: "Sổ đàn ({count})"
+herd-lore:
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>Thấy lần cuối {date}, {status}"
+  - "<yellow>Nhấp trái: chỉ đường cho tôi"
+  - "<yellow>Nhấp phải: gọi nó tới đây"
+  - "<red>Shift + nhấp phải: xóa mục"
+  - "<yellow>Shift + nhấp trái: người cưỡi được tin cậy"
+herd-away: "cách {distance}"
+herd-elsewhere: "ở thế giới khác"
+herd-loaded: "đang ở gần"
+herd-unloaded: "chunk chưa tải"
+herd-stable: "<gold>Chuồng của bạn"
+herd-stable-lore:
+  - "<gray>Thú bạn đã gửi"
+  - "<yellow>Nhấp để mở"
+herd-empty: "<gray>Sổ đàn của bạn đang trống. Thú đã nhận sẽ hiện ở đây khi bạn cưỡi chúng hoặc khu vực của chúng được tải."
+herd-disabled: "<red>Sổ đàn đã bị tắt trên máy chủ này."
+herd-removed: "<gray>{name} đã bị xóa khỏi sổ đàn của bạn."
+herd-not-loaded: "<gray>{name} ở quá xa để gọi – hãy theo mũi tên."
+herd-other-world: "<red>{name} được thấy lần cuối ở thế giới {world}."
+herd-tracking: "<green>🧭 Theo mũi tên trên thanh hành động tới {name}. Dừng trong sổ đàn."
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 {name} ở ngay đây."
+herd-arrived: "<gray>Đây là nơi {name} được thấy lần cuối."
+herd-track-end: "<gray>Công cụ chỉ đường đã dừng."
+herd-track-stopped: "<gray>Công cụ chỉ đường đã dừng."
+herd-not-tracking: "<gray>Bạn không theo dõi con thú nào."
+vmenu-herd: "Sổ đàn"
+vmenu-herd-desc: "Ngựa của bạn ở đâu và đường tới đó"
+vmenu-races: "Đua ngựa"
+vmenu-races-desc: "Đường đua, kỷ lục và thời gian tốt nhất của bạn"
+race-title: "Đường đua"
+race-lore:
+  - "<gray>{world}: xuất phát tại {place}"
+  - "<gray>{checkpoints} checkpoint"
+  - "<gold>Kỷ lục: {record}"
+  - "<gray>Tốt nhất của bạn: {best}"
+  - "<yellow>Nhấp để xem top 10"
+race-disabled: "<red>Đua đã bị tắt trên máy chủ này."
+race-none: "<gray>Chưa có đường đua nào."
+race-unknown: "<red>Không có đường đua tên {course}."
+race-not-running: "<gray>Bạn không ở trong cuộc đua nào."
+race-info: "<gold>🏁 {course}</gold> <gray>– xuất phát tại <white>{place}</white> ({world}), {checkpoints} checkpoint. Ra khỏi vòng xuất phát để bắt đầu tính giờ."
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>Chưa có thời gian nào – hãy là người đầu tiên!"
+race-your-rank: "<gray>Bạn: hạng {rank} với {time}"
+race-ready: "<yellow>🏁 {course}: ra khỏi vòng xuất phát để bắt đầu tính giờ"
+race-go: "<green>🏁 Chạy! {course} – {total} cổng tới đích."
+race-progress: "<gold>⏱ {time}</gold> <gray>cổng {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>Cuộc đua trên {course} đã bị hủy."
+race-timeout: "<red>Cuộc đua trên {course} đã bị hủy: hết giờ."
+race-finish: "<green>🏁 {course} về đích trong <white>{time}</white>. Thành tích tốt nhất của bạn vẫn là {best} (hạng {rank})."
+race-finish-best: "<green>🏁 {course} về đích trong <white>{time}</white> – kỷ lục cá nhân! Hạng {rank}."
+race-record: "<gold>🏆 {player} lập kỷ lục mới trên {course}: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete ĐƯỜNG, /paddock course radius ĐƯỜNG KHỐI"
+course-bad-name: "<red>Tên đường đua: chữ cái, chữ số, - và _, tối đa 24 ký tự."
+course-exists: "<red>Đã có đường đua tên {course}."
+course-created: "<green>Đã tạo đường đua {course}; điểm xuất phát là nơi bạn đứng (bán kính {radius}). Thêm checkpoint bằng /paddock course point {course} – điểm cuối là đích."
+course-other-world: "<red>Đường đua này ở thế giới {world}."
+course-point: "<green>Đã thêm điểm {number} vào {course}. Điểm cuối là đích."
+course-no-point: "<red>Chỉ còn lại điểm xuất phát."
+course-undone: "<gray>Đã xóa điểm cuối của {course} (còn {count} sau điểm xuất phát)."
+course-radius: "<green>Bán kính của {course} giờ là {radius} khối."
+course-reset: "<gray>Đã xóa mọi thời gian trên {course}."
+course-deleted: "<gray>Đã xóa đường đua {course}."
+
+# /paddock qua Vystorm Core: mô tả, trợ giúp và tự hoàn thành bằng Tab cho từng người chơi. "aliases" dưới commands.paddock là
+# các lệnh gốc bổ sung (toàn máy chủ, quản trị viên chọn ngôn ngữ: config Core commands.localized-aliases); "name"
+# và "aliases" của lệnh con được chấp nhận ở mọi ngôn ngữ, tiếng Anh luôn dùng được.
+compare-ride: "<red>Hãy cưỡi một con ngựa để so sánh nó với con ngựa khác."
+compare-target: "<red>Khi đang cưỡi, hãy nhìn một con ngựa khác trong tầm với."
+compare-header: "<gold>{ridden} (đang cưỡi) → {target} (đang nhìn). Chênh lệch: mục tiêu trừ đang cưỡi; tốc độ và độ nhảy là ước tính."
+compare-speed: "<gray>Tốc độ (khối/giây): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>Độ nhảy (khối): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>Máu tối đa (❤): <white>{ridden} → {target}</white> ({delta})"
+compare-foal-header: "<gold>Ngựa con của hai con này có thể có:"
+compare-foal-speed: "<gray>Tốc độ (khối/giây): <white>{low} – {high}</white>, vượt bố mẹ nhanh hơn: <white>{chance}%"
+compare-foal-jump: "<gray>Độ nhảy (khối): <white>{low} – {high}</white>, vượt bố mẹ nhảy tốt hơn: <white>{chance}%"
+compare-foal-health: "<gray>Máu tối đa (❤): <white>{low} – {high}</white>, vượt bố mẹ khỏe hơn: <white>{chance}%"
+compare-kin-parent: "<yellow>Hai con này là bố mẹ và con."
+compare-kin-full-siblings: "<yellow>Hai con này là anh chị em ruột."
+compare-kin-half-siblings: "<yellow>Hai con này là anh chị em cùng cha khác mẹ."
+
+menu-page-title: "Chuồng {page}/{pages}"
+menu-previous: "<yellow>Trang trước"
+menu-next: "<yellow>Trang sau"
+menu-summary: "<gold>Chuồng {count}/{max} — {matches} kết quả"
+menu-clear: "<yellow>Xóa tìm kiếm: {search}"
+menu-no-matches: "<gray>Không có thú nào khớp"
+menu-sort-oldest: "<yellow>Sắp xếp: cũ nhất trước"
+menu-sort-newest: "<yellow>Sắp xếp: mới nhất trước"
+menu-sort-name: "<yellow>Sắp xếp: tên"
+menu-sort-type: "<yellow>Sắp xếp: loại thú"
+
+commands:
+  paddock:
+    description: "Nhận, bảo vệ, gửi chuồng và triệu hồi ngựa của bạn; sổ đàn và đua ngựa"
+    aliases: []
+    sub:
+      train:
+        name: "train"
+        aliases: []
+        description: "Huấn luyện tọa kỵ của bạn bằng các bài tập cưỡi và nhảy có giới hạn"
+        args:
+          exercise: "EXERCISE"
+      claim:
+        name: claim
+        aliases: []
+        description: "Nhận con thú đã thuần hóa mà bạn đang nhìn hoặc cưỡi"
+      release:
+        name: release
+        aliases: []
+        description: "Từ bỏ quyền nhận con thú"
+      offer:
+        name: offer
+        aliases: []
+        description: "Chào bán con thú bạn đang nhìn cho một người chơi"
+        args:
+          player: PLAYER
+          price: PRICE
+      accept:
+        name: accept
+        aliases: []
+        description: "Chấp nhận lời chào bán thú bạn nhận được"
+        args:
+          offer: "OFFER ID"
+      decline:
+        name: decline
+        aliases: []
+        description: "Từ chối lời chào bán thú bạn nhận được"
+        args:
+          offer: "OFFER ID"
+      trust:
+        name: trust
+        aliases: []
+        description: "Cho phép người chơi cưỡi và dùng thú của bạn"
+        args:
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Thu hồi quyền truy cập của người chơi vào thú của bạn"
+        args:
+          player: PLAYER
+      compare:
+        name: compare
+        aliases: []
+        description: "So sánh ngựa bạn đang cưỡi với ngựa bạn đang nhìn"
+      info:
+        name: info
+        aliases: []
+        description: "Chủ, người chơi được tin cậy, chỉ số và nhân giống của con thú"
+      rename:
+        name: rename
+        aliases: []
+        description: "Đặt tên cho thú của bạn"
+        args:
+          name: NAME
+      store:
+        name: store
+        aliases: []
+        description: "Đưa con thú vào chuồng của bạn"
+      list:
+        name: list
+        aliases: []
+        description: "Liệt kê thú trong chuồng của bạn"
+      stable:
+        name: stable
+        aliases: []
+        description: "Mở chuồng của bạn; có thể tìm theo tên hoặc loại thú tiếng Anh"
+        args:
+          search: "SEARCH"
+      summon:
+        name: summon
+        aliases: []
+        description: "Đưa một con thú ra khỏi chuồng"
+        args:
+          animal: "NUMBER|NAME|--id ID"
+      call:
+        name: call
+        aliases: []
+        description: "Huýt sáo gọi con thú bạn cưỡi gần nhất"
+      herd:
+        name: herd
+        aliases: []
+        description: "Sổ đàn thú của bạn ngoài thế giới; stop kết thúc mũi tên dẫn đường"
+        args:
+          stop: stop
+      bet:
+        name: bet
+        aliases: []
+        description: "Đặt cược vào một người cưỡi đang chờ ở điểm xuất phát: vượt hoặc trượt thời gian tốt nhất của họ"
+        args:
+          rider: "RIDER"
+          side: "beat|miss"
+          amount: "AMOUNT"
+      race:
+        name: race
+        aliases: []
+        description: "Đường đua, kỷ lục và thời gian của bạn; stop kết thúc lượt chạy"
+        args:
+          course: "COURSE|stop"
+      course:
+        name: course
+        aliases: []
+        description: "Bố trí và chỉnh sửa đường đua"
+        sub:
+          create:
+            name: create
+            aliases: []
+            description: "Đường đua mới bắt đầu từ chỗ bạn đứng"
+            args:
+              course: COURSE
+          label:
+            name: label
+            description: "Đặt tên hiển thị cho đường đua"
+            args:
+              label: "Name"
+          point:
+            name: point
+            aliases: []
+            description: "Thêm checkpoint tại chỗ bạn đứng (cái cuối là đích)"
+            args:
+              course: COURSE
+          undo:
+            name: undo
+            aliases: []
+            description: "Xóa checkpoint cuối"
+            args:
+              course: COURSE
+          radius:
+            name: radius
+            aliases: []
+            description: "Kích thước checkpoint (1-16 khối)"
+            args:
+              course: COURSE
+              blocks: BLOCKS
+          reset:
+            name: reset
+            aliases: []
+            description: "Xóa mọi thời gian của đường đua"
+            args:
+              course: COURSE
+          delete:
+            name: delete
+            aliases: []
+            description: "Xóa đường đua"
+            args:
+              course: COURSE
+      alerts:
+        name: alerts
+        description: "Bật/tắt thông báo kỷ lục đua hoặc lời mời cược"
+        args:
+          kind: "records|bets"
+      reload:
+        name: reload
+        aliases: []
+        description: "Tải lại tệp cấu hình và ngôn ngữ"
+    values:
+      ride: "cưỡi"
+      jump: "nhảy"
+      status: "trạng_thái"
+      stop: "dừng"
+
+# Bản phát hành tính năng miễn phí: huấn luyện
+training-stopped: "Đã dừng huấn luyện; tiến độ đã lưu vẫn còn."
+training-requirements: "Cưỡi ngựa, lừa, la hoặc lạc đà trưởng thành của bạn trong chế độ Sinh tồn. Thú cưng và thế giới bị tắt không thể huấn luyện."
+training-status: "Huấn luyện: tốc độ {speed}/{max}, nhảy {jump}/{max}; cưỡi {ride}/{rideGoal} m, nhảy {jumps}/{jumpGoal}; hồi phục {cooldown}giây."
+training-usage: "Dùng /paddock train ride|jump|status|stop."
+training-max: "Bài tập này đã đạt cấp huấn luyện tối đa."
+training-unavailable: "Con thú này không thể làm bài tập đó, hoặc dữ liệu huấn luyện của nó cần quản trị viên xem xét."
+training-ride: "Đã bắt đầu bài tập cưỡi: di chuyển trên mặt đất. Dịch chuyển, xuống ngựa hoặc 10 phút sẽ kết thúc phiên."
+training-jump: "Đã bắt đầu bài tập nhảy: tiếp đất sau những cú nhảy thật dài ít nhất 2 khối và cao 0,6 khối trên mặt đất bằng phẳng."
+training-level: "Huấn luyện đã cải thiện! Tốc độ {speed}/{max}, nhảy {jump}/{max}. Con thú giờ cần thời gian hồi phục."
+bet:
+  suspicious-party: "<gold>⚠ Kiểm tra cược: {player} (nhóm của {rider}) thắng {amount} khi cược {rider} trượt ở {course}."
+  suspicious-abort: "<gold>⚠ Kiểm tra cược: {player} thắng {amount} ở \"trượt\" vì {rider} hủy lượt chạy ở {course}."
+  open: "<gold>🏇 Mở cược: {rider} đang ở điểm xuất phát của {course}. Họ có vượt được {target} không? <click:run_command:'/paddock bet'><yellow>[Cược ngay]</yellow></click>"
+  target-finish: "đích"
+  closed-rider: "<gold>🏇 {count} cược chạy cùng bạn – quỹ {pool}. Chạy!"
+  closed: "<gray>🏇 Cược cho {rider} đã đóng – quỹ {pool}."
+  won: "<green>🏇 {rider} đã làm được – bạn thắng {amount}! · {course} · tiền cược {stake} · đã cộng {amount}"
+  returned: "<gray>🏇 Cược cho {rider} đã hoàn lại: {amount}. · {course} · tiền cược {stake} · đã cộng {amount}"
+  lost: "<red>🏇 Cược của bạn cho {rider} đã thua. · {course} · tiền cược {stake} · đã cộng {amount}"
+  refund: "<gray>🏇 Lượt chạy của {rider} không bắt đầu – {amount} của bạn đã được trả lại. · {course} · tiền cược {stake} · đã cộng {amount}"
+  disabled: "<gray>Cược đua đã bị tắt trên máy chủ này."
+  no-economy: "<red>Cược đua cần một plugin kinh tế."
+  none-open: "<gray>Hiện không có người cưỡi nào đang chờ ở điểm xuất phát."
+  row: "<yellow>{rider}</yellow> <gray>tại {course} · quỹ {pool} · thắng ×{beat} · trượt ×{miss}"
+  usage: "<gray>/paddock bet [NGƯỜI_CƯỠI beat|miss SỐ_TIỀN]"
+  placed: "<green>🏇 {amount} cho {rider} – {side} (tỷ lệ hiện tại ×{odds})."
+  on-you: "<gold>🏇 {player} đã cược vào lượt chạy của bạn – quỹ {pool}."
+  side-beat: "vượt thời gian tốt nhất"
+  side-miss: "trượt nó"
+  word-beat: "thắng"
+  word-miss: "trượt"
+  error-closed: "<red>{rider} không chờ ở điểm xuất phát cuộc đua, hoặc lượt chạy đã bắt đầu."
+  error-self: "<red>Bạn không thể cược vào lượt chạy của chính mình."
+  error-twice: "<red>Bạn đã cược vào lượt chạy này rồi."
+  error-amount: "<red>Tiền cược từ {min} đến {max}."
+  error-full: "<red>Lượt chạy này không còn chỗ cho thêm cược."
+  error-money: "<red>Bạn không có nhiều tiền như vậy."
+trade:
+  disabled: "<gray>Giao dịch thú đã bị tắt trên máy chủ này."
+  not-owner: "<red>Chỉ chủ mới chào bán được con thú này."
+  buyer-offline: "<red>{player} không trực tuyến."
+  self: "<red>Bạn không thể bán cho chính mình."
+  buyer-no-permission: "<red>{player} không thể sở hữu thú ở đây."
+  bad-price: "<red>Dùng giá như 250 hoặc 99.50 (không giá = quà tặng)."
+  no-economy: "<red>Giá cần kinh tế Vault; hãy chào bán dưới dạng quà tặng."
+  free: "miễn phí"
+  offered: "<green>Bạn đã chào bán {name} cho {player} ({price})."
+  incoming: "<gold>🐴 {player} chào bán {name} ({type}) cho bạn với giá {price}. Có hiệu lực {seconds} giây."
+  accept-button: "<green>[Chấp nhận]"
+  decline-button: "<red>[Từ chối]"
+  none: "<gray>Bạn không có lời chào bán thú nào đang mở."
+  gone: "<red>{name} không còn nữa."
+  too-poor: "<red>Bạn cần {price}."
+  payment-failed: "<red>Thanh toán không thành công; không có gì thay đổi."
+  bought: "<green>🐴 {name} giờ là của bạn (từ {player}, {price})."
+  sold: "<green>🐴 {player} đã nhận {name} ({price})."
+  sold-inbox: "{player} đã mua con thú {name} của bạn ({price})."
+  declined: "<gray>Bạn đã từ chối {name}."
+  declined-seller: "<gray>{player} đã từ chối {name}."
+panel:
+  sort-oldest: "Cũ nhất trước"
+  sort-newest: "Mới nhất trước"
+  sort-name: "Tên"
+  sort-type: "Loại thú"
+  details: "Chi tiết"
+  records: "Top 10"
+  search: "Tìm kiếm"
+  search-hint: "Tên hoặc loại thú"
+  sort: "Sắp xếp thú"
+  summon: "Triệu hồi"
+  track: "Chỉ đường"
+  call: "Gọi tới đây"
+  remove: "Xóa mục"
+  remove-confirm: "Xóa {name} khỏi sổ đàn? Con thú vẫn ở nguyên chỗ."
+  race-info: "Hiện đường đua trong trò chuyện"
+  page: "Trang {page}/{pages}"
+  entries: "{count} mục"
+  type: "Loại thú"
+  stored: "Đã gửi"
+  world: "Thế giới"
+  place: "Vị trí"
+  seen: "Thấy lần cuối"
+  status: "Trạng thái"
+  checkpoints: "Checkpoint"
+  record: "Kỷ lục"
+  best: "Tốt nhất của bạn"
+  none: "Không có"
+  types:
+    horse: "Ngựa"
+    donkey: "Lừa"
+    mule: "La"
+    llama: "Llama"
+    trader_llama: "Llama thương nhân"
+    camel: "Lạc đà"
+    skeleton_horse: "Ngựa xương"
+    zombie_horse: "Ngựa thây ma"
+    other: "Thú"
+feature-off: "<red>Tính năng này đã bị tắt trên máy chủ này."
+switches:
+  region-members: "Thành viên của lô đất hoặc khu vực được bảo vệ của bạn dùng thú của bạn ở đó (Core 0.88.2, Estates hoặc Protect)"
+  claims: "Toàn bộ plugin: thú đã nhận, chuồng, đua và hơn thế nữa"
+  auto-claim: "Thuần hóa sẽ tự động nhận thú"
+  environment: "Thú đã nhận an toàn khỏi rơi, lửa và quái"
+  trust: "Người chơi được tin cậy có thể dùng thú của bạn"
+  stable: "Chuồng ảo: gửi, triệu hồi và liệt kê"
+  stable-menu: "Menu chuồng có thể tìm kiếm"
+  rest: "Thú hồi máu khi ở trong chuồng"
+  mount-on-summon: "Cưỡi ngay con thú vừa triệu hồi"
+  info: "Thông tin và so sánh thú"
+  death-notices: "Chủ biết thú chết khi nào và ở đâu"
+  call: "Gọi con thú bạn cưỡi gần nhất"
+  call-horn: "Thổi sừng dê sẽ gọi con thú bạn cưỡi gần nhất"
+  call-across-worlds: "Gọi cả thú từ thế giới khác"
+  rename: "Đổi tên thú không cần nhãn ghi tên"
+  breeding: "Hồ sơ nhân giống với bố, mẹ và thế hệ"
+  claim-foals: "Ngựa con của thú bạn thuộc về bạn"
+  pets: "Bảo vệ thú của Vystorm Pets cho chủ của chúng"
+  herd: "Sổ đàn với nơi thấy lần cuối của từng con thú"
+  races: "Đua ngựa với đường đua và kỷ lục"
+  courses: "Xây dựng và thay đổi đường đua"
+  record-announcements: "Thông báo cho mọi người về kỷ lục đường đua mới"
+  checkpoints: "Hiện checkpoint tiếp theo bằng hạt"
+  betting: "Cược đua"
+  bet-log: "Ghi nhật ký cược đã tất toán và đánh dấu cược đáng ngờ"
+  training: "Huấn luyện thú về tốc độ và độ nhảy"
+  trade: "Bán hoặc tặng thú cho người chơi khác"
+  rankings: "Xếp hạng paddock:race-records và paddock:courses-finished cho bảng và ký hiệu giữ chỗ (cần Vystorm Core 0.67.0)"
+  tutorial: "Hướng dẫn trong menu chính"
+placeholder:
+  stable_slots: "Số ô chuồng của người chơi"
+  stable_stored: "Số thú trong chuồng của người chơi"
+  mount_speed_level: "Cấp huấn luyện tốc độ của con thú đang cưỡi"
+  mount_jump_level: "Cấp huấn luyện nhảy của con thú đang cưỡi"
+  mount_owner: "Chủ của con thú đang cưỡi"
+  race_best: "Thời gian tốt nhất của người chơi trên một đường đua"
+  race_rank: "Hạng của người chơi trên một đường đua, 0 nếu chưa có thời gian"
+  race_record: "Thời gian kỷ lục của một đường đua"
+  race_courses: "Đường đua sẵn sàng để đua"
+switch-names:
+  region-members: "Thành viên khu vực"
+  claims: "Thú đã nhận"
+  auto-claim: "Nhận khi thuần hóa"
+  environment: "Bảo vệ khỏi môi trường"
+  trust: "Tin cậy"
+  stable: "Chuồng ảo"
+  stable-menu: "Trình duyệt chuồng"
+  rest: "Nghỉ trong chuồng"
+  mount-on-summon: "Cưỡi khi triệu hồi"
+  info: "Thông tin và so sánh"
+  death-notices: "Thông báo tử vong"
+  call: "Gọi"
+  call-horn: "Gọi bằng tù và"
+  call-across-worlds: "Gọi giữa các thế giới"
+  rename: "Đổi tên"
+  breeding: "Hồ sơ nhân giống"
+  claim-foals: "Ngựa con được nhận"
+  pets: "Hợp tác với Vystorm Pets"
+  herd: "Sổ đàn"
+  races: "Đua ngựa"
+  courses: "Xây dựng đường đua"
+  record-announcements: "Thông báo kỷ lục"
+  checkpoints: "Hạt checkpoint"
+  betting: "Cược đua"
+  bet-log: "Nhật ký cược"
+  training: "Huấn luyện thú"
+  trade: "Giao dịch thú"
+  rankings: "Xếp hạng"
+  tutorial: "Hướng dẫn"
+feature-needs: "<red>Việc này cần “{name}” ({switch}), vốn đã bị tắt trên máy chủ này."
+config-broken: "<red>{file} chưa được tải lại: lỗi YAML tại {problem}. Tệp được giữ nguyên; cài đặt hoạt động gần nhất vẫn được dùng."
+rankings:
+  race-records:
+    label: "Kỷ lục đường đua"
+    description: "Các đường đua mà một người cưỡi giữ kỷ lục"
+  courses-finished:
+    label: "Đường đua đã hoàn thành"
+    description: "Các đường đua mà một người cưỡi đã hoàn thành ít nhất một lần"
+riders-button: "Người cưỡi được tin cậy"
+riders-button-hint: "Ai khác được cưỡi con thú này"
+riders-title: "Người cưỡi được tin cậy: {name}"
+riders-section: "Người cưỡi được tin cậy ({count})"
+riders-not-loaded: "<gray>Con thú này hiện chưa được tải. Hãy lại gần rồi mở lại người cưỡi được tin cậy."
+riders-add: "Tin cậy một người chơi"
+riders-add-hint: "Người chơi đó sẽ được cưỡi {name}"
+riders-none: "Chưa ai khác được cưỡi {name}."
+riders-remove-hint: "Nhấp để rút lại sự tin cậy"
+riders-remove-title: "Rút lại sự tin cậy?"
+riders-remove-text: "{player} không còn được cưỡi {name}."
+riders-pick-title: "Tin cậy một người chơi"
+riders-pick-subtitle: "Ai được cưỡi con thú này?"
+riders-prompt-title: "Tin cậy một người chơi"
+riders-prompt: "Tên người chơi được cưỡi con thú này:"
+riders-prompt-failed: "<gray>Nhìn thú của bạn và gõ /paddock trust NGƯỜI_CHƠI."
+riders-chest-title: "Người cưỡi được tin cậy: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>Được cưỡi {name}"
+  - "<red>Nhấp phải hai lần: rút lại sự tin cậy"
+riders-armed-lore:
+  - "<red>Nhấp phải lần nữa: {player} không còn được cưỡi"
+  - "<gray>Mọi cú nhấp khác giữ nguyên sự tin cậy"
+riders-back-item: "<yellow>Quay lại sổ đàn"
+riders-add-item: "<green>Tin cậy một người chơi"
+riders-add-lore:
+  - "<gray>Người chơi đó sẽ được cưỡi {name}"
+  - "<yellow>Nhấp để chọn"
+riders-close-item: "<red>Đóng"
+
+area-flag:
+  animal-protection: "Bảo vệ thú"
+  animal-protection-desc: "Từ chối để người chơi khác không cưỡi, làm hại, buộc dây hay tương tác với thú đã nhận ở đây."
+  environment-protection: "Bảo vệ khỏi môi trường"
+  environment-protection-desc: "Từ chối để thú đã nhận chịu sát thương từ môi trường ở đây."
+  auto-claim: "Nhận khi thuần hóa"
+  auto-claim-desc: "Từ chối để thuần hóa không tự động nhận thú ở đây."
+  claim-foals: "Nhận ngựa con"
+  claim-foals-desc: "Từ chối để ngựa con mới sinh không tự động được nhận ở đây."
+  stable-store: "Gửi vào chuồng"
+  stable-store-desc: "Từ chối để người chơi không thể gửi thú vào chuồng ở đây."
+  stable-summon: "Triệu hồi từ chuồng"
+  stable-summon-desc: "Từ chối để người chơi không thể triệu hồi thú trong chuồng ở đây."
+  call-animal: "Gọi thú"
+  call-animal-desc: "Từ chối để người chơi không thể gọi thú tới chỗ họ ở đây."
+  horse-races: "Đua ngựa"
+  horse-races-desc: "Từ chối để người cưỡi không thể bắt đầu hoặc tiếp tục chạy tính giờ ở đây."
+  horse-training: "Huấn luyện ngựa"
+  horse-training-desc: "Từ chối để người cưỡi không nhận được tiến độ huấn luyện ở đây."
+  race-betting: "Cược đua"
+  race-betting-desc: "Từ chối để người chơi không thể đặt cược đua ở đây."
+
+offer-stale: "Lời chào bán này đã hết hạn hoặc bị thay thế."
+release-check: "Thả {name} và xóa người cưỡi được tin cậy cùng mục sổ đàn?"
+selection-changed: "Lựa chọn đã thay đổi. Hãy mở lại."
+confirm-title: "Xác nhận"
+course-check: "Thực hiện “{action}” trên đường đua {course}? Việc này xóa {count} kỷ lục."
+vmenu-stable-desc: "Gửi và triệu hồi thú của bạn."
+store-target: "Gửi thú"
+store-target-hint: "Hãy cưỡi hoặc nhìn một con thú trước"
+store-animal: "Gửi {name}"
+hub-menu: "Trung tâm"
+bet-menu: "Cược vào một người cưỡi"
+stake-menu: "Chọn tiền cược"
+bet-check: "Cược {amount} vào {rider} ({side})?"
+
+mount-occupied: "<red>Con thú đang có hành khách."
+no-landing: "<red>Không có chỗ trống được hỗ trợ ở gần."
+payment-pending: "Thanh toán đang chờ. Mã tham chiếu {id}."
+bet-review: "Xem lại cược đua · {course} · {rider} · tiền cược → trả thưởng (lãi ròng): {details}"
+race-join: "Tham gia {course} khi đang cưỡi ở điểm xuất phát"
+race-boundary: "Cuộc đua {course} kết thúc ở ranh giới đua."
+alerts-setting: "Tin nhắn: {state}"
+trade-location: "Đường đua tại {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f khối/giây, nhảy %.1f"
+herd-archived: "Sổ đàn đầy. Đã lưu trữ vị trí cuối của {name} ({id})."
+stable-unavailable: "Mục chuồng không khả dụng · {id}"
+revoke-herd: "Thu hồi quyền truy cập vào cả đàn của bạn đối với {player}?"
+race-overlap: "Điểm xuất phát chồng lên {course}. Người cưỡi có thể chọn một trong hai đường đua."
+remove-time: "Xóa thời gian {time} của {player} trên {course}?"
+radius-preview: "{course}: đổi bán kính {old} → {new} và lưu trữ {count} kỷ lục?"
+record-pending: "{course} · {time} đang chờ lưu."
+training-timeout: "Hết thời gian huấn luyện."
+training-boundary: "Huấn luyện kết thúc ở ranh giới khu vực."
+training-teleport: "Dịch chuyển đã kết thúc huấn luyện."
+training-ready: "Hồi phục xong. Huấn luyện được tính lại."
+offline-capacity: "Chủ đang ngoại tuyến. Dùng /paddock store override để ghi lại việc vượt sức chứa."
+pool-refundable: "Quỹ một phía: tiền cược sẽ được hoàn lại."
+boundary-refund: "{rider} đã vượt ranh giới đua; đã hoàn tiền cược: {amount}. · {course} · tiền cược {stake} · đã cộng {amount}"
+race-already-running: "Hãy hoàn thành hoặc dừng cuộc đua hiện tại trước."
+trade-refunded: "Hoàn tiền giao dịch đã cộng: {amount}. · {course} · tiền cược {stake} · đã cộng {amount}"
+ride-rights: "chỉ cưỡi"
+legacy-rights: "cưỡi, xử lý, truy cập túi đồ và gây sát thương"
+trade-permission: "{player} không có quyền giao dịch thú."
+call-unloaded: "Tọa kỵ gần nhất của bạn ({id}) không khả dụng. Hãy kiểm tra chuồng hoặc sổ đàn để biết lần thấy cuối."
+course-label: "Tên · {course} → {label}"
+call-disabled-worlds: "Thế giới không cho gọi"
+call-disabled-worlds-desc: "Thế giới nơi tọa kỵ không thể được huýt sáo gọi tới."
+training-disabled-worlds: "Thế giới không cho huấn luyện"
+training-disabled-worlds-desc: "Thế giới nơi bài tập cưỡi và nhảy bị tắt."
+alerts-usage: "Bật/tắt thông báo kỷ lục đua hoặc lời mời cược · /paddock alerts records|bets"
+call-unknown: "Hãy cưỡi một trong các tọa kỵ đã nhận của bạn trước khi dùng còi."
+training-jump-height: "Nhảy cao ít nhất 0,6 khối."
+training-jump-distance: "Đi ít nhất 2 khối trước khi tiếp đất."
+training-jump-landing: "Tiếp đất trong vòng 1 khối so với độ cao lúc bật."
+
+# Menu cho thao tác hằng ngày (1.24.0): một con thú, lời chào bán, sổ đàn, đua, người cưỡi
+animal-manage: "Quản lý {name}"
+animal-manage-hint: "Thông tin, tên, người cưỡi, bán và thả"
+animal-none: "Không có thú nào trong tầm nhìn"
+animal-none-hint: "Hãy nhìn hoặc cưỡi một con thú rồi mở menu này"
+animal-too-far: "<red>Con thú ở quá xa. Hãy lại gần và mở lại menu."
+animal-actions: "Thao tác"
+animal-owner: "Chủ"
+animal-free: "không ai"
+animal-riders: "Người cưỡi"
+animal-stats: "Chỉ số"
+animal-breeding: "Nhân giống"
+animal-claim: "Nhận con thú này"
+animal-claim-hint: "Khi đó chỉ bạn và người chơi được tin cậy mới dùng được"
+animal-rename: "Đổi tên"
+animal-rename-hint: "Tối đa 32 ký tự"
+animal-offer: "Bán hoặc tặng"
+animal-offer-hint: "Chọn một người chơi trực tuyến; họ phải chấp nhận"
+animal-price: "Giá của {name} cho {player}"
+animal-price-hint: "0 nghĩa là quà tặng"
+animal-compare: "So sánh ngựa"
+animal-compare-hint: "Cưỡi một con ngựa và nhìn con còn lại"
+animal-compare-how: "Để so sánh hai con ngựa, hãy cưỡi một con, nhìn con kia và mở /paddock."
+animal-release: "Thả"
+animal-release-hint: "Khi đó con thú không thuộc về ai"
+offer-from: "{player} chào bán {name} cho bạn ({price})"
+offer-buy-check: "Mua {name} với giá {price}?"
+offer-accept: "Chấp nhận"
+offer-decline: "Từ chối"
+whistle: "Gọi tọa kỵ gần nhất của tôi"
+track-stop: "Dừng chỉ đường"
+race-start: "Tham gia {course}"
+race-start-choose: "Chọn một cuộc đua"
+race-start-how: "Hãy vào một vòng xuất phát để tham gia."
+race-stop: "Dừng cuộc đua"
+alerts-records-state: "Tin nhắn kỷ lục: {state}"
+alerts-bets-state: "Lời mời cược: {state}"
+riders-everywhere-section: "Tất cả thú của bạn"
+riders-everywhere: "Xóa người chơi ở mọi nơi"
+riders-everywhere-hint: "Rút lại sự tin cậy trên tất cả thú của bạn"
+herd-untrusted: "<gray>{player} không còn được cưỡi bất kỳ con thú nào của bạn."
+state-on: "bật"
+state-off: "tắt"
+command-help-hint: "/paddock help"

@@ -1,0 +1,12 @@
+title: 'Paddock'
+permission: vystormpaddock.use
+pages:
+  - title: 'Przypisz swoje zwierzę'
+    text: |
+      Oswojone konie automatycznie stają się twoje. Spójrz na zwierzę i otwórz /paddock, aby je przypisać, zmienić nazwę, sprzedać lub pozwolić przyjaciołom na nim jeździć.
+  - title: 'Stajnia i gwizdek'
+    text: |
+      /paddock otwiera twoją stajnię: oddawaj zwierzęta i wyprowadzaj je gdziekolwiek. Przycisk przywołuje zwierzę, na którym jechałeś ostatnio.
+  - title: 'Trening i wyścigi'
+    text: |
+      Trenuj własnego wierzchowca, aby był szybszy i skakał wyżej, i ścigaj się na nim po trasach z menu głównego.

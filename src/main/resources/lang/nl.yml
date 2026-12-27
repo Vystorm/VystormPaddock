@@ -1,0 +1,639 @@
+usage-trust: "<gray>/paddock trust|untrust SPELER terwijl je naar je dier kijkt of erop rijdt."
+denied: "<red>Je hebt hier geen toestemming voor."
+player-only: "<red>Voer dit in het spel uit."
+reloaded: "<green>Vystorm Paddock herladen."
+no-target: "<red>Kijk naar een dier of rijd erop."
+not-claimed: "<red>Dit dier is van niemand. Tem het en claim het dan in /paddock."
+not-yours: "<red>Dit dier is van <yellow>{owner}</yellow>."
+already-yours: "<gray>Dit dier is al van jou."
+tame-first: "<red>Tem dit dier eerst zelf."
+claimed: "<green>🐎 <yellow>{name}</yellow> is nu van jou. Alleen jij en vertrouwde spelers kunnen erop rijden."
+released: "<gray>{name} is niet langer geclaimd."
+trusted: "<green>{player} mag nu op {name} rijden."
+untrusted: "<gray>{player} mag niet meer op {name} rijden."
+unknown-player: "<red>Onbekende speler: {player} <gray>Controleer de spelling – de speler moet eerder op deze server zijn geweest."
+info: "<gold>{name}</gold> <gray>– eigenaar <yellow>{owner}</yellow>, vertrouwd: <white>{trusted}</white>, <white>{stats}"
+stored: "<green>{name} staat in je stal ({count}/{max}). Haal het terug in /paddock."
+stable-full: "<red>Je stal is vol ({max} plaatsen)."
+list-header: "<gold>Je stal ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>Leeg. Kijk naar een dier van jou en stal het in /paddock."
+not-in-stable: "<red>Zo'n dier staat niet in je stal – zie /paddock."
+summoned: "<green>🐎 {name} is er."
+summoned-healed: "<green>🐎 {name} is er, uitgerust in de stal <gray>(+{hearts} ❤)"
+cooldown: "<red>Wacht {seconds} s voordat je opnieuw oproept."
+world-disabled: "<red>Oproepen is in deze wereld niet toegestaan."
+died-at: "<red>☠ Je dier {name} is gestorven op {place} ({world})."
+died-killed: "<red>☠ Je dier {name} is gedood door {player} op {place} ({world})."
+failed: "<red>Dat werkte niet; details staan in het serverlogboek."
+pet-managed: "<gray>Dit dier is een Vystorm-huisdier – beheer het met /pet. Paddock beschermt het alleen."
+list-hover: "<gray>Klik om {name} op te roepen"
+info-breeding: "<gray>Fokscore <gold>{rating}/100</gold>, vader <white>{sire}</white>, moeder <white>{dam}</white>, generatie {generation}"
+foal: "<green>🐴 Een veulen van {sire} en {dam} is geboren en is van jou (fokscore {rating}/100)."
+usage-rename: "<gray>/paddock rename NAAM terwijl je naar je dier kijkt of erop rijdt."
+renamed: "<green>Je dier heet nu <yellow>{name}</yellow>."
+call-not-found: "<red>Het dier waarop je het laatst reed is niet in de buurt (uitgeladen, gestald of weg)."
+call-other-world: "<red>Je dier is in een andere wereld."
+called: "<green>📯 {name} komt aanrennen."
+menu-title: "Stal ({count}/{max})"
+menu-name: "<gold>{name}"
+menu-lore:
+  - "<gray>{type}"
+  - "<gray>Gestald op {date}"
+  - "<yellow>Klik om op te roepen"
+herd-title: "Stamboek ({count})"
+herd-lore:
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>Laatst gezien {date}, {status}"
+  - "<yellow>Linksklik: wijs me de weg"
+  - "<yellow>Rechtsklik: roep het hierheen"
+  - "<red>Shift + rechtsklik: vermelding verwijderen"
+  - "<yellow>Shift + linksklik: vertrouwde ruiters"
+herd-away: "{distance} verderop"
+herd-elsewhere: "in een andere wereld"
+herd-loaded: "nu in de buurt"
+herd-unloaded: "chunk niet geladen"
+herd-stable: "<gold>Je stal"
+herd-stable-lore:
+  - "<gray>Je gestalde dieren"
+  - "<yellow>Klik om te openen"
+herd-empty: "<gray>Je stamboek is leeg. Geclaimde dieren verschijnen hier zodra je erop rijdt of hun gebied laadt."
+herd-disabled: "<red>Het stamboek is uitgeschakeld op deze server."
+herd-removed: "<gray>{name} is uit je stamboek verwijderd."
+herd-not-loaded: "<gray>{name} is te ver weg om te roepen – volg in plaats daarvan de pijl."
+herd-other-world: "<red>{name} werd het laatst gezien in de wereld {world}."
+herd-tracking: "<green>🧭 Volg de pijl in je actiebalk naar {name}. Stop dit in het stamboek."
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 {name} is hier."
+herd-arrived: "<gray>Hier werd {name} het laatst gezien."
+herd-track-end: "<gray>De padvinder is gestopt."
+herd-track-stopped: "<gray>Padvinder gestopt."
+herd-not-tracking: "<gray>Je volgt geen dier."
+vmenu-herd: "Stamboek"
+vmenu-herd-desc: "Waar je paarden zijn en de weg ernaartoe"
+vmenu-races: "Paardenraces"
+vmenu-races-desc: "Racebanen, records en je beste tijden"
+race-title: "Racebanen"
+race-lore:
+  - "<gray>{world}: start bij {place}"
+  - "<gray>{checkpoints} checkpoints"
+  - "<gold>Record: {record}"
+  - "<gray>Jouw beste: {best}"
+  - "<yellow>Klik voor de top 10"
+race-disabled: "<red>Races zijn uitgeschakeld op deze server."
+race-none: "<gray>Er zijn nog geen racebanen."
+race-unknown: "<red>Geen racebaan genaamd {course}."
+race-not-running: "<gray>Je zit niet in een race."
+race-info: "<gold>🏁 {course}</gold> <gray>– start bij <white>{place}</white> ({world}), {checkpoints} checkpoints. Rijd de startcirkel uit om de klok te starten."
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>Nog geen tijden – wees de eerste!"
+race-your-rank: "<gray>Jij: plaats {rank} met {time}"
+race-ready: "<yellow>🏁 {course}: rijd de startcirkel uit om de klok te starten"
+race-go: "<green>🏁 Go! {course} – {total} poorten tot de finish."
+race-progress: "<gold>⏱ {time}</gold> <gray>poort {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>Race op {course} geannuleerd."
+race-timeout: "<red>Race op {course} geannuleerd: de tijd is om."
+race-finish: "<green>🏁 {course} gefinisht in <white>{time}</white>. Je beste blijft {best} (plaats {rank})."
+race-finish-best: "<green>🏁 {course} gefinisht in <white>{time}</white> – persoonlijk record! Plaats {rank}."
+race-record: "<gold>🏆 {player} zette een nieuw record op {course}: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete BAAN, /paddock course radius BAAN BLOKKEN"
+course-bad-name: "<red>Baannamen: letters, cijfers, - en _, maximaal 24 tekens."
+course-exists: "<red>Er bestaat al een baan genaamd {course}."
+course-created: "<green>Baan {course} aangemaakt; de start is waar je staat (straal {radius}). Voeg checkpoints toe met /paddock course point {course} – het laatste punt is de finish."
+course-other-world: "<red>Deze baan ligt in de wereld {world}."
+course-point: "<green>Punt {number} toegevoegd aan {course}. Het laatste punt is de finish."
+course-no-point: "<red>Alleen de start is nog over."
+course-undone: "<gray>Laatste punt van {course} verwijderd (nog {count} na de start)."
+course-radius: "<green>De straal van {course} is nu {radius} blokken."
+course-reset: "<gray>Alle tijden op {course} zijn verwijderd."
+course-deleted: "<gray>Baan {course} verwijderd."
+
+# /paddock via Vystorm Core: beschrijving, hulp en tab-aanvulling per speler. "aliases" onder commands.paddock zijn
+# extra hoofdcommando's (serverbreed, de beheerder kiest welke talen: Core-config commands.localized-aliases); "name"
+# en "aliases" van een subcommando worden in elke taal geaccepteerd, Engels werkt altijd.
+compare-ride: "<red>Rijd op een paard om het met een ander paard te vergelijken."
+compare-target: "<red>Kijk tijdens het rijden naar een ander paard binnen bereik."
+compare-header: "<gold>{ridden} (bereden) → {target} (bekeken). Verschillen: doel min bereden; snelheid en sprong zijn schattingen."
+compare-speed: "<gray>Snelheid (blokken/s): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>Sprong (blokken): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>Max. gezondheid (❤): <white>{ridden} → {target}</white> ({delta})"
+compare-foal-header: "<gold>Een veulen van deze twee kan krijgen:"
+compare-foal-speed: "<gray>Snelheid (blokken/s): <white>{low} – {high}</white>, verslaat de snellere ouder: <white>{chance}%"
+compare-foal-jump: "<gray>Sprong (blokken): <white>{low} – {high}</white>, verslaat de betere springer: <white>{chance}%"
+compare-foal-health: "<gray>Max. gezondheid (❤): <white>{low} – {high}</white>, verslaat de gezondere ouder: <white>{chance}%"
+compare-kin-parent: "<yellow>Deze twee zijn ouder en veulen."
+compare-kin-full-siblings: "<yellow>Deze twee zijn volle broers/zussen."
+compare-kin-half-siblings: "<yellow>Deze twee zijn halfbroers/-zussen."
+
+menu-page-title: "Stal {page}/{pages}"
+menu-previous: "<yellow>Vorige pagina"
+menu-next: "<yellow>Volgende pagina"
+menu-summary: "<gold>Stal {count}/{max} — {matches} treffers"
+menu-clear: "<yellow>Zoekopdracht wissen: {search}"
+menu-no-matches: "<gray>Geen overeenkomende dieren"
+menu-sort-oldest: "<yellow>Sorteren: oudste eerst"
+menu-sort-newest: "<yellow>Sorteren: nieuwste eerst"
+menu-sort-name: "<yellow>Sorteren: naam"
+menu-sort-type: "<yellow>Sorteren: diertype"
+
+commands:
+  paddock:
+    description: "Claim, bescherm, stal en roep je paarden op; stamboek en paardenraces"
+    aliases: []
+    sub:
+      train:
+        name: "train"
+        aliases: []
+        description: "Train je eigen rijdier met begrensde rij- en springoefeningen"
+        args:
+          exercise: "EXERCISE"
+      claim:
+        name: claim
+        aliases: []
+        description: "Claim het getemde dier waar je naar kijkt of op rijdt"
+      release:
+        name: release
+        aliases: []
+        description: "Geef je claim op het dier op"
+      offer:
+        name: offer
+        aliases: []
+        description: "Bied het dier waar je naar kijkt aan een speler aan"
+        args:
+          player: PLAYER
+          price: PRICE
+      accept:
+        name: accept
+        aliases: []
+        description: "Accepteer het dieraanbod dat je kreeg"
+        args:
+          offer: "OFFER ID"
+      decline:
+        name: decline
+        aliases: []
+        description: "Wijs het dieraanbod af dat je kreeg"
+        args:
+          offer: "OFFER ID"
+      trust:
+        name: trust
+        aliases: []
+        description: "Laat een speler op je dier rijden en het gebruiken"
+        args:
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Neem de toegang van een speler tot je dier terug"
+        args:
+          player: PLAYER
+      compare:
+        name: compare
+        aliases: []
+        description: "Vergelijk je bereden paard met het paard waar je naar kijkt"
+      info:
+        name: info
+        aliases: []
+        description: "Eigenaar, vertrouwde spelers, statistieken en fok van het dier"
+      rename:
+        name: rename
+        aliases: []
+        description: "Geef je dier een naam"
+        args:
+          name: NAME
+      store:
+        name: store
+        aliases: []
+        description: "Zet het dier in je stal"
+      list:
+        name: list
+        aliases: []
+        description: "Toon de dieren in je stal"
+      stable:
+        name: stable
+        aliases: []
+        description: "Open je stal; zoek optioneel op namen of Engelse diertypes"
+        args:
+          search: "SEARCH"
+      summon:
+        name: summon
+        aliases: []
+        description: "Haal een dier uit je stal"
+        args:
+          animal: "NUMBER|NAME|--id ID"
+      call:
+        name: call
+        aliases: []
+        description: "Fluit voor het dier waarop je het laatst reed"
+      herd:
+        name: herd
+        aliases: []
+        description: "Stamboek van je dieren in de wereld; stop beëindigt de gidspijl"
+        args:
+          stop: stop
+      bet:
+        name: bet
+        aliases: []
+        description: "Wed op een ruiter die bij een racestart wacht: verslaat of mist zijn beste tijd"
+        args:
+          rider: "RIDER"
+          side: "beat|miss"
+          amount: "AMOUNT"
+      race:
+        name: race
+        aliases: []
+        description: "Racebanen, records en je tijden; stop beëindigt je run"
+        args:
+          course: "COURSE|stop"
+      course:
+        name: course
+        aliases: []
+        description: "Leg racebanen aan en bewerk ze"
+        sub:
+          create:
+            name: create
+            aliases: []
+            description: "Nieuwe baan die begint waar je staat"
+            args:
+              course: COURSE
+          label:
+            name: label
+            description: "Stel een weergavenaam voor een baan in"
+            args:
+              label: "Name"
+          point:
+            name: point
+            aliases: []
+            description: "Voeg een checkpoint toe waar je staat (het laatste is de finish)"
+            args:
+              course: COURSE
+          undo:
+            name: undo
+            aliases: []
+            description: "Verwijder het laatste checkpoint"
+            args:
+              course: COURSE
+          radius:
+            name: radius
+            aliases: []
+            description: "Grootte van de checkpoints (1-16 blokken)"
+            args:
+              course: COURSE
+              blocks: BLOCKS
+          reset:
+            name: reset
+            aliases: []
+            description: "Verwijder alle tijden van de baan"
+            args:
+              course: COURSE
+          delete:
+            name: delete
+            aliases: []
+            description: "Verwijder de baan"
+            args:
+              course: COURSE
+      alerts:
+        name: alerts
+        description: "Schakel aankondigingen van racerecords of weduitnodigingen aan/uit"
+        args:
+          kind: "records|bets"
+      reload:
+        name: reload
+        aliases: []
+        description: "Herlaad config- en taalbestanden"
+    values:
+      ride: "rijden"
+      jump: "springen"
+      status: "status"
+      stop: "stop"
+
+# Gratis functie-release: training
+training-stopped: "Training gestopt; opgeslagen voortgang blijft behouden."
+training-requirements: "Rijd op je eigen volwassen paard, ezel, muilezel of dromedaris in Survival. Huisdieren en uitgeschakelde werelden kunnen niet trainen."
+training-status: "Training: snelheid {speed}/{max}, sprong {jump}/{max}; rijden {ride}/{rideGoal} m, sprongen {jumps}/{jumpGoal}; herstel {cooldown}s."
+training-usage: "Gebruik /paddock train ride|jump|status|stop."
+training-max: "Deze oefening heeft het maximale trainingsniveau bereikt."
+training-unavailable: "Dit dier kan die oefening niet doen, of de trainingsgegevens vragen om aandacht van een beheerder."
+training-ride: "Rij-oefening gestart: beweeg over de grond. Teleporteren, afstijgen of 10 minuten beëindigt de sessie."
+training-jump: "Sprongoefening gestart: land echte sprongen van minstens 2 blokken lang en 0,6 blok hoog op vlakke grond."
+training-level: "Training verbeterd! Snelheid {speed}/{max}, sprong {jump}/{max}. Het dier heeft nu hersteltijd nodig."
+bet:
+  suspicious-party: "<gold>⚠ Wedcontrole: {player} (groep van {rider}) won {amount} door te wedden dat {rider} mist op {course}."
+  suspicious-abort: "<gold>⚠ Wedcontrole: {player} won {amount} op \"missen\" omdat {rider} de run op {course} afbrak."
+  open: "<gold>🏇 Weddenschappen open: {rider} staat aan de start van {course}. Verslaat hij/zij {target}? <click:run_command:'/paddock bet'><yellow>[Nu wedden]</yellow></click>"
+  target-finish: "een finish"
+  closed-rider: "<gold>🏇 {count} weddenschappen rijden met je mee – pot {pool}. Go!"
+  closed: "<gray>🏇 Weddenschappen op {rider} zijn gesloten – pot {pool}."
+  won: "<green>🏇 {rider} is erdoor – je wint {amount}! · {course} · inzet {stake} · bijgeschreven {amount}"
+  returned: "<gray>🏇 Weddenschap op {rider} teruggegeven: {amount}. · {course} · inzet {stake} · bijgeschreven {amount}"
+  lost: "<red>🏇 Je weddenschap op {rider} is verloren. · {course} · inzet {stake} · bijgeschreven {amount}"
+  refund: "<gray>🏇 De run van {rider} is niet gestart – je {amount} is terug. · {course} · inzet {stake} · bijgeschreven {amount}"
+  disabled: "<gray>Racewedden is uitgeschakeld op deze server."
+  no-economy: "<red>Racewedden vereist een economieplugin."
+  none-open: "<gray>Er wacht nu geen ruiter bij een start."
+  row: "<yellow>{rider}</yellow> <gray>bij {course} · pot {pool} · verslaan ×{beat} · missen ×{miss}"
+  usage: "<gray>/paddock bet [RUITER beat|miss BEDRAG]"
+  placed: "<green>🏇 {amount} op {rider} – {side} (huidige odds ×{odds})."
+  on-you: "<gold>🏇 {player} wedde op jouw run – pot {pool}."
+  side-beat: "verslaat de beste tijd"
+  side-miss: "mist hem"
+  word-beat: "verslaan"
+  word-miss: "missen"
+  error-closed: "<red>{rider} wacht niet bij een racestart, of de run is begonnen."
+  error-self: "<red>Je kunt niet wedden op je eigen run."
+  error-twice: "<red>Je hebt al op deze run gewed."
+  error-amount: "<red>Inzetten gaan van {min} tot {max}."
+  error-full: "<red>Deze run heeft geen ruimte voor meer weddenschappen."
+  error-money: "<red>Je hebt niet zoveel geld."
+trade:
+  disabled: "<gray>Dierenhandel is uitgeschakeld op deze server."
+  not-owner: "<red>Alleen de eigenaar kan dit dier aanbieden."
+  buyer-offline: "<red>{player} is niet online."
+  self: "<red>Je kunt niet aan jezelf verkopen."
+  buyer-no-permission: "<red>{player} kan hier geen dieren bezitten."
+  bad-price: "<red>Gebruik een prijs als 250 of 99.50 (geen prijs = cadeau)."
+  no-economy: "<red>Prijzen vereisen een Vault-economie; bied het in plaats daarvan als cadeau aan."
+  free: "gratis"
+  offered: "<green>Je bood {name} aan {player} aan ({price})."
+  incoming: "<gold>🐴 {player} biedt je {name} ({type}) aan voor {price}. Geldig voor {seconds} s."
+  accept-button: "<green>[Accepteren]"
+  decline-button: "<red>[Afwijzen]"
+  none: "<gray>Je hebt geen open dieraanbod."
+  gone: "<red>{name} is niet meer beschikbaar."
+  too-poor: "<red>Je hebt {price} nodig."
+  payment-failed: "<red>De betaling is niet doorgegaan; er is niets veranderd."
+  bought: "<green>🐴 {name} is nu van jou (van {player}, {price})."
+  sold: "<green>🐴 {player} nam {name} ({price})."
+  sold-inbox: "{player} kocht je dier {name} ({price})."
+  declined: "<gray>Je wees {name} af."
+  declined-seller: "<gray>{player} wees {name} af."
+panel:
+  sort-oldest: "Oudste eerst"
+  sort-newest: "Nieuwste eerst"
+  sort-name: "Naam"
+  sort-type: "Diertype"
+  details: "Details"
+  records: "Top 10"
+  search: "Zoeken"
+  search-hint: "Naam of diertype"
+  sort: "Dieren sorteren"
+  summon: "Oproepen"
+  track: "Wijs de weg"
+  call: "Hierheen roepen"
+  remove: "Vermelding verwijderen"
+  remove-confirm: "{name} uit je stamboek verwijderen? Het dier blijft waar het is."
+  race-info: "Toon baan in chat"
+  page: "Pagina {page}/{pages}"
+  entries: "{count} vermeldingen"
+  type: "Diertype"
+  stored: "Gestald"
+  world: "Wereld"
+  place: "Locatie"
+  seen: "Laatst gezien"
+  status: "Status"
+  checkpoints: "Checkpoints"
+  record: "Record"
+  best: "Jouw beste"
+  none: "Geen"
+  types:
+    horse: "Paard"
+    donkey: "Ezel"
+    mule: "Muilezel"
+    llama: "Lama"
+    trader_llama: "Handelaarslama"
+    camel: "Dromedaris"
+    skeleton_horse: "Skeletpaard"
+    zombie_horse: "Zombiepaard"
+    other: "Dier"
+feature-off: "<red>Deze functie is uitgeschakeld op deze server."
+switches:
+  region-members: "Leden van je perceel of beschermde gebied gebruiken daar je dieren (Core 0.88.2, Estates of Protect)"
+  claims: "De hele plugin: geclaimde dieren, stal, races en meer"
+  auto-claim: "Temmen claimt het dier automatisch"
+  environment: "Geclaimde dieren zijn veilig voor vallen, vuur en mobs"
+  trust: "Vertrouwde spelers mogen je dieren gebruiken"
+  stable: "Virtuele stal: stallen, oproepen en tonen"
+  stable-menu: "Doorzoekbaar stalmenu"
+  rest: "Dieren genezen terwijl ze in de stal staan"
+  mount-on-summon: "Rijd direct op een opgeroepen dier"
+  info: "Dierinfo en vergelijking"
+  death-notices: "Eigenaren horen wanneer en waar een dier stierf"
+  call: "Roep het dier waarop je het laatst reed"
+  call-horn: "Op een geitenhoorn blazen roept het dier waarop je het laatst reed"
+  call-across-worlds: "Roep ook dieren uit andere werelden"
+  rename: "Hernoem dieren zonder naamkaartje"
+  breeding: "Fokregisters met vader, moeder en generatie"
+  claim-foals: "Veulens van je dieren zijn van jou"
+  pets: "Bescherm dieren van Vystorm Pets voor hun eigenaar"
+  herd: "Stamboek met de laatst geziene plek van elk dier"
+  races: "Paardenraces met banen en records"
+  courses: "Bouw en wijzig racebanen"
+  record-announcements: "Vertel iedereen over een nieuw baanrecord"
+  checkpoints: "Toon het volgende checkpoint met deeltjes"
+  betting: "Racewedden"
+  bet-log: "Log afgehandelde weddenschappen en markeer verdachte"
+  training: "Dierentraining voor snelheid en sprong"
+  trade: "Verkoop of geef dieren aan andere spelers"
+  rankings: "Ranglijsten paddock:race-records en paddock:courses-finished voor borden en placeholders (vereist Vystorm Core 0.67.0)"
+  tutorial: "Handleiding in het hoofdmenu"
+placeholder:
+  stable_slots: "Stalplaatsen van de speler"
+  stable_stored: "Dieren in de stal van de speler"
+  mount_speed_level: "Snelheidstrainingsniveau van het bereden dier"
+  mount_jump_level: "Sprongtrainingsniveau van het bereden dier"
+  mount_owner: "Eigenaar van het bereden dier"
+  race_best: "De beste tijd van de speler op een baan"
+  race_rank: "De plaats van de speler op een baan, 0 zonder tijd"
+  race_record: "Recordtijd van een baan"
+  race_courses: "Banen die klaar zijn om te racen"
+switch-names:
+  region-members: "Gebiedsleden"
+  claims: "Geclaimde dieren"
+  auto-claim: "Claimen bij temmen"
+  environment: "Bescherming tegen de omgeving"
+  trust: "Vertrouwen"
+  stable: "Virtuele stal"
+  stable-menu: "Stalbrowser"
+  rest: "Rust in de stal"
+  mount-on-summon: "Opstijgen bij oproepen"
+  info: "Info en vergelijken"
+  death-notices: "Doodsmeldingen"
+  call: "Roepen"
+  call-horn: "Hoornoproep"
+  call-across-worlds: "Roepen tussen werelden"
+  rename: "Hernoemen"
+  breeding: "Fokregisters"
+  claim-foals: "Veulens worden geclaimd"
+  pets: "Samenwerking met Vystorm Pets"
+  herd: "Stamboek"
+  races: "Paardenraces"
+  courses: "Baanbouw"
+  record-announcements: "Recordaankondigingen"
+  checkpoints: "Checkpointdeeltjes"
+  betting: "Racewedden"
+  bet-log: "Wedlogboek"
+  training: "Dierentraining"
+  trade: "Dierenhandel"
+  rankings: "Ranglijsten"
+  tutorial: "Handleiding"
+feature-needs: "<red>Hiervoor is “{name}” ({switch}) nodig, dat op deze server is uitgeschakeld."
+config-broken: "<red>{file} is niet herladen: YAML-fout bij {problem}. Het bestand is ongewijzigd gelaten; de laatste werkende instellingen blijven in gebruik."
+rankings:
+  race-records:
+    label: "Baanrecords"
+    description: "Racebanen waarop een ruiter het record bezit"
+  courses-finished:
+    label: "Voltooide banen"
+    description: "Racebanen die een ruiter minstens één keer heeft voltooid"
+riders-button: "Vertrouwde ruiters"
+riders-button-hint: "Wie nog meer op dit dier mag rijden"
+riders-title: "Vertrouwde ruiters: {name}"
+riders-section: "Vertrouwde ruiters ({count})"
+riders-not-loaded: "<gray>Dit dier is nu niet geladen. Ga in de buurt en open de vertrouwde ruiters opnieuw."
+riders-add: "Vertrouw een speler"
+riders-add-hint: "De speler mag dan op {name} rijden"
+riders-none: "Niemand anders mag nog op {name} rijden."
+riders-remove-hint: "Klik om het vertrouwen in te trekken"
+riders-remove-title: "Vertrouwen intrekken?"
+riders-remove-text: "{player} mag niet meer op {name} rijden."
+riders-pick-title: "Vertrouw een speler"
+riders-pick-subtitle: "Wie mag op dit dier rijden?"
+riders-prompt-title: "Vertrouw een speler"
+riders-prompt: "Naam van de speler die op dit dier mag rijden:"
+riders-prompt-failed: "<gray>Kijk naar je dier en typ /paddock trust SPELER."
+riders-chest-title: "Vertrouwde ruiters: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>Mag op {name} rijden"
+  - "<red>Twee keer rechtsklikken: vertrouwen intrekken"
+riders-armed-lore:
+  - "<red>Nogmaals rechtsklikken: {player} mag niet meer rijden"
+  - "<gray>Elke andere klik behoudt het vertrouwen"
+riders-back-item: "<yellow>Terug naar het stamboek"
+riders-add-item: "<green>Vertrouw een speler"
+riders-add-lore:
+  - "<gray>De speler mag dan op {name} rijden"
+  - "<yellow>Klik om te kiezen"
+riders-close-item: "<red>Sluiten"
+
+area-flag:
+  animal-protection: "Dierbescherming"
+  animal-protection-desc: "Weiger om te voorkomen dat andere spelers hier geclaimde dieren berijden, verwonden, aan de lijn nemen of ermee omgaan."
+  environment-protection: "Omgevingsbescherming"
+  environment-protection-desc: "Weiger om te laten dat geclaimde dieren hier omgevingsschade oplopen."
+  auto-claim: "Claims bij temmen"
+  auto-claim-desc: "Weiger om te voorkomen dat temmen hier automatisch een dier claimt."
+  claim-foals: "Veulenclaims"
+  claim-foals-desc: "Weiger om te voorkomen dat pasgeboren veulens hier automatisch worden geclaimd."
+  stable-store: "Stalopslag"
+  stable-store-desc: "Weiger om te voorkomen dat spelers hier dieren stallen."
+  stable-summon: "Stal oproepen"
+  stable-summon-desc: "Weiger om te voorkomen dat spelers hier gestalde dieren oproepen."
+  call-animal: "Dierenoproepen"
+  call-animal-desc: "Weiger om te voorkomen dat spelers hier dieren naar zich toe roepen."
+  horse-races: "Paardenraces"
+  horse-races-desc: "Weiger om te voorkomen dat ruiters hier tijdritten starten of voortzetten."
+  horse-training: "Paardentraining"
+  horse-training-desc: "Weiger om te voorkomen dat ruiters hier trainingsvoortgang verdienen."
+  race-betting: "Racewedden"
+  race-betting-desc: "Weiger om te voorkomen dat spelers hier racewedden plaatsen."
+
+offer-stale: "Dit aanbod is verlopen of vervangen."
+release-check: "{name} vrijlaten en de vertrouwde ruiters en stamboekvermelding wissen?"
+selection-changed: "De selectie is gewijzigd. Open haar opnieuw."
+confirm-title: "Bevestigen"
+course-check: "Actie “{action}” op baan {course}? Dit wist {count} records."
+vmenu-stable-desc: "Stal en roep je dieren op."
+store-target: "Dier stallen"
+store-target-hint: "Rijd eerst op een dier of kijk ernaar"
+store-animal: "{name} stallen"
+hub-menu: "Hub"
+bet-menu: "Wed op een ruiter"
+stake-menu: "Kies een inzet"
+bet-check: "{amount} wedden op {rider} ({side})?"
+
+mount-occupied: "<red>Het dier heeft een passagier."
+no-landing: "<red>Geen vrije, ondersteunde ruimte in de buurt."
+payment-pending: "Betaling in behandeling. Referentie {id}."
+bet-review: "Racewedden controleren · {course} · {rider} · inzet → uitbetaling (nettowinst): {details}"
+race-join: "Doe mee aan {course} terwijl je bij de start te paard zit"
+race-boundary: "Race {course} eindigde bij de racegrens."
+alerts-setting: "Berichten: {state}"
+trade-location: "Baan bij {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f blokken/s, sprong %.1f"
+herd-archived: "Stamboek vol. Laatste locatie gearchiveerd voor {name} ({id})."
+stable-unavailable: "Niet-beschikbare stalvermelding · {id}"
+revoke-herd: "Toegang tot je hele kudde intrekken voor {player}?"
+race-overlap: "De start overlapt {course}. Ruiters kunnen beide banen kiezen."
+remove-time: "De tijd van {player} van {time} op {course} verwijderen?"
+radius-preview: "{course}: straal wijzigen {old} → {new} en {count} records archiveren?"
+record-pending: "{course} · {time} wacht op opslag."
+training-timeout: "Trainingstijd verlopen."
+training-boundary: "Training eindigde bij de gebiedsgrens."
+training-teleport: "Teleporteren beëindigde de training."
+training-ready: "Herstel voltooid. Training telt weer mee."
+offline-capacity: "Eigenaar offline. Gebruik /paddock store override om een capaciteitsoverschrijving te loggen."
+pool-refundable: "Eenzijdige pot: inzetten worden teruggegeven."
+boundary-refund: "{rider} stak een racegrens over; inzet teruggegeven: {amount}. · {course} · inzet {stake} · bijgeschreven {amount}"
+race-already-running: "Rond je huidige race eerst af of stop hem."
+trade-refunded: "Handelsterugbetaling bijgeschreven: {amount}. · {course} · inzet {stake} · bijgeschreven {amount}"
+ride-rights: "alleen rijden"
+legacy-rights: "rijden, hanteren, inventaris openen en schade toebrengen"
+trade-permission: "{player} heeft geen toestemming voor dierenhandel."
+call-unloaded: "Je laatste rijdier ({id}) is niet beschikbaar. Kijk in je stal of stamboek voor de laatste waarneming."
+course-label: "Naam · {course} → {label}"
+call-disabled-worlds: "Werelden zonder oproepen"
+call-disabled-worlds-desc: "Werelden waar een rijdier niet naartoe kan worden gefloten."
+training-disabled-worlds: "Werelden zonder training"
+training-disabled-worlds-desc: "Werelden waar rij- en springoefeningen zijn uitgeschakeld."
+alerts-usage: "Schakel aankondigingen van racerecords of weduitnodigingen aan/uit · /paddock alerts records|bets"
+call-unknown: "Rijd op een van je geclaimde rijdieren voordat je het fluitje gebruikt."
+training-jump-height: "Spring minstens 0,6 blok hoog."
+training-jump-distance: "Leg minstens 2 blokken af voor de landing."
+training-jump-landing: "Land binnen 1 blok van de afzethoogte."
+
+# Menu's voor dagelijkse acties (1.24.0): één dier, handelsaanbiedingen, stamboek, races, ruiters
+animal-manage: "{name} beheren"
+animal-manage-hint: "Info, naam, ruiters, verkoop en vrijlaten"
+animal-none: "Geen dier in beeld"
+animal-none-hint: "Kijk naar een dier of rijd erop en open dan dit menu"
+animal-too-far: "<red>Het dier is te ver weg. Ga dichterbij en open het menu opnieuw."
+animal-actions: "Acties"
+animal-owner: "Eigenaar"
+animal-free: "niemand"
+animal-riders: "Ruiters"
+animal-stats: "Statistieken"
+animal-breeding: "Fok"
+animal-claim: "Claim dit dier"
+animal-claim-hint: "Dan kunnen alleen jij en vertrouwde spelers het gebruiken"
+animal-rename: "Hernoemen"
+animal-rename-hint: "Maximaal 32 tekens"
+animal-offer: "Verkopen of weggeven"
+animal-offer-hint: "Kies een online speler; die moet accepteren"
+animal-price: "Prijs van {name} voor {player}"
+animal-price-hint: "0 maakt er een cadeau van"
+animal-compare: "Paarden vergelijken"
+animal-compare-hint: "Rijd op het ene paard en kijk naar het andere"
+animal-compare-how: "Om twee paarden te vergelijken: rijd op het ene, kijk naar het andere en open /paddock."
+animal-release: "Vrijlaten"
+animal-release-hint: "Het dier is dan van niemand"
+offer-from: "{player} biedt je {name} aan ({price})"
+offer-buy-check: "{name} kopen voor {price}?"
+offer-accept: "Accepteren"
+offer-decline: "Afwijzen"
+whistle: "Roep mijn laatste rijdier"
+track-stop: "Stop met de weg wijzen"
+race-start: "Doe mee aan {course}"
+race-start-choose: "Kies een race"
+race-start-how: "Rijd een startcirkel in om mee te doen."
+race-stop: "Stop de race"
+alerts-records-state: "Recordberichten: {state}"
+alerts-bets-state: "Weduitnodigingen: {state}"
+riders-everywhere-section: "Al je dieren"
+riders-everywhere: "Een speler overal verwijderen"
+riders-everywhere-hint: "Neemt het vertrouwen terug op al je dieren"
+herd-untrusted: "<gray>{player} mag op geen van je dieren meer rijden."
+state-on: "aan"
+state-off: "uit"
+command-help-hint: "/paddock help"

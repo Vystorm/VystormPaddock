@@ -1,0 +1,12 @@
+title: 'Paddock'
+permission: vystormpaddock.use
+pages:
+  - title: 'Klaim hewanmu'
+    text: |
+      Kuda jinak otomatis menjadi milikmu. Lihat hewan dan buka /paddock untuk mengklaimnya, mengganti namanya, menjualnya, atau membiarkan teman menungganginya.
+  - title: 'Kandang dan peluit'
+    text: |
+      /paddock membuka kandangmu: simpan hewan dan keluarkan di mana saja. Sebuah tombol memanggil hewan yang terakhir kamu tunggangi.
+  - title: 'Latihan dan balapan'
+    text: |
+      Latih tunggangan sendiri agar lebih cepat dan melompat lebih tinggi, lalu balapkan di lintasan dari menu utama.

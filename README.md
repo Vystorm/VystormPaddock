@@ -19,7 +19,7 @@
 - **Horse races**: time trials with checkpoints, personal bests, a top 10 per course and record announcements. `/paddock race` opens the course list.
 - **Race betting** (needs a Vault economy): while a rider waits in a course's start circle, players nearby bet with `/paddock bet <rider> beat|miss <amount>` whether the rider beats their own best time; `/paddock bet` lists open books. Unfinished stakes are refunded on restart. Failed credits are retried. After a crash during a provider call, staff can use the reference in `payments.yml` to find the timestamp, operation, account and amount to reconcile against Vault history. Settled bets go to `data/bet-log.csv` (`betting.log`).
 - Ownership is stored on the animal itself, stables in one small file per player. No database; Vystorm Core is required.
-- Texts in English, German, Simplified Chinese, French, Brazilian Portuguese, Italian and Russian through the Vystorm Core language system; `config.yml` is editable in game with `/vadmin config`.
+- Texts in English, German, Simplified Chinese, French, Spanish, Brazilian Portuguese, Italian, Russian, Dutch, Polish, Indonesian, Japanese, Korean, Turkish, Vietnamese and Greek through the Vystorm Core language system; `config.yml` is editable in game with `/vadmin config`.
 - Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.91.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206`, against Paper 1.20.6, with isolated tests against the 1.20.6 API. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
@@ -33,7 +33,7 @@ Ride your own adult mount in Survival and use `/paddock train ride` or `/paddock
 
 The defaults are 300 metres or 12 qualifying jumps per level, five levels and 60 seconds of shared recovery after an improvement. `training.*` controls these thresholds and the per-level bonuses. Training's own modifiers are capped at +0.05 movement speed and +0.15 jump strength in total, independent of the configured level count. Other plugins' attribute modifiers remain separate. Each animal keeps its progress, cooldown and permanent modifiers in its own persistent data, including stable storage and server restarts.
 
-`vystormpaddock.train` defaults to true, but only the animal's owner can train it; trust and administrator bypass do not substitute for ownership. Pets-managed animals and disabled worlds are excluded. Unsupported attributes are rejected. Teleporting, dismounting, disconnecting, reloading or ten minutes ends the session. The existing race clock samples only opted-in riders; no additional repeating task or world scan is added. All messages and command help are available in all seven bundled languages.
+`vystormpaddock.train` defaults to true, but only the animal's owner can train it; trust and administrator bypass do not substitute for ownership. Pets-managed animals and disabled worlds are excluded. Unsupported attributes are rejected. Teleporting, dismounting, disconnecting, reloading or ten minutes ends the session. The existing race clock samples only opted-in riders; no additional repeating task or world scan is added. All messages and command help are available in all eight bundled languages.
 
 
 ## Stable browser

@@ -1,0 +1,639 @@
+usage-trust: "<gray>/paddock trust|untrust ΠΑΙΚΤΗΣ ενώ κοιτάς ή καβαλάς το ζώο σου."
+denied: "<red>Δεν έχεις άδεια για αυτό."
+player-only: "<red>Εκτέλεσέ το μέσα στο παιχνίδι."
+reloaded: "<green>Το Vystorm Paddock φορτώθηκε ξανά."
+no-target: "<red>Κοίτα ένα ζώο ή καβάλα το."
+not-claimed: "<red>Κανείς δεν κατέχει αυτό το ζώο. Δάμασέ το και μετά διεκδίκησέ το στο /paddock."
+not-yours: "<red>Αυτό το ζώο ανήκει στον/στην <yellow>{owner}</yellow>."
+already-yours: "<gray>Αυτό το ζώο είναι ήδη δικό σου."
+tame-first: "<red>Δάμασε πρώτα μόνος σου αυτό το ζώο."
+claimed: "<green>🐎 Το <yellow>{name}</yellow> είναι πλέον δικό σου. Μόνο εσύ και οι έμπιστοι παίκτες μπορείτε να το καβαλήσετε."
+released: "<gray>Το {name} δεν είναι πια δηλωμένο."
+trusted: "<green>Ο/Η {player} μπορεί τώρα να καβαλήσει το {name}."
+untrusted: "<gray>Ο/Η {player} δεν μπορεί πια να καβαλήσει το {name}."
+unknown-player: "<red>Άγνωστος παίκτης: {player} <gray>Έλεγξε την ορθογραφία – ο παίκτης πρέπει να έχει μπει ξανά σε αυτόν τον διακομιστή."
+info: "<gold>{name}</gold> <gray>– ιδιοκτήτης <yellow>{owner}</yellow>, έμπιστοι: <white>{trusted}</white>, <white>{stats}"
+stored: "<green>Το {name} είναι στον στάβλο σου ({count}/{max}). Πάρ' το πίσω στο /paddock."
+stable-full: "<red>Ο στάβλος σου είναι γεμάτος ({max} θέσεις)."
+list-header: "<gold>Ο στάβλος σου ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>Άδειος. Κοίτα ένα ζώο σου και βάλ' το στον στάβλο από το /paddock."
+not-in-stable: "<red>Δεν υπάρχει τέτοιο ζώο στον στάβλο σου – δες το /paddock."
+summoned: "<green>🐎 Το {name} είναι εδώ."
+summoned-healed: "<green>🐎 Το {name} είναι εδώ, ξεκουρασμένο στον στάβλο <gray>(+{hearts} ❤)"
+cooldown: "<red>Περίμενε {seconds} δ πριν καλέσεις ξανά."
+world-disabled: "<red>Η κλήση δεν επιτρέπεται σε αυτόν τον κόσμο."
+died-at: "<red>☠ Το ζώο σου {name} πέθανε στο {place} ({world})."
+died-killed: "<red>☠ Το ζώο σου {name} σκοτώθηκε από τον/την {player} στο {place} ({world})."
+failed: "<red>Αυτό δεν δούλεψε· οι λεπτομέρειες είναι στο αρχείο καταγραφής του διακομιστή."
+pet-managed: "<gray>Αυτό το ζώο είναι κατοικίδιο Vystorm – διαχειρίσου το με /pet. Το Paddock απλώς το προστατεύει."
+list-hover: "<gray>Κάνε κλικ για να καλέσεις το {name}"
+info-breeding: "<gray>Βαθμολογία αναπαραγωγής <gold>{rating}/100</gold>, πατέρας <white>{sire}</white>, μητέρα <white>{dam}</white>, γενιά {generation}"
+foal: "<green>🐴 Ένα πουλάρι των {sire} και {dam} γεννήθηκε και ανήκει σε σένα (βαθμολογία αναπαραγωγής {rating}/100)."
+usage-rename: "<gray>/paddock rename ΟΝΟΜΑ ενώ κοιτάς ή καβαλάς το ζώο σου."
+renamed: "<green>Το ζώο σου λέγεται τώρα <yellow>{name}</yellow>."
+call-not-found: "<red>Το ζώο που καβάλησες τελευταία δεν είναι κοντά (δεν έχει φορτωθεί, είναι στον στάβλο ή χάθηκε)."
+call-other-world: "<red>Το ζώο σου είναι σε άλλον κόσμο."
+called: "<green>📯 Το {name} έρχεται τρέχοντας."
+menu-title: "Στάβλος ({count}/{max})"
+menu-name: "<gold>{name}"
+menu-lore:
+  - "<gray>{type}"
+  - "<gray>Αποθηκεύτηκε {date}"
+  - "<yellow>Κλικ για κλήση"
+herd-title: "Βιβλίο κοπαδιού ({count})"
+herd-lore:
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>Τελευταία εμφάνιση {date}, {status}"
+  - "<yellow>Αριστερό κλικ: δείξε μου τον δρόμο"
+  - "<yellow>Δεξί κλικ: κάλεσέ το εδώ"
+  - "<red>Shift + δεξί κλικ: αφαίρεση καταχώρισης"
+  - "<yellow>Shift + αριστερό κλικ: έμπιστοι αναβάτες"
+herd-away: "{distance} μακριά"
+herd-elsewhere: "σε άλλον κόσμο"
+herd-loaded: "τώρα κοντά"
+herd-unloaded: "chunk μη φορτωμένο"
+herd-stable: "<gold>Ο στάβλος σου"
+herd-stable-lore:
+  - "<gray>Τα αποθηκευμένα ζώα σου"
+  - "<yellow>Κλικ για άνοιγμα"
+herd-empty: "<gray>Το βιβλίο κοπαδιού σου είναι άδειο. Τα δηλωμένα ζώα εμφανίζονται εδώ όταν τα καβαλήσεις ή φορτώσει η περιοχή τους."
+herd-disabled: "<red>Το βιβλίο κοπαδιού είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+herd-removed: "<gray>Το {name} αφαιρέθηκε από το βιβλίο κοπαδιού σου."
+herd-not-loaded: "<gray>Το {name} είναι πολύ μακριά για να κληθεί – ακολούθησε το βέλος."
+herd-other-world: "<red>Το {name} εθεάθη τελευταία φορά στον κόσμο {world}."
+herd-tracking: "<green>🧭 Ακολούθησε το βέλος στη γραμμή ενεργειών προς το {name}. Σταμάτα το στο βιβλίο κοπαδιού."
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 Το {name} είναι ακριβώς εδώ."
+herd-arrived: "<gray>Εδώ εθεάθη τελευταία φορά το {name}."
+herd-track-end: "<gray>Ο οδηγός διαδρομής σταμάτησε."
+herd-track-stopped: "<gray>Ο οδηγός διαδρομής σταμάτησε."
+herd-not-tracking: "<gray>Δεν ακολουθείς κανένα ζώο."
+vmenu-herd: "Βιβλίο κοπαδιού"
+vmenu-herd-desc: "Πού βρίσκονται τα άλογά σου και ο δρόμος προς αυτά"
+vmenu-races: "Ιπποδρομίες"
+vmenu-races-desc: "Πίστες αγώνων, ρεκόρ και οι καλύτεροι χρόνοι σου"
+race-title: "Πίστες αγώνων"
+race-lore:
+  - "<gray>{world}: εκκίνηση στο {place}"
+  - "<gray>{checkpoints} σημεία ελέγχου"
+  - "<gold>Ρεκόρ: {record}"
+  - "<gray>Ο καλύτερός σου: {best}"
+  - "<yellow>Κλικ για τους 10 πρώτους"
+race-disabled: "<red>Οι αγώνες είναι απενεργοποιημένοι σε αυτόν τον διακομιστή."
+race-none: "<gray>Δεν υπάρχουν ακόμα πίστες αγώνων."
+race-unknown: "<red>Δεν υπάρχει πίστα με όνομα {course}."
+race-not-running: "<gray>Δεν συμμετέχεις σε αγώνα."
+race-info: "<gold>🏁 {course}</gold> <gray>– εκκίνηση στο <white>{place}</white> ({world}), {checkpoints} σημεία ελέγχου. Βγες από τον κύκλο εκκίνησης για να ξεκινήσει το ρολόι."
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>Δεν υπάρχουν χρόνοι ακόμα – γίνε ο πρώτος!"
+race-your-rank: "<gray>Εσύ: θέση {rank} με {time}"
+race-ready: "<yellow>🏁 {course}: βγες από τον κύκλο εκκίνησης για να ξεκινήσει το ρολόι"
+race-go: "<green>🏁 Ξεκίνα! {course} – {total} πύλες μέχρι τον τερματισμό."
+race-progress: "<gold>⏱ {time}</gold> <gray>πύλη {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>Ο αγώνας στο {course} ακυρώθηκε."
+race-timeout: "<red>Ο αγώνας στο {course} ακυρώθηκε: τέλος χρόνου."
+race-finish: "<green>🏁 Το {course} ολοκληρώθηκε σε <white>{time}</white>. Ο καλύτερός σου μένει {best} (θέση {rank})."
+race-finish-best: "<green>🏁 Το {course} ολοκληρώθηκε σε <white>{time}</white> – προσωπικό ρεκόρ! Θέση {rank}."
+race-record: "<gold>🏆 Ο/Η {player} σημείωσε νέο ρεκόρ στο {course}: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete ΠΙΣΤΑ, /paddock course radius ΠΙΣΤΑ ΜΠΛΟΚ"
+course-bad-name: "<red>Ονόματα πίστας: γράμματα, ψηφία, - και _, έως 24 χαρακτήρες."
+course-exists: "<red>Υπάρχει ήδη πίστα με όνομα {course}."
+course-created: "<green>Η πίστα {course} δημιουργήθηκε· η εκκίνηση είναι εκεί που στέκεσαι (ακτίνα {radius}). Πρόσθεσε σημεία ελέγχου με /paddock course point {course} – το τελευταίο σημείο είναι ο τερματισμός."
+course-other-world: "<red>Αυτή η πίστα είναι στον κόσμο {world}."
+course-point: "<green>Το σημείο {number} προστέθηκε στο {course}. Το τελευταίο σημείο είναι ο τερματισμός."
+course-no-point: "<red>Έχει μείνει μόνο η εκκίνηση."
+course-undone: "<gray>Το τελευταίο σημείο του {course} αφαιρέθηκε (απομένουν {count} μετά την εκκίνηση)."
+course-radius: "<green>Η ακτίνα του {course} είναι τώρα {radius} μπλοκ."
+course-reset: "<gray>Όλοι οι χρόνοι στο {course} διαγράφηκαν."
+course-deleted: "<gray>Η πίστα {course} διαγράφηκε."
+
+# /paddock μέσω Vystorm Core: περιγραφή, βοήθεια και συμπλήρωση με Tab ανά παίκτη. Τα "aliases" κάτω από το commands.paddock είναι
+# επιπλέον ριζικές εντολές (για όλο τον διακομιστή, ο διαχειριστής επιλέγει τις γλώσσες: Core config commands.localized-aliases)· τα "name"
+# και "aliases" μιας υποεντολής γίνονται δεκτά σε κάθε γλώσσα, τα αγγλικά δουλεύουν πάντα.
+compare-ride: "<red>Καβάλα ένα άλογο για να το συγκρίνεις με άλλο άλογο."
+compare-target: "<red>Κοίτα άλλο άλογο εντός εμβέλειας ενώ καβαλάς."
+compare-header: "<gold>{ridden} (καβαλημένο) → {target} (αυτό που κοιτάς). Διαφορές: στόχος μείον καβαλημένο· η ταχύτητα και το άλμα είναι εκτιμήσεις."
+compare-speed: "<gray>Ταχύτητα (μπλοκ/δ): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>Άλμα (μπλοκ): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>Μέγ. υγεία (❤): <white>{ridden} → {target}</white> ({delta})"
+compare-foal-header: "<gold>Ένα πουλάρι αυτών των δύο θα μπορούσε να έχει:"
+compare-foal-speed: "<gray>Ταχύτητα (μπλοκ/δ): <white>{low} – {high}</white>, ξεπερνά τον ταχύτερο γονέα: <white>{chance}%"
+compare-foal-jump: "<gray>Άλμα (μπλοκ): <white>{low} – {high}</white>, ξεπερνά τον καλύτερο άλτη: <white>{chance}%"
+compare-foal-health: "<gray>Μέγ. υγεία (❤): <white>{low} – {high}</white>, ξεπερνά τον υγιέστερο γονέα: <white>{chance}%"
+compare-kin-parent: "<yellow>Αυτά τα δύο είναι γονέας και πουλάρι."
+compare-kin-full-siblings: "<yellow>Αυτά τα δύο είναι αδέλφια."
+compare-kin-half-siblings: "<yellow>Αυτά τα δύο είναι ετεροθαλή αδέλφια."
+
+menu-page-title: "Στάβλος {page}/{pages}"
+menu-previous: "<yellow>Προηγούμενη σελίδα"
+menu-next: "<yellow>Επόμενη σελίδα"
+menu-summary: "<gold>Στάβλος {count}/{max} — {matches} αποτελέσματα"
+menu-clear: "<yellow>Εκκαθάριση αναζήτησης: {search}"
+menu-no-matches: "<gray>Κανένα ζώο δεν ταιριάζει"
+menu-sort-oldest: "<yellow>Ταξινόμηση: τα παλαιότερα πρώτα"
+menu-sort-newest: "<yellow>Ταξινόμηση: τα νεότερα πρώτα"
+menu-sort-name: "<yellow>Ταξινόμηση: όνομα"
+menu-sort-type: "<yellow>Ταξινόμηση: είδος ζώου"
+
+commands:
+  paddock:
+    description: "Δήλωσε, προστάτεψε, στάβλισε και κάλεσε τα άλογά σου· βιβλίο κοπαδιού και ιπποδρομίες"
+    aliases: []
+    sub:
+      train:
+        name: "train"
+        aliases: []
+        description: "Εκπαίδευσε το δικό σου υποζύγιο με περιορισμένες ασκήσεις ιππασίας και άλματος"
+        args:
+          exercise: "EXERCISE"
+      claim:
+        name: claim
+        aliases: []
+        description: "Δήλωσε το δαμασμένο ζώο που κοιτάς ή καβαλάς"
+      release:
+        name: release
+        aliases: []
+        description: "Παραιτήσου από τη δήλωση του ζώου"
+      offer:
+        name: offer
+        aliases: []
+        description: "Πρόσφερε το ζώο που κοιτάς σε έναν παίκτη"
+        args:
+          player: PLAYER
+          price: PRICE
+      accept:
+        name: accept
+        aliases: []
+        description: "Αποδέξου την προσφορά ζώου που έλαβες"
+        args:
+          offer: "OFFER ID"
+      decline:
+        name: decline
+        aliases: []
+        description: "Απόρριψε την προσφορά ζώου που έλαβες"
+        args:
+          offer: "OFFER ID"
+      trust:
+        name: trust
+        aliases: []
+        description: "Άφησε έναν παίκτη να καβαλά και να χρησιμοποιεί το ζώο σου"
+        args:
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Πάρε πίσω την πρόσβαση ενός παίκτη στο ζώο σου"
+        args:
+          player: PLAYER
+      compare:
+        name: compare
+        aliases: []
+        description: "Σύγκρινε το άλογο που καβαλάς με αυτό που κοιτάς"
+      info:
+        name: info
+        aliases: []
+        description: "Ιδιοκτήτης, έμπιστοι παίκτες, στατιστικά και αναπαραγωγή του ζώου"
+      rename:
+        name: rename
+        aliases: []
+        description: "Δώσε όνομα στο ζώο σου"
+        args:
+          name: NAME
+      store:
+        name: store
+        aliases: []
+        description: "Βάλε το ζώο στον στάβλο σου"
+      list:
+        name: list
+        aliases: []
+        description: "Λίστα των ζώων στον στάβλο σου"
+      stable:
+        name: stable
+        aliases: []
+        description: "Άνοιξε τον στάβλο σου· προαιρετικά αναζήτηση με ονόματα ή αγγλικά είδη ζώων"
+        args:
+          search: "SEARCH"
+      summon:
+        name: summon
+        aliases: []
+        description: "Βγάλε ένα ζώο από τον στάβλο σου"
+        args:
+          animal: "NUMBER|NAME|--id ID"
+      call:
+        name: call
+        aliases: []
+        description: "Σφύριξε για το ζώο που καβάλησες τελευταία"
+      herd:
+        name: herd
+        aliases: []
+        description: "Βιβλίο κοπαδιού των ζώων σου στον κόσμο· το stop τερματίζει το βέλος οδηγό"
+        args:
+          stop: stop
+      bet:
+        name: bet
+        aliases: []
+        description: "Στοίχημα σε αναβάτη που περιμένει στην εκκίνηση αγώνα: νικά ή χάνει τον καλύτερο χρόνο του"
+        args:
+          rider: "RIDER"
+          side: "beat|miss"
+          amount: "AMOUNT"
+      race:
+        name: race
+        aliases: []
+        description: "Πίστες αγώνων, ρεκόρ και οι χρόνοι σου· το stop τερματίζει τη διαδρομή σου"
+        args:
+          course: "COURSE|stop"
+      course:
+        name: course
+        aliases: []
+        description: "Σχεδίασε και επεξεργάσου πίστες αγώνων"
+        sub:
+          create:
+            name: create
+            aliases: []
+            description: "Νέα πίστα που ξεκινά εκεί που στέκεσαι"
+            args:
+              course: COURSE
+          label:
+            name: label
+            description: "Όρισε εμφανιζόμενο όνομα πίστας"
+            args:
+              label: "Name"
+          point:
+            name: point
+            aliases: []
+            description: "Πρόσθεσε σημείο ελέγχου εκεί που στέκεσαι (το τελευταίο είναι ο τερματισμός)"
+            args:
+              course: COURSE
+          undo:
+            name: undo
+            aliases: []
+            description: "Αφαίρεσε το τελευταίο σημείο ελέγχου"
+            args:
+              course: COURSE
+          radius:
+            name: radius
+            aliases: []
+            description: "Μέγεθος των σημείων ελέγχου (1-16 μπλοκ)"
+            args:
+              course: COURSE
+              blocks: BLOCKS
+          reset:
+            name: reset
+            aliases: []
+            description: "Διέγραψε όλους τους χρόνους της πίστας"
+            args:
+              course: COURSE
+          delete:
+            name: delete
+            aliases: []
+            description: "Διέγραψε την πίστα"
+            args:
+              course: COURSE
+      alerts:
+        name: alerts
+        description: "Εναλλαγή ανακοινώσεων ρεκόρ αγώνων ή προσκλήσεων σε στοιχήματα"
+        args:
+          kind: "records|bets"
+      reload:
+        name: reload
+        aliases: []
+        description: "Επαναφόρτωση αρχείων ρυθμίσεων και γλώσσας"
+    values:
+      ride: "καβάλα"
+      jump: "πήδα"
+      status: "κατάσταση"
+      stop: "στοπ"
+
+# Έκδοση δωρεάν λειτουργιών: εκπαίδευση
+training-stopped: "Η εκπαίδευση σταμάτησε· η αποθηκευμένη πρόοδος μένει."
+training-requirements: "Καβάλα το δικό σου ενήλικο άλογο, γάιδαρο, μουλάρι ή καμήλα σε Survival. Τα κατοικίδια και οι απενεργοποιημένοι κόσμοι δεν μπορούν να εκπαιδευτούν."
+training-status: "Εκπαίδευση: ταχύτητα {speed}/{max}, άλμα {jump}/{max}· ιππασία {ride}/{rideGoal} μ, άλματα {jumps}/{jumpGoal}· ανάρρωση {cooldown}δ."
+training-usage: "Χρησιμοποίησε /paddock train ride|jump|status|stop."
+training-max: "Αυτή η άσκηση έφτασε το μέγιστο επίπεδο εκπαίδευσης."
+training-unavailable: "Αυτό το ζώο δεν μπορεί να κάνει αυτή την άσκηση ή τα δεδομένα εκπαίδευσής του χρειάζονται την προσοχή διαχειριστή."
+training-ride: "Η άσκηση ιππασίας ξεκίνησε: κινήσου στο έδαφος. Η τηλεμεταφορά, η κατάβαση ή 10 λεπτά τερματίζουν τη συνεδρία."
+training-jump: "Η άσκηση άλματος ξεκίνησε: προσγειώσου από πραγματικά άλματα μήκους τουλάχιστον 2 μπλοκ και ύψους 0,6 μπλοκ σε επίπεδο έδαφος."
+training-level: "Η εκπαίδευση βελτιώθηκε! Ταχύτητα {speed}/{max}, άλμα {jump}/{max}. Το ζώο χρειάζεται τώρα χρόνο ανάρρωσης."
+bet:
+  suspicious-party: "<gold>⚠ Έλεγχος στοιχήματος: ο/η {player} (ομάδα του/της {rider}) κέρδισε {amount} στοιχηματίζοντας ότι ο/η {rider} θα χάσει στο {course}."
+  suspicious-abort: "<gold>⚠ Έλεγχος στοιχήματος: ο/η {player} κέρδισε {amount} στο \"χάνει\" επειδή ο/η {rider} ακύρωσε τη διαδρομή στο {course}."
+  open: "<gold>🏇 Άνοιξαν στοιχήματα: ο/η {rider} είναι στην εκκίνηση του {course}. Θα νικήσει τον χρόνο {target}; <click:run_command:'/paddock bet'><yellow>[Στοιχημάτισε τώρα]</yellow></click>"
+  target-finish: "τερματισμός"
+  closed-rider: "<gold>🏇 {count} στοιχήματα τρέχουν μαζί σου – κοινό ταμείο {pool}. Ξεκίνα!"
+  closed: "<gray>🏇 Τα στοιχήματα για τον/την {rider} έκλεισαν – κοινό ταμείο {pool}."
+  won: "<green>🏇 Ο/Η {rider} τα κατάφερε – κερδίζεις {amount}! · {course} · στοίχημα {stake} · πιστώθηκαν {amount}"
+  returned: "<gray>🏇 Το στοίχημα για τον/την {rider} επιστράφηκε: {amount}. · {course} · στοίχημα {stake} · πιστώθηκαν {amount}"
+  lost: "<red>🏇 Το στοίχημά σου για τον/την {rider} χάθηκε. · {course} · στοίχημα {stake} · πιστώθηκαν {amount}"
+  refund: "<gray>🏇 Η διαδρομή του/της {rider} δεν ξεκίνησε – τα {amount} σου επέστρεψαν. · {course} · στοίχημα {stake} · πιστώθηκαν {amount}"
+  disabled: "<gray>Τα στοιχήματα αγώνων είναι απενεργοποιημένα σε αυτόν τον διακομιστή."
+  no-economy: "<red>Τα στοιχήματα αγώνων χρειάζονται plugin οικονομίας."
+  none-open: "<gray>Κανένας αναβάτης δεν περιμένει τώρα σε εκκίνηση."
+  row: "<yellow>{rider}</yellow> <gray>στο {course} · κοινό ταμείο {pool} · νικά ×{beat} · χάνει ×{miss}"
+  usage: "<gray>/paddock bet [ΑΝΑΒΑΤΗΣ beat|miss ΠΟΣΟ]"
+  placed: "<green>🏇 {amount} στον/στην {rider} – {side} (τρέχουσα απόδοση ×{odds})."
+  on-you: "<gold>🏇 Ο/Η {player} στοιχημάτισε στη διαδρομή σου – κοινό ταμείο {pool}."
+  side-beat: "νικά τον καλύτερο χρόνο"
+  side-miss: "τον χάνει"
+  word-beat: "νικά"
+  word-miss: "χάνει"
+  error-closed: "<red>Ο/Η {rider} δεν περιμένει σε εκκίνηση αγώνα ή η διαδρομή έχει ξεκινήσει."
+  error-self: "<red>Δεν μπορείς να στοιχηματίσεις στη δική σου διαδρομή."
+  error-twice: "<red>Έχεις ήδη στοιχηματίσει σε αυτή τη διαδρομή."
+  error-amount: "<red>Τα στοιχήματα είναι από {min} έως {max}."
+  error-full: "<red>Αυτή η διαδρομή δεν έχει χώρο για περισσότερα στοιχήματα."
+  error-money: "<red>Δεν έχεις τόσα χρήματα."
+trade:
+  disabled: "<gray>Το εμπόριο ζώων είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+  not-owner: "<red>Μόνο ο ιδιοκτήτης μπορεί να προσφέρει αυτό το ζώο."
+  buyer-offline: "<red>Ο/Η {player} δεν είναι σε σύνδεση."
+  self: "<red>Δεν μπορείς να πουλήσεις στον εαυτό σου."
+  buyer-no-permission: "<red>Ο/Η {player} δεν μπορεί να έχει ζώα εδώ."
+  bad-price: "<red>Χρησιμοποίησε τιμή όπως 250 ή 99.50 (χωρίς τιμή = δώρο)."
+  no-economy: "<red>Οι τιμές χρειάζονται οικονομία Vault· πρόσφερέ το ως δώρο."
+  free: "δωρεάν"
+  offered: "<green>Πρόσφερες το {name} στον/στην {player} ({price})."
+  incoming: "<gold>🐴 Ο/Η {player} σου προσφέρει το {name} ({type}) για {price}. Ισχύει για {seconds} δ."
+  accept-button: "<green>[Αποδοχή]"
+  decline-button: "<red>[Απόρριψη]"
+  none: "<gray>Δεν έχεις ανοιχτή προσφορά ζώου."
+  gone: "<red>Το {name} δεν είναι πια διαθέσιμο."
+  too-poor: "<red>Χρειάζεσαι {price}."
+  payment-failed: "<red>Η πληρωμή δεν πέρασε· δεν άλλαξε τίποτα."
+  bought: "<green>🐴 Το {name} είναι πλέον δικό σου (από {player}, {price})."
+  sold: "<green>🐴 Ο/Η {player} πήρε το {name} ({price})."
+  sold-inbox: "Ο/Η {player} αγόρασε το ζώο σου {name} ({price})."
+  declined: "<gray>Απέρριψες το {name}."
+  declined-seller: "<gray>Ο/Η {player} απέρριψε το {name}."
+panel:
+  sort-oldest: "Τα παλαιότερα πρώτα"
+  sort-newest: "Τα νεότερα πρώτα"
+  sort-name: "Όνομα"
+  sort-type: "Είδος ζώου"
+  details: "Λεπτομέρειες"
+  records: "Top 10"
+  search: "Αναζήτηση"
+  search-hint: "Όνομα ή είδος ζώου"
+  sort: "Ταξινόμηση ζώων"
+  summon: "Κλήση"
+  track: "Δείξε τον δρόμο"
+  call: "Κάλεσε εδώ"
+  remove: "Αφαίρεση καταχώρισης"
+  remove-confirm: "Να αφαιρεθεί το {name} από το βιβλίο κοπαδιού; Το ζώο μένει εκεί που είναι."
+  race-info: "Εμφάνιση πίστας στο chat"
+  page: "Σελίδα {page}/{pages}"
+  entries: "{count} καταχωρίσεις"
+  type: "Είδος ζώου"
+  stored: "Αποθηκεύτηκε"
+  world: "Κόσμος"
+  place: "Τοποθεσία"
+  seen: "Τελευταία εμφάνιση"
+  status: "Κατάσταση"
+  checkpoints: "Σημεία ελέγχου"
+  record: "Ρεκόρ"
+  best: "Ο καλύτερός σου"
+  none: "Κανένα"
+  types:
+    horse: "Άλογο"
+    donkey: "Γάιδαρος"
+    mule: "Μουλάρι"
+    llama: "Λάμα"
+    trader_llama: "Λάμα εμπόρου"
+    camel: "Καμήλα"
+    skeleton_horse: "Άλογο Σκελετός"
+    zombie_horse: "Άλογο ζόμπι"
+    other: "Ζώο"
+feature-off: "<red>Αυτή η λειτουργία είναι απενεργοποιημένη σε αυτόν τον διακομιστή."
+switches:
+  region-members: "Τα μέλη του οικοπέδου ή της προστατευόμενης περιοχής σου χρησιμοποιούν εκεί τα ζώα σου (Core 0.88.2, Estates ή Protect)"
+  claims: "Ολόκληρο το plugin: δηλωμένα ζώα, στάβλος, αγώνες και άλλα"
+  auto-claim: "Η εξημέρωση δηλώνει αυτόματα το ζώο"
+  environment: "Τα δηλωμένα ζώα είναι ασφαλή από πτώσεις, φωτιά και mobs"
+  trust: "Οι έμπιστοι παίκτες μπορούν να χρησιμοποιούν τα ζώα σου"
+  stable: "Εικονικός στάβλος: αποθήκευση, κλήση και λίστα"
+  stable-menu: "Μενού στάβλου με αναζήτηση"
+  rest: "Τα ζώα θεραπεύονται όσο είναι στον στάβλο"
+  mount-on-summon: "Καβάλα αμέσως ένα ζώο που κάλεσες"
+  info: "Πληροφορίες και σύγκριση ζώων"
+  death-notices: "Οι ιδιοκτήτες μαθαίνουν πότε και πού πέθανε ένα ζώο"
+  call: "Κάλεσε το ζώο που καβάλησες τελευταία"
+  call-horn: "Το φύσημα κέρατος κατσίκας καλεί το ζώο που καβάλησες τελευταία"
+  call-across-worlds: "Κάλεσε και ζώα από άλλους κόσμους"
+  rename: "Μετονομασία ζώων χωρίς ετικέτα ονόματος"
+  breeding: "Αρχεία αναπαραγωγής με πατέρα, μητέρα και γενιά"
+  claim-foals: "Τα πουλάρια των ζώων σου είναι δικά σου"
+  pets: "Προστασία ζώων του Vystorm Pets για τον ιδιοκτήτη τους"
+  herd: "Βιβλίο κοπαδιού με το μέρος της τελευταίας εμφάνισης κάθε ζώου"
+  races: "Ιπποδρομίες με πίστες και ρεκόρ"
+  courses: "Δημιουργία και αλλαγή πιστών αγώνων"
+  record-announcements: "Ενημέρωση όλων για νέο ρεκόρ πίστας"
+  checkpoints: "Εμφάνιση του επόμενου σημείου ελέγχου με σωματίδια"
+  betting: "Στοιχήματα αγώνων"
+  bet-log: "Καταγραφή διακανονισμένων στοιχημάτων και σήμανση ύποπτων"
+  training: "Εκπαίδευση ζώων για ταχύτητα και άλμα"
+  trade: "Πώληση ή δώρο ζώων σε άλλους παίκτες"
+  rankings: "Κατατάξεις paddock:race-records και paddock:courses-finished για πίνακες και μεταβλητές (χρειάζεται Vystorm Core 0.67.0)"
+  tutorial: "Οδηγός στο κύριο μενού"
+placeholder:
+  stable_slots: "Θέσεις στάβλου του παίκτη"
+  stable_stored: "Ζώα στον στάβλο του παίκτη"
+  mount_speed_level: "Επίπεδο εκπαίδευσης ταχύτητας του καβαλημένου ζώου"
+  mount_jump_level: "Επίπεδο εκπαίδευσης άλματος του καβαλημένου ζώου"
+  mount_owner: "Ιδιοκτήτης του καβαλημένου ζώου"
+  race_best: "Ο καλύτερος χρόνος του παίκτη σε μια πίστα"
+  race_rank: "Η θέση του παίκτη σε μια πίστα, 0 χωρίς χρόνο"
+  race_record: "Χρόνος ρεκόρ μιας πίστας"
+  race_courses: "Πίστες έτοιμες για αγώνα"
+switch-names:
+  region-members: "Μέλη περιοχής"
+  claims: "Δηλωμένα ζώα"
+  auto-claim: "Δήλωση στην εξημέρωση"
+  environment: "Προστασία από το περιβάλλον"
+  trust: "Εμπιστοσύνη"
+  stable: "Εικονικός στάβλος"
+  stable-menu: "Περιηγητής στάβλου"
+  rest: "Ανάπαυση στον στάβλο"
+  mount-on-summon: "Καβάλημα στην κλήση"
+  info: "Πληροφορίες και σύγκριση"
+  death-notices: "Ειδοποιήσεις θανάτου"
+  call: "Κλήση"
+  call-horn: "Κλήση με κέρατο"
+  call-across-worlds: "Κλήση μεταξύ κόσμων"
+  rename: "Μετονομασία"
+  breeding: "Αρχεία αναπαραγωγής"
+  claim-foals: "Τα πουλάρια δηλώνονται"
+  pets: "Συνεργασία με Vystorm Pets"
+  herd: "Βιβλίο κοπαδιού"
+  races: "Ιπποδρομίες"
+  courses: "Κατασκευή πιστών"
+  record-announcements: "Ανακοινώσεις ρεκόρ"
+  checkpoints: "Σωματίδια σημείων ελέγχου"
+  betting: "Στοιχήματα αγώνων"
+  bet-log: "Αρχείο στοιχημάτων"
+  training: "Εκπαίδευση ζώων"
+  trade: "Εμπόριο ζώων"
+  rankings: "Κατατάξεις"
+  tutorial: "Οδηγός"
+feature-needs: "<red>Αυτό απαιτεί το «{name}» ({switch}), που είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+config-broken: "<red>Το {file} δεν φορτώθηκε ξανά: σφάλμα YAML στο {problem}. Το αρχείο έμεινε αμετάβλητο· χρησιμοποιούνται οι τελευταίες ρυθμίσεις που δούλευαν."
+rankings:
+  race-records:
+    label: "Ρεκόρ πίστας"
+    description: "Πίστες αγώνων όπου ένας αναβάτης κρατά το ρεκόρ"
+  courses-finished:
+    label: "Ολοκληρωμένες πίστες"
+    description: "Πίστες αγώνων που ένας αναβάτης έχει ολοκληρώσει τουλάχιστον μία φορά"
+riders-button: "Έμπιστοι αναβάτες"
+riders-button-hint: "Ποιος άλλος μπορεί να καβαλά αυτό το ζώο"
+riders-title: "Έμπιστοι αναβάτες: {name}"
+riders-section: "Έμπιστοι αναβάτες ({count})"
+riders-not-loaded: "<gray>Αυτό το ζώο δεν είναι φορτωμένο αυτή τη στιγμή. Πήγαινε κοντά και άνοιξε ξανά τους έμπιστους αναβάτες."
+riders-add: "Εμπιστοσύνη σε παίκτη"
+riders-add-hint: "Ο παίκτης μπορεί τότε να καβαλά το {name}"
+riders-none: "Κανείς άλλος δεν μπορεί ακόμα να καβαλά το {name}."
+riders-remove-hint: "Κλικ για ανάκληση της εμπιστοσύνης"
+riders-remove-title: "Ανάκληση εμπιστοσύνης;"
+riders-remove-text: "Ο/Η {player} δεν μπορεί πια να καβαλά το {name}."
+riders-pick-title: "Εμπιστοσύνη σε παίκτη"
+riders-pick-subtitle: "Ποιος μπορεί να καβαλά αυτό το ζώο;"
+riders-prompt-title: "Εμπιστοσύνη σε παίκτη"
+riders-prompt: "Όνομα του παίκτη που μπορεί να καβαλά αυτό το ζώο:"
+riders-prompt-failed: "<gray>Κοίτα το ζώο σου και γράψε /paddock trust ΠΑΙΚΤΗΣ."
+riders-chest-title: "Έμπιστοι αναβάτες: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>Μπορεί να καβαλά το {name}"
+  - "<red>Δεξί κλικ δύο φορές: ανάκληση εμπιστοσύνης"
+riders-armed-lore:
+  - "<red>Δεξί κλικ ξανά: ο/η {player} δεν μπορεί πια να καβαλά"
+  - "<gray>Οποιοδήποτε άλλο κλικ κρατά την εμπιστοσύνη"
+riders-back-item: "<yellow>Πίσω στο βιβλίο κοπαδιού"
+riders-add-item: "<green>Εμπιστοσύνη σε παίκτη"
+riders-add-lore:
+  - "<gray>Ο παίκτης μπορεί τότε να καβαλά το {name}"
+  - "<yellow>Κλικ για επιλογή"
+riders-close-item: "<red>Κλείσιμο"
+
+area-flag:
+  animal-protection: "Προστασία ζώων"
+  animal-protection-desc: "Άρνηση ώστε άλλοι παίκτες να μη μπορούν να καβαλούν, να πληγώνουν, να δένουν με λουρί ή να αλληλεπιδρούν με δηλωμένα ζώα εδώ."
+  environment-protection: "Προστασία από το περιβάλλον"
+  environment-protection-desc: "Άρνηση ώστε τα δηλωμένα ζώα να παίρνουν ζημιά από το περιβάλλον εδώ."
+  auto-claim: "Δήλωση στην εξημέρωση"
+  auto-claim-desc: "Άρνηση ώστε η εξημέρωση να μη δηλώνει αυτόματα ζώο εδώ."
+  claim-foals: "Δήλωση πουλαριών"
+  claim-foals-desc: "Άρνηση ώστε τα νεογέννητα πουλάρια να μη δηλώνονται αυτόματα εδώ."
+  stable-store: "Αποθήκευση στον στάβλο"
+  stable-store-desc: "Άρνηση ώστε οι παίκτες να μη μπορούν να αποθηκεύουν ζώα εδώ."
+  stable-summon: "Κλήση από τον στάβλο"
+  stable-summon-desc: "Άρνηση ώστε οι παίκτες να μη μπορούν να καλούν ζώα του στάβλου εδώ."
+  call-animal: "Κλήσεις ζώων"
+  call-animal-desc: "Άρνηση ώστε οι παίκτες να μη μπορούν να καλούν ζώα κοντά τους εδώ."
+  horse-races: "Ιπποδρομίες"
+  horse-races-desc: "Άρνηση ώστε οι αναβάτες να μη μπορούν να ξεκινούν ή να συνεχίζουν χρονομετρημένες διαδρομές εδώ."
+  horse-training: "Εκπαίδευση αλόγων"
+  horse-training-desc: "Άρνηση ώστε οι αναβάτες να μη κερδίζουν πρόοδο εκπαίδευσης εδώ."
+  race-betting: "Στοιχήματα αγώνων"
+  race-betting-desc: "Άρνηση ώστε οι παίκτες να μη μπορούν να βάζουν στοιχήματα αγώνων εδώ."
+
+offer-stale: "Αυτή η προσφορά έληξε ή αντικαταστάθηκε."
+release-check: "Να αφεθεί ελεύθερο το {name} και να καθαριστούν οι έμπιστοι αναβάτες και η καταχώριση στο βιβλίο κοπαδιού;"
+selection-changed: "Η επιλογή άλλαξε. Άνοιξέ την ξανά."
+confirm-title: "Επιβεβαίωση"
+course-check: "Να εκτελεστεί «{action}» στην πίστα {course}; Αυτό διαγράφει {count} ρεκόρ."
+vmenu-stable-desc: "Αποθήκευσε και κάλεσε τα ζώα σου."
+store-target: "Αποθήκευση ζώου"
+store-target-hint: "Καβάλα ή κοίτα πρώτα ένα ζώο"
+store-animal: "Αποθήκευση του {name}"
+hub-menu: "Κέντρο"
+bet-menu: "Στοίχημα σε αναβάτη"
+stake-menu: "Επίλεξε ποσό στοιχήματος"
+bet-check: "Στοίχημα {amount} στον/στην {rider} ({side});"
+
+mount-occupied: "<red>Το ζώο έχει επιβάτη."
+no-landing: "<red>Δεν υπάρχει ελεύθερος, υποστηριζόμενος χώρος κοντά."
+payment-pending: "Η πληρωμή εκκρεμεί. Αναφορά {id}."
+bet-review: "Έλεγχος στοιχημάτων αγώνα · {course} · {rider} · στοίχημα → πληρωμή (καθαρό κέρδος): {details}"
+race-join: "Συμμετοχή στο {course} ενώ είσαι καβάλα στην εκκίνηση"
+race-boundary: "Ο αγώνας {course} τελείωσε στο όριο αγώνα."
+alerts-setting: "Μηνύματα: {state}"
+trade-location: "Πίστα στο {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f μπλοκ/δ, άλμα %.1f"
+herd-archived: "Το βιβλίο κοπαδιού είναι γεμάτο. Η τελευταία τοποθεσία αρχειοθετήθηκε για το {name} ({id})."
+stable-unavailable: "Μη διαθέσιμη καταχώριση στάβλου · {id}"
+revoke-herd: "Να ανακληθεί η πρόσβαση στο σύνολο του κοπαδιού σου για τον/την {player};"
+race-overlap: "Η εκκίνηση επικαλύπτει το {course}. Οι αναβάτες μπορούν να επιλέξουν όποια πίστα θέλουν."
+remove-time: "Να αφαιρεθεί ο χρόνος {time} του/της {player} στο {course};"
+radius-preview: "{course}: αλλαγή ακτίνας {old} → {new} και αρχειοθέτηση {count} ρεκόρ;"
+record-pending: "{course} · {time} αναμένει αποθήκευση."
+training-timeout: "Ο χρόνος εκπαίδευσης έληξε."
+training-boundary: "Η εκπαίδευση τελείωσε στο όριο της περιοχής."
+training-teleport: "Η τηλεμεταφορά τερμάτισε την εκπαίδευση."
+training-ready: "Η ανάρρωση ολοκληρώθηκε. Η εκπαίδευση μετράει ξανά."
+offline-capacity: "Ο ιδιοκτήτης είναι εκτός σύνδεσης. Χρησιμοποίησε /paddock store override για να καταγράψεις παράκαμψη χωρητικότητας."
+pool-refundable: "Μονόπλευρο κοινό ταμείο: τα στοιχήματα θα επιστραφούν."
+boundary-refund: "Ο/Η {rider} πέρασε ένα όριο αγώνα· το στοίχημα επιστράφηκε: {amount}. · {course} · στοίχημα {stake} · πιστώθηκαν {amount}"
+race-already-running: "Ολοκλήρωσε ή σταμάτα πρώτα τον τρέχοντα αγώνα σου."
+trade-refunded: "Η επιστροφή εμπορίου πιστώθηκε: {amount}. · {course} · στοίχημα {stake} · πιστώθηκαν {amount}"
+ride-rights: "μόνο ιππασία"
+legacy-rights: "ιππασία, χειρισμός, πρόσβαση στο απόθεμα και ζημιά"
+trade-permission: "Ο/Η {player} δεν έχει την άδεια εμπορίου ζώων."
+call-unloaded: "Το τελευταίο σου υποζύγιο ({id}) δεν είναι διαθέσιμο. Έλεγξε τον στάβλο ή το βιβλίο κοπαδιού για την τελευταία εμφάνισή του."
+course-label: "Όνομα · {course} → {label}"
+call-disabled-worlds: "Κόσμοι χωρίς κλήσεις"
+call-disabled-worlds-desc: "Κόσμοι όπου ένα υποζύγιο δεν μπορεί να κληθεί με σφύριγμα."
+training-disabled-worlds: "Κόσμοι χωρίς εκπαίδευση"
+training-disabled-worlds-desc: "Κόσμοι όπου οι ασκήσεις ιππασίας και άλματος είναι απενεργοποιημένες."
+alerts-usage: "Εναλλαγή ανακοινώσεων ρεκόρ αγώνων ή προσκλήσεων σε στοιχήματα · /paddock alerts records|bets"
+call-unknown: "Καβάλα ένα από τα δηλωμένα υποζύγιά σου πριν χρησιμοποιήσεις το σφύριγμα."
+training-jump-height: "Πήδα τουλάχιστον 0,6 μπλοκ ψηλά."
+training-jump-distance: "Κάλυψε τουλάχιστον 2 μπλοκ πριν προσγειωθείς."
+training-jump-landing: "Προσγειώσου σε απόσταση 1 μπλοκ από το ύψος εκτίναξης."
+
+# Μενού για καθημερινές ενέργειες (1.24.0): ένα ζώο, προσφορές εμπορίου, βιβλίο κοπαδιού, αγώνες, αναβάτες
+animal-manage: "Διαχείριση {name}"
+animal-manage-hint: "Πληροφορίες, όνομα, αναβάτες, πώληση και απελευθέρωση"
+animal-none: "Κανένα ζώο σε προβολή"
+animal-none-hint: "Κοίτα ένα ζώο ή καβάλα το και μετά άνοιξε αυτό το μενού"
+animal-too-far: "<red>Το ζώο είναι πολύ μακριά. Πλησίασε και άνοιξε ξανά το μενού."
+animal-actions: "Ενέργειες"
+animal-owner: "Ιδιοκτήτης"
+animal-free: "κανείς"
+animal-riders: "Αναβάτες"
+animal-stats: "Στατιστικά"
+animal-breeding: "Αναπαραγωγή"
+animal-claim: "Δήλωση αυτού του ζώου"
+animal-claim-hint: "Τότε μόνο εσύ και οι έμπιστοι παίκτες μπορείτε να το χρησιμοποιείτε"
+animal-rename: "Μετονομασία"
+animal-rename-hint: "Έως 32 χαρακτήρες"
+animal-offer: "Πώληση ή δώρο"
+animal-offer-hint: "Επίλεξε έναν παίκτη σε σύνδεση· πρέπει να αποδεχτεί"
+animal-price: "Τιμή του {name} για τον/την {player}"
+animal-price-hint: "Το 0 το κάνει δώρο"
+animal-compare: "Σύγκριση αλόγων"
+animal-compare-hint: "Καβάλα το ένα άλογο και κοίτα το άλλο"
+animal-compare-how: "Για να συγκρίνεις δύο άλογα, καβάλα το ένα, κοίτα το άλλο και άνοιξε το /paddock."
+animal-release: "Απελευθέρωση"
+animal-release-hint: "Το ζώο τότε δεν ανήκει σε κανέναν"
+offer-from: "Ο/Η {player} σου προσφέρει το {name} ({price})"
+offer-buy-check: "Να αγοραστεί το {name} για {price};"
+offer-accept: "Αποδοχή"
+offer-decline: "Απόρριψη"
+whistle: "Κάλεσε το τελευταίο μου υποζύγιο"
+track-stop: "Διακοπή υπόδειξης δρόμου"
+race-start: "Συμμετοχή στο {course}"
+race-start-choose: "Επίλεξε αγώνα"
+race-start-how: "Μπες σε κύκλο εκκίνησης για να συμμετάσχεις."
+race-stop: "Διακοπή αγώνα"
+alerts-records-state: "Μηνύματα ρεκόρ: {state}"
+alerts-bets-state: "Προσκλήσεις σε στοιχήματα: {state}"
+riders-everywhere-section: "Όλα τα ζώα σου"
+riders-everywhere: "Αφαίρεση παίκτη από παντού"
+riders-everywhere-hint: "Ανακαλεί την εμπιστοσύνη σε όλα τα ζώα σου"
+herd-untrusted: "<gray>Ο/Η {player} δεν μπορεί πια να καβαλά κανένα από τα ζώα σου."
+state-on: "ενεργό"
+state-off: "ανενεργό"
+command-help-hint: "/paddock help"

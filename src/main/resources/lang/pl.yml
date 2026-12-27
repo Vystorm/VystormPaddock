@@ -1,0 +1,639 @@
+usage-trust: "<gray>/paddock trust|untrust GRACZ, patrząc na zwierzę lub jadąc na nim."
+denied: "<red>Nie masz do tego uprawnień."
+player-only: "<red>Użyj tego w grze."
+reloaded: "<green>Vystorm Paddock przeładowany."
+no-target: "<red>Spójrz na zwierzę lub na nim jedź."
+not-claimed: "<red>To zwierzę nie ma właściciela. Oswój je, a potem zgłoś w /paddock."
+not-yours: "<red>To zwierzę należy do <yellow>{owner}</yellow>."
+already-yours: "<gray>To zwierzę jest już twoje."
+tame-first: "<red>Najpierw sam oswój to zwierzę."
+claimed: "<green>🐎 <yellow>{name}</yellow> jest teraz twój. Tylko ty i zaufani gracze możecie na nim jeździć."
+released: "<gray>{name} nie jest już przypisany."
+trusted: "<green>{player} może teraz jeździć na {name}."
+untrusted: "<gray>{player} nie może już jeździć na {name}."
+unknown-player: "<red>Nieznany gracz: {player} <gray>Sprawdź pisownię – gracz musiał wcześniej dołączyć do tego serwera."
+info: "<gold>{name}</gold> <gray>– właściciel <yellow>{owner}</yellow>, zaufani: <white>{trusted}</white>, <white>{stats}"
+stored: "<green>{name} jest w twojej stajni ({count}/{max}). Odbierz go w /paddock."
+stable-full: "<red>Twoja stajnia jest pełna ({max} miejsc)."
+list-header: "<gold>Twoja stajnia ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>Pusto. Spójrz na swoje zwierzę i oddaj je do stajni w /paddock."
+not-in-stable: "<red>Nie ma takiego zwierzęcia w twojej stajni – zobacz /paddock."
+summoned: "<green>🐎 {name} jest tutaj."
+summoned-healed: "<green>🐎 {name} jest tutaj, wypoczęty w stajni <gray>(+{hearts} ❤)"
+cooldown: "<red>Poczekaj {seconds} s przed ponownym przywołaniem."
+world-disabled: "<red>Przywoływanie nie jest dozwolone w tym świecie."
+died-at: "<red>☠ Twoje zwierzę {name} zginęło w miejscu {place} ({world})."
+died-killed: "<red>☠ Twoje zwierzę {name} zostało zabite przez {player} w miejscu {place} ({world})."
+failed: "<red>To się nie udało; szczegóły są w logu serwera."
+pet-managed: "<gray>To zwierzę jest pupilem Vystorm – zarządzaj nim przez /pet. Paddock tylko je chroni."
+list-hover: "<gray>Kliknij, aby przywołać {name}"
+info-breeding: "<gray>Ocena hodowlana <gold>{rating}/100</gold>, ojciec <white>{sire}</white>, matka <white>{dam}</white>, pokolenie {generation}"
+foal: "<green>🐴 Źrebak {sire} i {dam} przyszedł na świat i należy do ciebie (ocena hodowlana {rating}/100)."
+usage-rename: "<gray>/paddock rename NAZWA, patrząc na zwierzę lub jadąc na nim."
+renamed: "<green>Twoje zwierzę nazywa się teraz <yellow>{name}</yellow>."
+call-not-found: "<red>Zwierzę, na którym jechałeś ostatnio, nie jest w pobliżu (nie jest załadowane, jest w stajni lub zniknęło)."
+call-other-world: "<red>Twoje zwierzę jest w innym świecie."
+called: "<green>📯 {name} przybiega."
+menu-title: "Stajnia ({count}/{max})"
+menu-name: "<gold>{name}"
+menu-lore:
+  - "<gray>{type}"
+  - "<gray>Oddano {date}"
+  - "<yellow>Kliknij, aby przywołać"
+herd-title: "Księga stada ({count})"
+herd-lore:
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>Ostatnio widziano {date}, {status}"
+  - "<yellow>Lewy klik: pokaż mi drogę"
+  - "<yellow>Prawy klik: przywołaj tutaj"
+  - "<red>Shift + prawy klik: usuń wpis"
+  - "<yellow>Shift + lewy klik: zaufani jeźdźcy"
+herd-away: "{distance} stąd"
+herd-elsewhere: "w innym świecie"
+herd-loaded: "teraz w pobliżu"
+herd-unloaded: "chunk niezaładowany"
+herd-stable: "<gold>Twoja stajnia"
+herd-stable-lore:
+  - "<gray>Twoje zwierzęta w stajni"
+  - "<yellow>Kliknij, aby otworzyć"
+herd-empty: "<gray>Twoja księga stada jest pusta. Przypisane zwierzęta pojawią się tu, gdy na nich pojedziesz lub załaduje się ich obszar."
+herd-disabled: "<red>Księga stada jest wyłączona na tym serwerze."
+herd-removed: "<gray>{name} usunięto z twojej księgi stada."
+herd-not-loaded: "<gray>{name} jest za daleko, by go przywołać – podążaj za strzałką."
+herd-other-world: "<red>{name} był ostatnio widziany w świecie {world}."
+herd-tracking: "<green>🧭 Podążaj za strzałką na pasku akcji do {name}. Zatrzymasz to w księdze stada."
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 {name} jest tuż obok."
+herd-arrived: "<gray>Tu {name} był ostatnio widziany."
+herd-track-end: "<gray>Wskazywanie drogi zatrzymane."
+herd-track-stopped: "<gray>Wskazywanie drogi zatrzymane."
+herd-not-tracking: "<gray>Nie podążasz za żadnym zwierzęciem."
+vmenu-herd: "Księga stada"
+vmenu-herd-desc: "Gdzie są twoje konie i droga do nich"
+vmenu-races: "Wyścigi konne"
+vmenu-races-desc: "Trasy wyścigowe, rekordy i twoje najlepsze czasy"
+race-title: "Trasy wyścigowe"
+race-lore:
+  - "<gray>{world}: start w {place}"
+  - "<gray>Punkty kontrolne: {checkpoints}"
+  - "<gold>Rekord: {record}"
+  - "<gray>Twój najlepszy: {best}"
+  - "<yellow>Kliknij, aby zobaczyć top 10"
+race-disabled: "<red>Wyścigi są wyłączone na tym serwerze."
+race-none: "<gray>Nie ma jeszcze tras wyścigowych."
+race-unknown: "<red>Nie ma trasy o nazwie {course}."
+race-not-running: "<gray>Nie bierzesz udziału w wyścigu."
+race-info: "<gold>🏁 {course}</gold> <gray>– start w <white>{place}</white> ({world}), punkty kontrolne: {checkpoints}. Wyjedź z okręgu startowego, aby ruszyć zegar."
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>Brak jeszcze czasów – bądź pierwszy!"
+race-your-rank: "<gray>Ty: miejsce {rank} z czasem {time}"
+race-ready: "<yellow>🏁 {course}: wyjedź z okręgu startowego, aby ruszyć zegar"
+race-go: "<green>🏁 Start! {course} – bramek do mety: {total}."
+race-progress: "<gold>⏱ {time}</gold> <gray>bramka {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>Wyścig na {course} anulowany."
+race-timeout: "<red>Wyścig na {course} anulowany: czas minął."
+race-finish: "<green>🏁 {course} ukończono w <white>{time}</white>. Twój najlepszy pozostaje {best} (miejsce {rank})."
+race-finish-best: "<green>🏁 {course} ukończono w <white>{time}</white> – rekord życiowy! Miejsce {rank}."
+race-record: "<gold>🏆 {player} ustanowił nowy rekord na {course}: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete TRASA, /paddock course radius TRASA BLOKI"
+course-bad-name: "<red>Nazwy tras: litery, cyfry, - i _, najwyżej 24 znaki."
+course-exists: "<red>Trasa o nazwie {course} już istnieje."
+course-created: "<green>Trasa {course} utworzona; start jest tam, gdzie stoisz (promień {radius}). Dodaj punkty kontrolne przez /paddock course point {course} – ostatni punkt to meta."
+course-other-world: "<red>Ta trasa jest w świecie {world}."
+course-point: "<green>Punkt {number} dodany do {course}. Ostatni punkt to meta."
+course-no-point: "<red>Został tylko start."
+course-undone: "<gray>Ostatni punkt trasy {course} usunięty (zostało {count} po starcie)."
+course-radius: "<green>Promień trasy {course} wynosi teraz {radius} bloków."
+course-reset: "<gray>Wszystkie czasy na {course} usunięto."
+course-deleted: "<gray>Trasa {course} usunięta."
+
+# /paddock przez Vystorm Core: opis, pomoc i uzupełnianie tabulatorem dla każdego gracza. "aliases" pod commands.paddock są
+# dodatkowymi komendami głównymi (dla całego serwera, administrator wybiera języki: config Core commands.localized-aliases); "name"
+# i "aliases" podkomendy są akceptowane w każdym języku, angielski zawsze działa.
+compare-ride: "<red>Jedź na koniu, aby porównać go z innym koniem."
+compare-target: "<red>Podczas jazdy spójrz na innego konia w zasięgu."
+compare-header: "<gold>{ridden} (pod tobą) → {target} (obserwowany). Różnice: cel minus wierzchowiec; szybkość i skok są szacunkami."
+compare-speed: "<gray>Szybkość (bloki/s): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>Skok (bloki): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>Maks. zdrowie (❤): <white>{ridden} → {target}</white> ({delta})"
+compare-foal-header: "<gold>Źrebak tej pary mógłby mieć:"
+compare-foal-speed: "<gray>Szybkość (bloki/s): <white>{low} – {high}</white>, przebija szybszego rodzica: <white>{chance}%"
+compare-foal-jump: "<gray>Skok (bloki): <white>{low} – {high}</white>, przebija lepiej skaczącego: <white>{chance}%"
+compare-foal-health: "<gray>Maks. zdrowie (❤): <white>{low} – {high}</white>, przebija zdrowszego rodzica: <white>{chance}%"
+compare-kin-parent: "<yellow>Te dwa to rodzic i źrebak."
+compare-kin-full-siblings: "<yellow>Te dwa to rodzeństwo."
+compare-kin-half-siblings: "<yellow>Te dwa to przyrodnie rodzeństwo."
+
+menu-page-title: "Stajnia {page}/{pages}"
+menu-previous: "<yellow>Poprzednia strona"
+menu-next: "<yellow>Następna strona"
+menu-summary: "<gold>Stajnia {count}/{max} — dopasowań: {matches}"
+menu-clear: "<yellow>Wyczyść wyszukiwanie: {search}"
+menu-no-matches: "<gray>Brak pasujących zwierząt"
+menu-sort-oldest: "<yellow>Sortowanie: od najstarszych"
+menu-sort-newest: "<yellow>Sortowanie: od najnowszych"
+menu-sort-name: "<yellow>Sortowanie: nazwa"
+menu-sort-type: "<yellow>Sortowanie: typ zwierzęcia"
+
+commands:
+  paddock:
+    description: "Przypisuj, chroń, trzymaj w stajni i przywołuj konie; księga stada i wyścigi konne"
+    aliases: []
+    sub:
+      train:
+        name: "train"
+        aliases: []
+        description: "Trenuj własnego wierzchowca ograniczonymi ćwiczeniami jazdy i skoków"
+        args:
+          exercise: "EXERCISE"
+      claim:
+        name: claim
+        aliases: []
+        description: "Przypisz oswojone zwierzę, na które patrzysz lub na którym jedziesz"
+      release:
+        name: release
+        aliases: []
+        description: "Zrezygnuj z przypisania zwierzęcia"
+      offer:
+        name: offer
+        aliases: []
+        description: "Zaoferuj graczowi zwierzę, na które patrzysz"
+        args:
+          player: PLAYER
+          price: PRICE
+      accept:
+        name: accept
+        aliases: []
+        description: "Przyjmij otrzymaną ofertę zwierzęcia"
+        args:
+          offer: "OFFER ID"
+      decline:
+        name: decline
+        aliases: []
+        description: "Odrzuć otrzymaną ofertę zwierzęcia"
+        args:
+          offer: "OFFER ID"
+      trust:
+        name: trust
+        aliases: []
+        description: "Pozwól graczowi jeździć na twoim zwierzęciu i go używać"
+        args:
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Odbierz graczowi dostęp do twojego zwierzęcia"
+        args:
+          player: PLAYER
+      compare:
+        name: compare
+        aliases: []
+        description: "Porównaj konia pod tobą z koniem, na którego patrzysz"
+      info:
+        name: info
+        aliases: []
+        description: "Właściciel, zaufani gracze, statystyki i hodowla zwierzęcia"
+      rename:
+        name: rename
+        aliases: []
+        description: "Nadaj zwierzęciu nazwę"
+        args:
+          name: NAME
+      store:
+        name: store
+        aliases: []
+        description: "Oddaj zwierzę do stajni"
+      list:
+        name: list
+        aliases: []
+        description: "Wypisz zwierzęta w twojej stajni"
+      stable:
+        name: stable
+        aliases: []
+        description: "Otwórz stajnię; opcjonalnie szukaj po nazwach lub angielskich typach zwierząt"
+        args:
+          search: "SEARCH"
+      summon:
+        name: summon
+        aliases: []
+        description: "Wyprowadź zwierzę ze stajni"
+        args:
+          animal: "NUMBER|NAME|--id ID"
+      call:
+        name: call
+        aliases: []
+        description: "Zagwiżdż na zwierzę, na którym jechałeś ostatnio"
+      herd:
+        name: herd
+        aliases: []
+        description: "Księga stada twoich zwierząt w świecie; stop kończy strzałkę przewodnią"
+        args:
+          stop: stop
+      bet:
+        name: bet
+        aliases: []
+        description: "Postaw zakład na jeźdźca czekającego na starcie wyścigu: pobije lub nie pobije swój najlepszy czas"
+        args:
+          rider: "RIDER"
+          side: "beat|miss"
+          amount: "AMOUNT"
+      race:
+        name: race
+        aliases: []
+        description: "Trasy wyścigowe, rekordy i twoje czasy; stop kończy twój przejazd"
+        args:
+          course: "COURSE|stop"
+      course:
+        name: course
+        aliases: []
+        description: "Wytyczaj i edytuj trasy wyścigowe"
+        sub:
+          create:
+            name: create
+            aliases: []
+            description: "Nowa trasa zaczynająca się tam, gdzie stoisz"
+            args:
+              course: COURSE
+          label:
+            name: label
+            description: "Ustaw wyświetlaną nazwę trasy"
+            args:
+              label: "Name"
+          point:
+            name: point
+            aliases: []
+            description: "Dodaj punkt kontrolny tam, gdzie stoisz (ostatni to meta)"
+            args:
+              course: COURSE
+          undo:
+            name: undo
+            aliases: []
+            description: "Usuń ostatni punkt kontrolny"
+            args:
+              course: COURSE
+          radius:
+            name: radius
+            aliases: []
+            description: "Rozmiar punktów kontrolnych (1-16 bloków)"
+            args:
+              course: COURSE
+              blocks: BLOCKS
+          reset:
+            name: reset
+            aliases: []
+            description: "Usuń wszystkie czasy trasy"
+            args:
+              course: COURSE
+          delete:
+            name: delete
+            aliases: []
+            description: "Usuń trasę"
+            args:
+              course: COURSE
+      alerts:
+        name: alerts
+        description: "Przełącz ogłoszenia rekordów wyścigów lub zaproszenia do zakładów"
+        args:
+          kind: "records|bets"
+      reload:
+        name: reload
+        aliases: []
+        description: "Przeładuj pliki konfiguracji i języków"
+    values:
+      ride: "jazda"
+      jump: "skok"
+      status: "status"
+      stop: "stop"
+
+# Wydanie darmowych funkcji: trening
+training-stopped: "Trening zatrzymany; zapisany postęp pozostaje."
+training-requirements: "Jedź na własnym dorosłym koniu, ośle, mule lub wielbłądzie w trybie przetrwania. Pupile i wyłączone światy nie mogą trenować."
+training-status: "Trening: szybkość {speed}/{max}, skok {jump}/{max}; jazda {ride}/{rideGoal} m, skoki {jumps}/{jumpGoal}; regeneracja {cooldown}s."
+training-usage: "Użyj /paddock train ride|jump|status|stop."
+training-max: "To ćwiczenie osiągnęło maksymalny poziom treningu."
+training-unavailable: "To zwierzę nie może wykonać tego ćwiczenia albo jego dane treningowe wymagają uwagi administratora."
+training-ride: "Ćwiczenie jazdy rozpoczęte: poruszaj się po ziemi. Teleportacja, zsiadanie lub 10 minut kończy sesję."
+training-jump: "Ćwiczenie skoków rozpoczęte: lądowanie prawdziwych skoków o długości co najmniej 2 bloków i wysokości 0,6 bloku na równym terenie."
+training-level: "Trening ulepszony! Szybkość {speed}/{max}, skok {jump}/{max}. Zwierzę potrzebuje teraz czasu na regenerację."
+bet:
+  suspicious-party: "<gold>⚠ Kontrola zakładu: {player} (grupa gracza {rider}) wygrał {amount}, obstawiając, że {rider} nie zdoła na {course}."
+  suspicious-abort: "<gold>⚠ Kontrola zakładu: {player} wygrał {amount} na \"nie_pobije\", bo {rider} przerwał przejazd na {course}."
+  open: "<gold>🏇 Zakłady otwarte: {rider} jest na starcie {course}. Czy pobije {target}? <click:run_command:'/paddock bet'><yellow>[Postaw teraz]</yellow></click>"
+  target-finish: "metę"
+  closed-rider: "<gold>🏇 {count} zakładów jedzie z tobą – pula {pool}. Start!"
+  closed: "<gray>🏇 Zakłady na {rider} są zamknięte – pula {pool}."
+  won: "<green>🏇 {rider} przejechał – wygrywasz {amount}! · {course} · stawka {stake} · zaksięgowano {amount}"
+  returned: "<gray>🏇 Zakład na {rider} zwrócony: {amount}. · {course} · stawka {stake} · zaksięgowano {amount}"
+  lost: "<red>🏇 Twój zakład na {rider} przepadł. · {course} · stawka {stake} · zaksięgowano {amount}"
+  refund: "<gray>🏇 Przejazd {rider} się nie zaczął – twoje {amount} wraca. · {course} · stawka {stake} · zaksięgowano {amount}"
+  disabled: "<gray>Zakłady wyścigowe są wyłączone na tym serwerze."
+  no-economy: "<red>Zakłady wyścigowe wymagają pluginu ekonomii."
+  none-open: "<gray>Żaden jeździec nie czeka teraz na starcie."
+  row: "<yellow>{rider}</yellow> <gray>na {course} · pula {pool} · pobije ×{beat} · nie pobije ×{miss}"
+  usage: "<gray>/paddock bet [JEŹDZIEC beat|miss KWOTA]"
+  placed: "<green>🏇 {amount} na {rider} – {side} (aktualny kurs ×{odds})."
+  on-you: "<gold>🏇 {player} postawił na twój przejazd – pula {pool}."
+  side-beat: "pobije najlepszy czas"
+  side-miss: "go nie pobije"
+  word-beat: "pobije"
+  word-miss: "nie_pobije"
+  error-closed: "<red>{rider} nie czeka na starcie wyścigu albo przejazd już się zaczął."
+  error-self: "<red>Nie możesz obstawiać własnego przejazdu."
+  error-twice: "<red>Już obstawiłeś ten przejazd."
+  error-amount: "<red>Stawki wynoszą od {min} do {max}."
+  error-full: "<red>Ten przejazd nie ma miejsca na więcej zakładów."
+  error-money: "<red>Nie masz tyle pieniędzy."
+trade:
+  disabled: "<gray>Handel zwierzętami jest wyłączony na tym serwerze."
+  not-owner: "<red>Tylko właściciel może zaoferować to zwierzę."
+  buyer-offline: "<red>{player} nie jest online."
+  self: "<red>Nie możesz sprzedać samemu sobie."
+  buyer-no-permission: "<red>{player} nie może tu posiadać zwierząt."
+  bad-price: "<red>Podaj cenę taką jak 250 lub 99.50 (brak ceny = prezent)."
+  no-economy: "<red>Ceny wymagają ekonomii Vault; zaoferuj zwierzę jako prezent."
+  free: "za darmo"
+  offered: "<green>Zaoferowano {name} graczowi {player} ({price})."
+  incoming: "<gold>🐴 {player} oferuje ci {name} ({type}) za {price}. Ważne przez {seconds} s."
+  accept-button: "<green>[Przyjmij]"
+  decline-button: "<red>[Odrzuć]"
+  none: "<gray>Nie masz otwartej oferty zwierzęcia."
+  gone: "<red>{name} nie jest już dostępny."
+  too-poor: "<red>Potrzebujesz {price}."
+  payment-failed: "<red>Płatność się nie powiodła; nic się nie zmieniło."
+  bought: "<green>🐴 {name} jest teraz twój (od {player}, {price})."
+  sold: "<green>🐴 {player} wziął {name} ({price})."
+  sold-inbox: "{player} kupił twoje zwierzę {name} ({price})."
+  declined: "<gray>Odrzucono {name}."
+  declined-seller: "<gray>{player} odrzucił {name}."
+panel:
+  sort-oldest: "Od najstarszych"
+  sort-newest: "Od najnowszych"
+  sort-name: "Nazwa"
+  sort-type: "Typ zwierzęcia"
+  details: "Szczegóły"
+  records: "Top 10"
+  search: "Szukaj"
+  search-hint: "Nazwa lub typ zwierzęcia"
+  sort: "Sortuj zwierzęta"
+  summon: "Przywołaj"
+  track: "Pokaż drogę"
+  call: "Przywołaj tutaj"
+  remove: "Usuń wpis"
+  remove-confirm: "Usunąć {name} z księgi stada? Zwierzę zostaje tam, gdzie jest."
+  race-info: "Pokaż trasę na czacie"
+  page: "Strona {page}/{pages}"
+  entries: "Wpisów: {count}"
+  type: "Typ zwierzęcia"
+  stored: "Oddano"
+  world: "Świat"
+  place: "Miejsce"
+  seen: "Ostatnio widziano"
+  status: "Status"
+  checkpoints: "Punkty kontrolne"
+  record: "Rekord"
+  best: "Twój najlepszy"
+  none: "Brak"
+  types:
+    horse: "Koń"
+    donkey: "Osioł"
+    mule: "Muł"
+    llama: "Lama"
+    trader_llama: "Lama handlarza"
+    camel: "Wielbłąd"
+    skeleton_horse: "Koń-szkielet"
+    zombie_horse: "Koń-zombie"
+    other: "Zwierzę"
+feature-off: "<red>Ta funkcja jest wyłączona na tym serwerze."
+switches:
+  region-members: "Członkowie twojej działki lub chronionego obszaru używają tam twoich zwierząt (Core 0.88.2, Estates lub Protect)"
+  claims: "Cały plugin: przypisane zwierzęta, stajnia, wyścigi i więcej"
+  auto-claim: "Oswojenie automatycznie przypisuje zwierzę"
+  environment: "Przypisane zwierzęta są bezpieczne przed upadkiem, ogniem i mobami"
+  trust: "Zaufani gracze mogą używać twoich zwierząt"
+  stable: "Wirtualna stajnia: oddawaj, przywołuj i wypisuj"
+  stable-menu: "Stajnia z wyszukiwarką w menu"
+  rest: "Zwierzęta leczą się w stajni"
+  mount-on-summon: "Jedź od razu na przywołanym zwierzęciu"
+  info: "Informacje o zwierzęciu i porównanie"
+  death-notices: "Właściciele dowiadują się, kiedy i gdzie zwierzę zginęło"
+  call: "Przywołaj zwierzę, na którym jechałeś ostatnio"
+  call-horn: "Zagranie na kozim rogu przywołuje zwierzę, na którym jechałeś ostatnio"
+  call-across-worlds: "Przywołuj zwierzęta także z innych światów"
+  rename: "Zmieniaj nazwy zwierząt bez plakietek"
+  breeding: "Rejestry hodowlane z ojcem, matką i pokoleniem"
+  claim-foals: "Źrebaki twoich zwierząt są twoje"
+  pets: "Chroń zwierzęta z Vystorm Pets dla ich właściciela"
+  herd: "Księga stada z ostatnim miejscem pobytu każdego zwierzęcia"
+  races: "Wyścigi konne z trasami i rekordami"
+  courses: "Buduj i zmieniaj trasy wyścigowe"
+  record-announcements: "Powiadom wszystkich o nowym rekordzie trasy"
+  checkpoints: "Pokaż następny punkt kontrolny za pomocą cząsteczek"
+  betting: "Zakłady wyścigowe"
+  bet-log: "Zapisuj rozliczone zakłady i oznaczaj podejrzane"
+  training: "Trening zwierząt na szybkość i skok"
+  trade: "Sprzedawaj lub podarowuj zwierzęta innym graczom"
+  rankings: "Rankingi paddock:race-records i paddock:courses-finished dla tablic i symboli zastępczych (wymaga Vystorm Core 0.67.0)"
+  tutorial: "Samouczek w menu głównym"
+placeholder:
+  stable_slots: "Miejsca w stajni gracza"
+  stable_stored: "Zwierzęta w stajni gracza"
+  mount_speed_level: "Poziom treningu szybkości zwierzęcia, na którym jedziesz"
+  mount_jump_level: "Poziom treningu skoku zwierzęcia, na którym jedziesz"
+  mount_owner: "Właściciel zwierzęcia, na którym jedziesz"
+  race_best: "Najlepszy czas gracza na trasie"
+  race_rank: "Miejsce gracza na trasie, 0 bez czasu"
+  race_record: "Rekordowy czas trasy"
+  race_courses: "Trasy gotowe do wyścigu"
+switch-names:
+  region-members: "Członkowie obszaru"
+  claims: "Przypisane zwierzęta"
+  auto-claim: "Przypisanie przy oswajaniu"
+  environment: "Ochrona przed otoczeniem"
+  trust: "Zaufanie"
+  stable: "Wirtualna stajnia"
+  stable-menu: "Przeglądarka stajni"
+  rest: "Odpoczynek w stajni"
+  mount-on-summon: "Dosiadanie przy przywołaniu"
+  info: "Informacje i porównanie"
+  death-notices: "Powiadomienia o śmierci"
+  call: "Przywołanie"
+  call-horn: "Przywołanie rogiem"
+  call-across-worlds: "Przywołanie między światami"
+  rename: "Zmiana nazwy"
+  breeding: "Rejestry hodowlane"
+  claim-foals: "Źrebaki są przypisywane"
+  pets: "Współpraca z Vystorm Pets"
+  herd: "Księga stada"
+  races: "Wyścigi konne"
+  courses: "Budowa tras"
+  record-announcements: "Ogłoszenia rekordów"
+  checkpoints: "Cząsteczki punktów kontrolnych"
+  betting: "Zakłady wyścigowe"
+  bet-log: "Dziennik zakładów"
+  training: "Trening zwierząt"
+  trade: "Handel zwierzętami"
+  rankings: "Rankingi"
+  tutorial: "Samouczek"
+feature-needs: "<red>Wymaga to „{name}” ({switch}), co jest wyłączone na tym serwerze."
+config-broken: "<red>{file} nie został przeładowany: błąd YAML w {problem}. Plik pozostawiono bez zmian; używane są ostatnie działające ustawienia."
+rankings:
+  race-records:
+    label: "Rekordy tras"
+    description: "Trasy wyścigowe, na których jeździec ma rekord"
+  courses-finished:
+    label: "Ukończone trasy"
+    description: "Trasy wyścigowe, które jeździec ukończył co najmniej raz"
+riders-button: "Zaufani jeźdźcy"
+riders-button-hint: "Kto jeszcze może jeździć na tym zwierzęciu"
+riders-title: "Zaufani jeźdźcy: {name}"
+riders-section: "Zaufani jeźdźcy ({count})"
+riders-not-loaded: "<gray>To zwierzę nie jest teraz załadowane. Podejdź do niego i otwórz zaufanych jeźdźców ponownie."
+riders-add: "Zaufaj graczowi"
+riders-add-hint: "Gracz może wtedy jeździć na {name}"
+riders-none: "Nikt inny nie może jeszcze jeździć na {name}."
+riders-remove-hint: "Kliknij, aby cofnąć zaufanie"
+riders-remove-title: "Cofnąć zaufanie?"
+riders-remove-text: "{player} nie może już jeździć na {name}."
+riders-pick-title: "Zaufaj graczowi"
+riders-pick-subtitle: "Kto może jeździć na tym zwierzęciu?"
+riders-prompt-title: "Zaufaj graczowi"
+riders-prompt: "Nazwa gracza, który może jeździć na tym zwierzęciu:"
+riders-prompt-failed: "<gray>Spójrz na swoje zwierzę i wpisz /paddock trust GRACZ."
+riders-chest-title: "Zaufani jeźdźcy: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>Może jeździć na {name}"
+  - "<red>Kliknij prawym dwa razy: cofnij zaufanie"
+riders-armed-lore:
+  - "<red>Kliknij prawym jeszcze raz: {player} nie może już jeździć"
+  - "<gray>Każde inne kliknięcie zachowuje zaufanie"
+riders-back-item: "<yellow>Wróć do księgi stada"
+riders-add-item: "<green>Zaufaj graczowi"
+riders-add-lore:
+  - "<gray>Gracz może wtedy jeździć na {name}"
+  - "<yellow>Kliknij, aby wybrać"
+riders-close-item: "<red>Zamknij"
+
+area-flag:
+  animal-protection: "Ochrona zwierząt"
+  animal-protection-desc: "Odmów, aby inni gracze nie mogli tu jeździć na przypisanych zwierzętach, ranić ich, prowadzić na smyczy ani wchodzić z nimi w interakcje."
+  environment-protection: "Ochrona przed otoczeniem"
+  environment-protection-desc: "Odmów, aby przypisane zwierzęta otrzymywały tu obrażenia od otoczenia."
+  auto-claim: "Przypisanie przy oswajaniu"
+  auto-claim-desc: "Odmów, aby oswojenie nie przypisywało tu automatycznie zwierzęcia."
+  claim-foals: "Przypisanie źrebiąt"
+  claim-foals-desc: "Odmów, aby nowo narodzone źrebaki nie były tu automatycznie przypisywane."
+  stable-store: "Stajnia – oddawanie"
+  stable-store-desc: "Odmów, aby gracze nie mogli tu oddawać zwierząt do stajni."
+  stable-summon: "Stajnia – przywoływanie"
+  stable-summon-desc: "Odmów, aby gracze nie mogli tu przywoływać zwierząt ze stajni."
+  call-animal: "Przywoływanie zwierząt"
+  call-animal-desc: "Odmów, aby gracze nie mogli tu przywoływać do siebie zwierząt."
+  horse-races: "Wyścigi konne"
+  horse-races-desc: "Odmów, aby jeźdźcy nie mogli tu rozpoczynać ani kontynuować jazd na czas."
+  horse-training: "Trening koni"
+  horse-training-desc: "Odmów, aby jeźdźcy nie zdobywali tu postępów w treningu."
+  race-betting: "Zakłady wyścigowe"
+  race-betting-desc: "Odmów, aby gracze nie mogli tu stawiać zakładów wyścigowych."
+
+offer-stale: "Ta oferta wygasła lub została zastąpiona."
+release-check: "Zwolnić {name} i wyczyścić zaufanych jeźdźców oraz wpis w księdze stada?"
+selection-changed: "Wybór się zmienił. Otwórz go ponownie."
+confirm-title: "Potwierdź"
+course-check: "Wykonać „{action}” na trasie {course}? To usunie {count} rekordów."
+vmenu-stable-desc: "Oddawaj do stajni i przywołuj swoje zwierzęta."
+store-target: "Oddaj zwierzę"
+store-target-hint: "Najpierw jedź na zwierzęciu lub na nie patrz"
+store-animal: "Oddaj {name}"
+hub-menu: "Centrum"
+bet-menu: "Postaw na jeźdźca"
+stake-menu: "Wybierz stawkę"
+bet-check: "Postawić {amount} na {rider} ({side})?"
+
+mount-occupied: "<red>Zwierzę ma pasażera."
+no-landing: "<red>W pobliżu nie ma wolnego, obsługiwanego miejsca."
+payment-pending: "Płatność oczekuje. Numer referencyjny {id}."
+bet-review: "Przegląd zakładów wyścigowych · {course} · {rider} · stawka → wypłata (zysk netto): {details}"
+race-join: "Dołącz do {course}, siedząc na zwierzęciu na starcie"
+race-boundary: "Wyścig {course} zakończył się na granicy wyścigu."
+alerts-setting: "Wiadomości: {state}"
+trade-location: "Trasa w {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f bloków/s, skok %.1f"
+herd-archived: "Księga stada pełna. Ostatnie miejsce zarchiwizowano dla {name} ({id})."
+stable-unavailable: "Niedostępny wpis w stajni · {id}"
+revoke-herd: "Cofnąć graczowi {player} dostęp do całego stada?"
+race-overlap: "Start nakłada się na {course}. Jeźdźcy mogą wybrać obie trasy."
+remove-time: "Usunąć czas {time} gracza {player} na {course}?"
+radius-preview: "{course}: zmienić promień {old} → {new} i zarchiwizować {count} rekordów?"
+record-pending: "{course} · {time} czeka na zapis."
+training-timeout: "Czas treningu minął."
+training-boundary: "Trening zakończył się na granicy obszaru."
+training-teleport: "Teleportacja zakończyła trening."
+training-ready: "Regeneracja zakończona. Trening znów się liczy."
+offline-capacity: "Właściciel offline. Użyj /paddock store override, aby zapisać wyjątek pojemności."
+pool-refundable: "Pula jednostronna: stawki zostaną zwrócone."
+boundary-refund: "{rider} przekroczył granicę wyścigu; stawka zwrócona: {amount}. · {course} · stawka {stake} · zaksięgowano {amount}"
+race-already-running: "Najpierw ukończ lub zatrzymaj bieżący wyścig."
+trade-refunded: "Zwrot z handlu zaksięgowany: {amount}. · {course} · stawka {stake} · zaksięgowano {amount}"
+ride-rights: "tylko jazda"
+legacy-rights: "jazda, obsługa, dostęp do ekwipunku i obrażenia"
+trade-permission: "{player} nie ma uprawnienia do handlu zwierzętami."
+call-unloaded: "Twój ostatni wierzchowiec ({id}) jest niedostępny. Sprawdź stajnię lub księgę stada, aby zobaczyć jego ostatnie miejsce."
+course-label: "Nazwa · {course} → {label}"
+call-disabled-worlds: "Światy bez przywoływania"
+call-disabled-worlds-desc: "Światy, w których nie można przywołać wierzchowca gwizdem."
+training-disabled-worlds: "Światy bez treningu"
+training-disabled-worlds-desc: "Światy, w których ćwiczenia jazdy i skoków są wyłączone."
+alerts-usage: "Przełącz ogłoszenia rekordów wyścigów lub zaproszenia do zakładów · /paddock alerts records|bets"
+call-unknown: "Pojedź na jednym ze swoich przypisanych wierzchowców, zanim użyjesz gwizdka."
+training-jump-height: "Skocz na wysokość co najmniej 0,6 bloku."
+training-jump-distance: "Pokonaj co najmniej 2 bloki przed lądowaniem."
+training-jump-landing: "Wyląduj w obrębie 1 bloku od wysokości wybicia."
+
+# Menu codziennych czynności (1.24.0): jedno zwierzę, oferty handlowe, księga stada, wyścigi, jeźdźcy
+animal-manage: "Zarządzaj: {name}"
+animal-manage-hint: "Informacje, nazwa, jeźdźcy, sprzedaż i zwolnienie"
+animal-none: "Brak zwierzęcia w zasięgu wzroku"
+animal-none-hint: "Spójrz na zwierzę lub na nim jedź, a potem otwórz to menu"
+animal-too-far: "<red>Zwierzę jest za daleko. Podejdź bliżej i otwórz menu ponownie."
+animal-actions: "Akcje"
+animal-owner: "Właściciel"
+animal-free: "nikt"
+animal-riders: "Jeźdźcy"
+animal-stats: "Statystyki"
+animal-breeding: "Hodowla"
+animal-claim: "Przypisz to zwierzę"
+animal-claim-hint: "Wtedy tylko ty i zaufani gracze możecie go używać"
+animal-rename: "Zmień nazwę"
+animal-rename-hint: "Do 32 znaków"
+animal-offer: "Sprzedaj lub podaruj"
+animal-offer-hint: "Wybierz gracza online; musi zaakceptować"
+animal-price: "Cena {name} dla {player}"
+animal-price-hint: "0 oznacza prezent"
+animal-compare: "Porównaj konie"
+animal-compare-hint: "Jedź na jednym koniu i patrz na drugiego"
+animal-compare-how: "Aby porównać dwa konie, jedź na jednym, patrz na drugiego i otwórz /paddock."
+animal-release: "Zwolnij"
+animal-release-hint: "Zwierzę przestaje wtedy należeć do kogokolwiek"
+offer-from: "{player} oferuje ci {name} ({price})"
+offer-buy-check: "Kupić {name} za {price}?"
+offer-accept: "Przyjmij"
+offer-decline: "Odrzuć"
+whistle: "Przywołaj mojego ostatniego wierzchowca"
+track-stop: "Przestań pokazywać drogę"
+race-start: "Dołącz do {course}"
+race-start-choose: "Wybierz wyścig"
+race-start-how: "Wjedź w okrąg startowy, aby wziąć udział."
+race-stop: "Zatrzymaj wyścig"
+alerts-records-state: "Wiadomości o rekordach: {state}"
+alerts-bets-state: "Zaproszenia do zakładów: {state}"
+riders-everywhere-section: "Wszystkie twoje zwierzęta"
+riders-everywhere: "Usuń gracza wszędzie"
+riders-everywhere-hint: "Cofa zaufanie na wszystkich twoich zwierzętach"
+herd-untrusted: "<gray>{player} nie może już jeździć na żadnym z twoich zwierząt."
+state-on: "wł."
+state-off: "wył."
+command-help-hint: "/paddock help"

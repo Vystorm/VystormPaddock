@@ -1,0 +1,12 @@
+title: 'Paddock'
+permission: vystormpaddock.use
+pages:
+  - title: 'Hayvanını sahiplen'
+    text: |
+      Evcilleştirilen atlar otomatik olarak senin olur. Bir hayvana bak ve /paddock aç; sahiplen, yeniden adlandır, sat veya arkadaşlarının binmesine izin ver.
+  - title: 'Ahır ve ıslık'
+    text: |
+      /paddock ahırını açar: hayvanları bırak ve her yerde dışarı çıkar. Bir düğme en son bindiğin hayvanı çağırır.
+  - title: 'Eğitim ve yarışlar'
+    text: |
+      Kendi bineğini daha hızlı ve daha yükseğe zıplayacak şekilde eğit, ana menüdeki pistlerde yarıştır.

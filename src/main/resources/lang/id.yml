@@ -1,0 +1,639 @@
+usage-trust: "<gray>/paddock trust|untrust PEMAIN sambil melihat atau menunggangi hewanmu."
+denied: "<red>Kamu tidak punya izin untuk ini."
+player-only: "<red>Jalankan ini di dalam game."
+reloaded: "<green>Vystorm Paddock dimuat ulang."
+no-target: "<red>Lihat seekor hewan atau tunggangi."
+not-claimed: "<red>Hewan ini tidak dimiliki siapa pun. Jinakkan, lalu klaim di /paddock."
+not-yours: "<red>Hewan ini milik <yellow>{owner}</yellow>."
+already-yours: "<gray>Hewan ini sudah milikmu."
+tame-first: "<red>Jinakkan hewan ini sendiri dulu."
+claimed: "<green>🐎 <yellow>{name}</yellow> kini milikmu. Hanya kamu dan pemain tepercaya yang bisa menungganginya."
+released: "<gray>{name} tidak lagi diklaim."
+trusted: "<green>{player} kini boleh menunggangi {name}."
+untrusted: "<gray>{player} tidak lagi boleh menunggangi {name}."
+unknown-player: "<red>Pemain tidak dikenal: {player} <gray>Periksa ejaannya – pemain harus pernah bergabung di server ini."
+info: "<gold>{name}</gold> <gray>– pemilik <yellow>{owner}</yellow>, tepercaya: <white>{trusted}</white>, <white>{stats}"
+stored: "<green>{name} ada di kandangmu ({count}/{max}). Ambil kembali di /paddock."
+stable-full: "<red>Kandangmu penuh ({max} tempat)."
+list-header: "<gold>Kandangmu ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>Kosong. Lihat hewan milikmu dan simpan di /paddock."
+not-in-stable: "<red>Tidak ada hewan seperti itu di kandangmu – lihat /paddock."
+summoned: "<green>🐎 {name} ada di sini."
+summoned-healed: "<green>🐎 {name} ada di sini, segar setelah di kandang <gray>(+{hearts} ❤)"
+cooldown: "<red>Tunggu {seconds} dtk sebelum memanggil lagi."
+world-disabled: "<red>Memanggil tidak diizinkan di dunia ini."
+died-at: "<red>☠ Hewanmu {name} mati di {place} ({world})."
+died-killed: "<red>☠ Hewanmu {name} dibunuh oleh {player} di {place} ({world})."
+failed: "<red>Itu tidak berhasil; detailnya ada di log server."
+pet-managed: "<gray>Hewan ini adalah peliharaan Vystorm – kelola dengan /pet. Paddock hanya melindunginya."
+list-hover: "<gray>Klik untuk memanggil {name}"
+info-breeding: "<gray>Skor pembiakan <gold>{rating}/100</gold>, induk jantan <white>{sire}</white>, induk betina <white>{dam}</white>, generasi {generation}"
+foal: "<green>🐴 Anak kuda dari {sire} dan {dam} lahir dan menjadi milikmu (skor pembiakan {rating}/100)."
+usage-rename: "<gray>/paddock rename NAMA sambil melihat atau menunggangi hewanmu."
+renamed: "<green>Hewanmu sekarang bernama <yellow>{name}</yellow>."
+call-not-found: "<red>Hewan yang terakhir kamu tunggangi tidak ada di dekat sini (tidak dimuat, disimpan, atau hilang)."
+call-other-world: "<red>Hewanmu ada di dunia lain."
+called: "<green>📯 {name} datang berlari."
+menu-title: "Kandang ({count}/{max})"
+menu-name: "<gold>{name}"
+menu-lore:
+  - "<gray>{type}"
+  - "<gray>Disimpan {date}"
+  - "<yellow>Klik untuk memanggil"
+herd-title: "Buku kawanan ({count})"
+herd-lore:
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>Terakhir terlihat {date}, {status}"
+  - "<yellow>Klik kiri: tunjukkan jalan"
+  - "<yellow>Klik kanan: panggil ke sini"
+  - "<red>Shift + klik kanan: hapus entri"
+  - "<yellow>Shift + klik kiri: penunggang tepercaya"
+herd-away: "{distance} jauhnya"
+herd-elsewhere: "di dunia lain"
+herd-loaded: "ada di dekat"
+herd-unloaded: "chunk tidak dimuat"
+herd-stable: "<gold>Kandangmu"
+herd-stable-lore:
+  - "<gray>Hewanmu yang disimpan"
+  - "<yellow>Klik untuk membuka"
+herd-empty: "<gray>Buku kawananmu kosong. Hewan yang diklaim muncul di sini setelah kamu menungganginya atau areanya dimuat."
+herd-disabled: "<red>Buku kawanan dimatikan di server ini."
+herd-removed: "<gray>{name} dihapus dari buku kawananmu."
+herd-not-loaded: "<gray>{name} terlalu jauh untuk dipanggil – ikuti panah saja."
+herd-other-world: "<red>{name} terakhir terlihat di dunia {world}."
+herd-tracking: "<green>🧭 Ikuti panah di action bar-mu ke {name}. Hentikan di buku kawanan."
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 {name} ada di sini."
+herd-arrived: "<gray>Di sinilah {name} terakhir terlihat."
+herd-track-end: "<gray>Penunjuk jalan berhenti."
+herd-track-stopped: "<gray>Penunjuk jalan berhenti."
+herd-not-tracking: "<gray>Kamu tidak mengikuti hewan mana pun."
+vmenu-herd: "Buku kawanan"
+vmenu-herd-desc: "Di mana kudamu dan jalan ke sana"
+vmenu-races: "Balap kuda"
+vmenu-races-desc: "Lintasan balap, rekor, dan waktu terbaikmu"
+race-title: "Lintasan balap"
+race-lore:
+  - "<gray>{world}: mulai di {place}"
+  - "<gray>{checkpoints} checkpoint"
+  - "<gold>Rekor: {record}"
+  - "<gray>Terbaikmu: {best}"
+  - "<yellow>Klik untuk 10 teratas"
+race-disabled: "<red>Balapan dimatikan di server ini."
+race-none: "<gray>Belum ada lintasan balap."
+race-unknown: "<red>Tidak ada lintasan bernama {course}."
+race-not-running: "<gray>Kamu tidak sedang dalam balapan."
+race-info: "<gold>🏁 {course}</gold> <gray>– mulai di <white>{place}</white> ({world}), {checkpoints} checkpoint. Keluar dari lingkaran start untuk memulai waktu."
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>Belum ada waktu – jadilah yang pertama!"
+race-your-rank: "<gray>Kamu: peringkat {rank} dengan {time}"
+race-ready: "<yellow>🏁 {course}: keluar dari lingkaran start untuk memulai waktu"
+race-go: "<green>🏁 Mulai! {course} – {total} gerbang sampai finis."
+race-progress: "<gold>⏱ {time}</gold> <gray>gerbang {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>Balapan di {course} dibatalkan."
+race-timeout: "<red>Balapan di {course} dibatalkan: waktu habis."
+race-finish: "<green>🏁 {course} selesai dalam <white>{time}</white>. Terbaikmu tetap {best} (peringkat {rank})."
+race-finish-best: "<green>🏁 {course} selesai dalam <white>{time}</white> – rekor pribadi! Peringkat {rank}."
+race-record: "<gold>🏆 {player} mencetak rekor baru di {course}: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete LINTASAN, /paddock course radius LINTASAN BLOK"
+course-bad-name: "<red>Nama lintasan: huruf, angka, - dan _, maksimal 24 karakter."
+course-exists: "<red>Lintasan bernama {course} sudah ada."
+course-created: "<green>Lintasan {course} dibuat; start ada di tempatmu berdiri (radius {radius}). Tambahkan checkpoint dengan /paddock course point {course} – titik terakhir adalah finis."
+course-other-world: "<red>Lintasan ini ada di dunia {world}."
+course-point: "<green>Titik {number} ditambahkan ke {course}. Titik terakhir adalah finis."
+course-no-point: "<red>Hanya start yang tersisa."
+course-undone: "<gray>Titik terakhir {course} dihapus (sisa {count} setelah start)."
+course-radius: "<green>Radius {course} kini {radius} blok."
+course-reset: "<gray>Semua waktu di {course} dihapus."
+course-deleted: "<gray>Lintasan {course} dihapus."
+
+# /paddock lewat Vystorm Core: deskripsi, bantuan, dan pelengkapan tab per pemain. "aliases" di bawah commands.paddock adalah
+# perintah root tambahan (seluruh server, admin memilih bahasanya: config Core commands.localized-aliases); "name"
+# dan "aliases" subperintah diterima di semua bahasa, bahasa Inggris selalu berfungsi.
+compare-ride: "<red>Tunggangi seekor kuda untuk membandingkannya dengan kuda lain."
+compare-target: "<red>Lihat kuda lain dalam jangkauan sambil menunggangi."
+compare-header: "<gold>{ridden} (ditunggangi) → {target} (dilihat). Selisih: target dikurangi ditunggangi; kecepatan dan lompatan adalah perkiraan."
+compare-speed: "<gray>Kecepatan (blok/dtk): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>Lompatan (blok): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>Nyawa maks. (❤): <white>{ridden} → {target}</white> ({delta})"
+compare-foal-header: "<gold>Anak kuda dari keduanya bisa mendapat:"
+compare-foal-speed: "<gray>Kecepatan (blok/dtk): <white>{low} – {high}</white>, mengalahkan induk tercepat: <white>{chance}%"
+compare-foal-jump: "<gray>Lompatan (blok): <white>{low} – {high}</white>, mengalahkan pelompat terbaik: <white>{chance}%"
+compare-foal-health: "<gray>Nyawa maks. (❤): <white>{low} – {high}</white>, mengalahkan induk tersehat: <white>{chance}%"
+compare-kin-parent: "<yellow>Keduanya adalah induk dan anak."
+compare-kin-full-siblings: "<yellow>Keduanya saudara kandung."
+compare-kin-half-siblings: "<yellow>Keduanya saudara tiri."
+
+menu-page-title: "Kandang {page}/{pages}"
+menu-previous: "<yellow>Halaman sebelumnya"
+menu-next: "<yellow>Halaman berikutnya"
+menu-summary: "<gold>Kandang {count}/{max} — {matches} cocok"
+menu-clear: "<yellow>Hapus pencarian: {search}"
+menu-no-matches: "<gray>Tidak ada hewan yang cocok"
+menu-sort-oldest: "<yellow>Urutan: terlama dulu"
+menu-sort-newest: "<yellow>Urutan: terbaru dulu"
+menu-sort-name: "<yellow>Urutan: nama"
+menu-sort-type: "<yellow>Urutan: jenis hewan"
+
+commands:
+  paddock:
+    description: "Klaim, lindungi, simpan di kandang, dan panggil kudamu; buku kawanan dan balap kuda"
+    aliases: []
+    sub:
+      train:
+        name: "train"
+        aliases: []
+        description: "Latih tunggangan sendiri dengan latihan menunggang dan melompat yang terbatas"
+        args:
+          exercise: "EXERCISE"
+      claim:
+        name: claim
+        aliases: []
+        description: "Klaim hewan jinak yang kamu lihat atau tunggangi"
+      release:
+        name: release
+        aliases: []
+        description: "Lepaskan klaimmu atas hewan itu"
+      offer:
+        name: offer
+        aliases: []
+        description: "Tawarkan hewan yang kamu lihat kepada pemain"
+        args:
+          player: PLAYER
+          price: PRICE
+      accept:
+        name: accept
+        aliases: []
+        description: "Terima tawaran hewan yang kamu dapat"
+        args:
+          offer: "OFFER ID"
+      decline:
+        name: decline
+        aliases: []
+        description: "Tolak tawaran hewan yang kamu dapat"
+        args:
+          offer: "OFFER ID"
+      trust:
+        name: trust
+        aliases: []
+        description: "Izinkan pemain menunggangi dan memakai hewanmu"
+        args:
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Cabut akses pemain ke hewanmu"
+        args:
+          player: PLAYER
+      compare:
+        name: compare
+        aliases: []
+        description: "Bandingkan kuda yang kamu tunggangi dengan kuda yang kamu lihat"
+      info:
+        name: info
+        aliases: []
+        description: "Pemilik, pemain tepercaya, statistik, dan pembiakan hewan"
+      rename:
+        name: rename
+        aliases: []
+        description: "Beri nama hewanmu"
+        args:
+          name: NAME
+      store:
+        name: store
+        aliases: []
+        description: "Taruh hewan ke kandangmu"
+      list:
+        name: list
+        aliases: []
+        description: "Daftar hewan di kandangmu"
+      stable:
+        name: stable
+        aliases: []
+        description: "Buka kandangmu; opsional cari nama atau jenis hewan dalam bahasa Inggris"
+        args:
+          search: "SEARCH"
+      summon:
+        name: summon
+        aliases: []
+        description: "Keluarkan hewan dari kandangmu"
+        args:
+          animal: "NUMBER|NAME|--id ID"
+      call:
+        name: call
+        aliases: []
+        description: "Bersiul memanggil hewan yang terakhir kamu tunggangi"
+      herd:
+        name: herd
+        aliases: []
+        description: "Buku kawanan hewanmu di dunia; stop mengakhiri panah penunjuk"
+        args:
+          stop: stop
+      bet:
+        name: bet
+        aliases: []
+        description: "Bertaruh pada penunggang yang menunggu di start balapan: mengalahkan atau gagal mengalahkan waktu terbaiknya"
+        args:
+          rider: "RIDER"
+          side: "beat|miss"
+          amount: "AMOUNT"
+      race:
+        name: race
+        aliases: []
+        description: "Lintasan balap, rekor, dan waktumu; stop mengakhiri larimu"
+        args:
+          course: "COURSE|stop"
+      course:
+        name: course
+        aliases: []
+        description: "Susun dan ubah lintasan balap"
+        sub:
+          create:
+            name: create
+            aliases: []
+            description: "Lintasan baru yang dimulai di tempatmu berdiri"
+            args:
+              course: COURSE
+          label:
+            name: label
+            description: "Atur nama tampilan lintasan"
+            args:
+              label: "Name"
+          point:
+            name: point
+            aliases: []
+            description: "Tambahkan checkpoint di tempatmu berdiri (yang terakhir adalah finis)"
+            args:
+              course: COURSE
+          undo:
+            name: undo
+            aliases: []
+            description: "Hapus checkpoint terakhir"
+            args:
+              course: COURSE
+          radius:
+            name: radius
+            aliases: []
+            description: "Ukuran checkpoint (1-16 blok)"
+            args:
+              course: COURSE
+              blocks: BLOCKS
+          reset:
+            name: reset
+            aliases: []
+            description: "Hapus semua waktu lintasan"
+            args:
+              course: COURSE
+          delete:
+            name: delete
+            aliases: []
+            description: "Hapus lintasan"
+            args:
+              course: COURSE
+      alerts:
+        name: alerts
+        description: "Aktif/nonaktifkan pengumuman rekor balapan atau undangan taruhan"
+        args:
+          kind: "records|bets"
+      reload:
+        name: reload
+        aliases: []
+        description: "Muat ulang berkas config dan bahasa"
+    values:
+      ride: "menunggang"
+      jump: "lompat"
+      status: "status"
+      stop: "henti"
+
+# Rilis fitur gratis: latihan
+training-stopped: "Latihan dihentikan; progres tersimpan tetap ada."
+training-requirements: "Tunggangi kuda, keledai, bagal, atau unta dewasa milikmu di mode Survival. Peliharaan dan dunia yang dinonaktifkan tidak bisa berlatih."
+training-status: "Latihan: kecepatan {speed}/{max}, lompat {jump}/{max}; menunggang {ride}/{rideGoal} m, lompatan {jumps}/{jumpGoal}; pemulihan {cooldown}dtk."
+training-usage: "Gunakan /paddock train ride|jump|status|stop."
+training-max: "Latihan ini sudah mencapai level latihan maksimum."
+training-unavailable: "Hewan ini tidak bisa melakukan latihan itu, atau data latihannya perlu perhatian administrator."
+training-ride: "Latihan menunggang dimulai: bergeraklah di tanah. Teleportasi, turun, atau 10 menit mengakhiri sesi."
+training-jump: "Latihan lompat dimulai: mendaratlah dari lompatan nyata sepanjang minimal 2 blok dan setinggi 0,6 blok di tanah datar."
+training-level: "Latihan meningkat! Kecepatan {speed}/{max}, lompat {jump}/{max}. Hewan kini butuh waktu pemulihan."
+bet:
+  suspicious-party: "<gold>⚠ Cek taruhan: {player} (kelompok {rider}) menang {amount} karena bertaruh {rider} gagal di {course}."
+  suspicious-abort: "<gold>⚠ Cek taruhan: {player} menang {amount} di \"gagal\" karena {rider} membatalkan lari di {course}."
+  open: "<gold>🏇 Taruhan dibuka: {rider} ada di start {course}. Akankah mengalahkan {target}? <click:run_command:'/paddock bet'><yellow>[Bertaruh sekarang]</yellow></click>"
+  target-finish: "finis"
+  closed-rider: "<gold>🏇 {count} taruhan ikut berlari bersamamu – kolam {pool}. Mulai!"
+  closed: "<gray>🏇 Taruhan untuk {rider} ditutup – kolam {pool}."
+  won: "<green>🏇 {rider} berhasil – kamu menang {amount}! · {course} · taruhan {stake} · dikreditkan {amount}"
+  returned: "<gray>🏇 Taruhan untuk {rider} dikembalikan: {amount}. · {course} · taruhan {stake} · dikreditkan {amount}"
+  lost: "<red>🏇 Taruhanmu untuk {rider} kalah. · {course} · taruhan {stake} · dikreditkan {amount}"
+  refund: "<gray>🏇 Lari {rider} tidak dimulai – {amount}-mu dikembalikan. · {course} · taruhan {stake} · dikreditkan {amount}"
+  disabled: "<gray>Taruhan balapan dimatikan di server ini."
+  no-economy: "<red>Taruhan balapan butuh plugin ekonomi."
+  none-open: "<gray>Tidak ada penunggang yang menunggu di start saat ini."
+  row: "<yellow>{rider}</yellow> <gray>di {course} · kolam {pool} · menang ×{beat} · gagal ×{miss}"
+  usage: "<gray>/paddock bet [PENUNGGANG beat|miss JUMLAH]"
+  placed: "<green>🏇 {amount} untuk {rider} – {side} (odds saat ini ×{odds})."
+  on-you: "<gold>🏇 {player} bertaruh pada larimu – kolam {pool}."
+  side-beat: "mengalahkan waktu terbaik"
+  side-miss: "gagal mengalahkannya"
+  word-beat: "menang"
+  word-miss: "gagal"
+  error-closed: "<red>{rider} tidak menunggu di start balapan, atau lari sudah dimulai."
+  error-self: "<red>Kamu tidak bisa bertaruh pada larimu sendiri."
+  error-twice: "<red>Kamu sudah bertaruh pada lari ini."
+  error-amount: "<red>Taruhan dari {min} sampai {max}."
+  error-full: "<red>Lari ini tidak punya ruang untuk taruhan lagi."
+  error-money: "<red>Uangmu tidak sebanyak itu."
+trade:
+  disabled: "<gray>Perdagangan hewan dimatikan di server ini."
+  not-owner: "<red>Hanya pemilik yang bisa menawarkan hewan ini."
+  buyer-offline: "<red>{player} tidak online."
+  self: "<red>Kamu tidak bisa menjual ke dirimu sendiri."
+  buyer-no-permission: "<red>{player} tidak bisa memiliki hewan di sini."
+  bad-price: "<red>Gunakan harga seperti 250 atau 99.50 (tanpa harga = hadiah)."
+  no-economy: "<red>Harga butuh ekonomi Vault; tawarkan sebagai hadiah saja."
+  free: "gratis"
+  offered: "<green>Kamu menawarkan {name} ke {player} ({price})."
+  incoming: "<gold>🐴 {player} menawarimu {name} ({type}) seharga {price}. Berlaku {seconds} dtk."
+  accept-button: "<green>[Terima]"
+  decline-button: "<red>[Tolak]"
+  none: "<gray>Kamu tidak punya tawaran hewan yang terbuka."
+  gone: "<red>{name} tidak tersedia lagi."
+  too-poor: "<red>Kamu butuh {price}."
+  payment-failed: "<red>Pembayaran tidak berhasil; tidak ada yang berubah."
+  bought: "<green>🐴 {name} kini milikmu (dari {player}, {price})."
+  sold: "<green>🐴 {player} mengambil {name} ({price})."
+  sold-inbox: "{player} membeli hewanmu {name} ({price})."
+  declined: "<gray>Kamu menolak {name}."
+  declined-seller: "<gray>{player} menolak {name}."
+panel:
+  sort-oldest: "Terlama dulu"
+  sort-newest: "Terbaru dulu"
+  sort-name: "Nama"
+  sort-type: "Jenis hewan"
+  details: "Detail"
+  records: "10 teratas"
+  search: "Cari"
+  search-hint: "Nama atau jenis hewan"
+  sort: "Urutkan hewan"
+  summon: "Panggil"
+  track: "Tunjukkan jalan"
+  call: "Panggil ke sini"
+  remove: "Hapus entri"
+  remove-confirm: "Hapus {name} dari buku kawananmu? Hewan tetap di tempatnya."
+  race-info: "Tampilkan lintasan di chat"
+  page: "Halaman {page}/{pages}"
+  entries: "{count} entri"
+  type: "Jenis hewan"
+  stored: "Disimpan"
+  world: "Dunia"
+  place: "Lokasi"
+  seen: "Terakhir terlihat"
+  status: "Status"
+  checkpoints: "Checkpoint"
+  record: "Rekor"
+  best: "Terbaikmu"
+  none: "Tidak ada"
+  types:
+    horse: "Kuda"
+    donkey: "Keledai"
+    mule: "Bagal"
+    llama: "Llama"
+    trader_llama: "Llama Pedagang"
+    camel: "Unta"
+    skeleton_horse: "Kuda Kerangka"
+    zombie_horse: "Kuda Zombi"
+    other: "Hewan"
+feature-off: "<red>Fitur ini dimatikan di server ini."
+switches:
+  region-members: "Anggota plot atau area terlindungmu memakai hewanmu di sana (Core 0.88.2, Estates atau Protect)"
+  claims: "Seluruh plugin: hewan yang diklaim, kandang, balapan, dan lainnya"
+  auto-claim: "Menjinakkan mengklaim hewan secara otomatis"
+  environment: "Hewan yang diklaim aman dari jatuh, api, dan mob"
+  trust: "Pemain tepercaya boleh memakai hewanmu"
+  stable: "Kandang virtual: simpan, panggil, dan daftar"
+  stable-menu: "Menu kandang yang bisa dicari"
+  rest: "Hewan pulih saat berada di kandang"
+  mount-on-summon: "Langsung tunggangi hewan yang dipanggil"
+  info: "Info dan perbandingan hewan"
+  death-notices: "Pemilik tahu kapan dan di mana hewan mati"
+  call: "Panggil hewan yang terakhir kamu tunggangi"
+  call-horn: "Meniup tanduk kambing memanggil hewan yang terakhir kamu tunggangi"
+  call-across-worlds: "Panggil juga hewan dari dunia lain"
+  rename: "Ganti nama hewan tanpa label nama"
+  breeding: "Catatan pembiakan dengan induk jantan, betina, dan generasi"
+  claim-foals: "Anak kuda dari hewanmu adalah milikmu"
+  pets: "Lindungi hewan Vystorm Pets untuk pemiliknya"
+  herd: "Buku kawanan dengan tempat terakhir terlihat tiap hewan"
+  races: "Balap kuda dengan lintasan dan rekor"
+  courses: "Bangun dan ubah lintasan balap"
+  record-announcements: "Umumkan rekor lintasan baru ke semua orang"
+  checkpoints: "Tampilkan checkpoint berikutnya dengan partikel"
+  betting: "Taruhan balapan"
+  bet-log: "Catat taruhan yang selesai dan tandai yang mencurigakan"
+  training: "Latihan hewan untuk kecepatan dan lompatan"
+  trade: "Jual atau berikan hewan ke pemain lain"
+  rankings: "Peringkat paddock:race-records dan paddock:courses-finished untuk papan dan placeholder (butuh Vystorm Core 0.67.0)"
+  tutorial: "Tutorial di menu utama"
+placeholder:
+  stable_slots: "Slot kandang pemain"
+  stable_stored: "Hewan di kandang pemain"
+  mount_speed_level: "Level latihan kecepatan hewan yang ditunggangi"
+  mount_jump_level: "Level latihan lompat hewan yang ditunggangi"
+  mount_owner: "Pemilik hewan yang ditunggangi"
+  race_best: "Waktu terbaik pemain di sebuah lintasan"
+  race_rank: "Peringkat pemain di sebuah lintasan, 0 tanpa waktu"
+  race_record: "Waktu rekor sebuah lintasan"
+  race_courses: "Lintasan yang siap dibalap"
+switch-names:
+  region-members: "Anggota area"
+  claims: "Hewan yang diklaim"
+  auto-claim: "Klaim saat menjinakkan"
+  environment: "Perlindungan dari lingkungan"
+  trust: "Kepercayaan"
+  stable: "Kandang virtual"
+  stable-menu: "Peramban kandang"
+  rest: "Istirahat di kandang"
+  mount-on-summon: "Tunggangi saat dipanggil"
+  info: "Info dan bandingkan"
+  death-notices: "Pemberitahuan kematian"
+  call: "Panggil"
+  call-horn: "Panggilan tanduk"
+  call-across-worlds: "Panggil lintas dunia"
+  rename: "Ganti nama"
+  breeding: "Catatan pembiakan"
+  claim-foals: "Anak kuda diklaim"
+  pets: "Kerja sama Vystorm Pets"
+  herd: "Buku kawanan"
+  races: "Balap kuda"
+  courses: "Pembuatan lintasan"
+  record-announcements: "Pengumuman rekor"
+  checkpoints: "Partikel checkpoint"
+  betting: "Taruhan balapan"
+  bet-log: "Log taruhan"
+  training: "Latihan hewan"
+  trade: "Perdagangan hewan"
+  rankings: "Peringkat"
+  tutorial: "Tutorial"
+feature-needs: "<red>Ini membutuhkan “{name}” ({switch}), yang dimatikan di server ini."
+config-broken: "<red>{file} tidak dimuat ulang: kesalahan YAML di {problem}. Berkas dibiarkan tidak berubah; pengaturan terakhir yang berfungsi tetap dipakai."
+rankings:
+  race-records:
+    label: "Rekor lintasan"
+    description: "Lintasan balap yang rekornya dipegang seorang penunggang"
+  courses-finished:
+    label: "Lintasan diselesaikan"
+    description: "Lintasan balap yang telah diselesaikan penunggang minimal sekali"
+riders-button: "Penunggang tepercaya"
+riders-button-hint: "Siapa lagi yang boleh menunggangi hewan ini"
+riders-title: "Penunggang tepercaya: {name}"
+riders-section: "Penunggang tepercaya ({count})"
+riders-not-loaded: "<gray>Hewan ini sedang tidak dimuat. Dekati, lalu buka penunggang tepercaya lagi."
+riders-add: "Percayai pemain"
+riders-add-hint: "Pemain lalu boleh menunggangi {name}"
+riders-none: "Belum ada orang lain yang boleh menunggangi {name}."
+riders-remove-hint: "Klik untuk mencabut kepercayaan"
+riders-remove-title: "Cabut kepercayaan?"
+riders-remove-text: "{player} tidak lagi boleh menunggangi {name}."
+riders-pick-title: "Percayai pemain"
+riders-pick-subtitle: "Siapa yang boleh menunggangi hewan ini?"
+riders-prompt-title: "Percayai pemain"
+riders-prompt: "Nama pemain yang boleh menunggangi hewan ini:"
+riders-prompt-failed: "<gray>Lihat hewanmu dan ketik /paddock trust PEMAIN."
+riders-chest-title: "Penunggang tepercaya: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>Boleh menunggangi {name}"
+  - "<red>Klik kanan dua kali: cabut kepercayaan"
+riders-armed-lore:
+  - "<red>Klik kanan lagi: {player} tidak lagi boleh menunggangi"
+  - "<gray>Klik lain mempertahankan kepercayaan"
+riders-back-item: "<yellow>Kembali ke buku kawanan"
+riders-add-item: "<green>Percayai pemain"
+riders-add-lore:
+  - "<gray>Pemain lalu boleh menunggangi {name}"
+  - "<yellow>Klik untuk memilih"
+riders-close-item: "<red>Tutup"
+
+area-flag:
+  animal-protection: "Perlindungan hewan"
+  animal-protection-desc: "Tolak agar pemain lain tidak bisa menunggangi, melukai, mengikat tali, atau berinteraksi dengan hewan yang diklaim di sini."
+  environment-protection: "Perlindungan lingkungan"
+  environment-protection-desc: "Tolak agar hewan yang diklaim menerima kerusakan lingkungan di sini."
+  auto-claim: "Klaim saat menjinakkan"
+  auto-claim-desc: "Tolak agar menjinakkan tidak otomatis mengklaim hewan di sini."
+  claim-foals: "Klaim anak kuda"
+  claim-foals-desc: "Tolak agar anak kuda yang baru lahir tidak otomatis diklaim di sini."
+  stable-store: "Penyimpanan kandang"
+  stable-store-desc: "Tolak agar pemain tidak bisa menyimpan hewan di sini."
+  stable-summon: "Pemanggilan kandang"
+  stable-summon-desc: "Tolak agar pemain tidak bisa memanggil hewan dari kandang di sini."
+  call-animal: "Panggilan hewan"
+  call-animal-desc: "Tolak agar pemain tidak bisa memanggil hewan ke dekat mereka di sini."
+  horse-races: "Balap kuda"
+  horse-races-desc: "Tolak agar penunggang tidak bisa memulai atau melanjutkan uji waktu di sini."
+  horse-training: "Latihan kuda"
+  horse-training-desc: "Tolak agar penunggang tidak mendapat progres latihan di sini."
+  race-betting: "Taruhan balapan"
+  race-betting-desc: "Tolak agar pemain tidak bisa memasang taruhan balapan di sini."
+
+offer-stale: "Tawaran ini sudah kedaluwarsa atau diganti."
+release-check: "Lepaskan {name} dan hapus penunggang tepercaya serta entri buku kawanannya?"
+selection-changed: "Pilihan berubah. Buka lagi."
+confirm-title: "Konfirmasi"
+course-check: "Jalankan “{action}” pada lintasan {course}? Ini menghapus {count} rekor."
+vmenu-stable-desc: "Simpan dan panggil hewanmu."
+store-target: "Simpan hewan"
+store-target-hint: "Tunggangi atau lihat hewan dulu"
+store-animal: "Simpan {name}"
+hub-menu: "Pusat"
+bet-menu: "Bertaruh pada penunggang"
+stake-menu: "Pilih taruhan"
+bet-check: "Pasang {amount} pada {rider} ({side})?"
+
+mount-occupied: "<red>Hewan ini membawa penumpang."
+no-landing: "<red>Tidak ada ruang kosong yang didukung di dekat sini."
+payment-pending: "Pembayaran tertunda. Referensi {id}."
+bet-review: "Tinjau taruhan balapan · {course} · {rider} · taruhan → pembayaran (laba bersih): {details}"
+race-join: "Ikut {course} sambil menunggang di start"
+race-boundary: "Balapan {course} berakhir di batas balap."
+alerts-setting: "Pesan: {state}"
+trade-location: "Lintasan di {place}, {world}"
+mount-stats: "%.0f/%.0f ❤, %.1f blok/dtk, lompat %.1f"
+herd-archived: "Buku kawanan penuh. Lokasi terakhir diarsipkan untuk {name} ({id})."
+stable-unavailable: "Entri kandang tidak tersedia · {id}"
+revoke-herd: "Cabut akses ke seluruh kawananmu untuk {player}?"
+race-overlap: "Start tumpang tindih dengan {course}. Penunggang bisa memilih salah satu lintasan."
+remove-time: "Hapus waktu {time} milik {player} di {course}?"
+radius-preview: "{course}: ubah radius {old} → {new} dan arsipkan {count} rekor?"
+record-pending: "{course} · {time} menunggu penyimpanan."
+training-timeout: "Waktu latihan habis."
+training-boundary: "Latihan berakhir di batas area."
+training-teleport: "Teleportasi mengakhiri latihan."
+training-ready: "Pemulihan selesai. Latihan dihitung lagi."
+offline-capacity: "Pemilik offline. Gunakan /paddock store override untuk mencatat pengesampingan kapasitas."
+pool-refundable: "Kolam sepihak: taruhan akan dikembalikan."
+boundary-refund: "{rider} melewati batas balap; taruhan dikembalikan: {amount}. · {course} · taruhan {stake} · dikreditkan {amount}"
+race-already-running: "Selesaikan atau hentikan balapan saat ini dulu."
+trade-refunded: "Pengembalian dagang dikreditkan: {amount}. · {course} · taruhan {stake} · dikreditkan {amount}"
+ride-rights: "hanya menunggang"
+legacy-rights: "menunggang, menangani, mengakses inventaris, dan melukai"
+trade-permission: "{player} tidak punya izin perdagangan hewan."
+call-unloaded: "Tunggangan terakhirmu ({id}) tidak tersedia. Periksa kandang atau buku kawananmu untuk lokasi terakhirnya."
+course-label: "Nama · {course} → {label}"
+call-disabled-worlds: "Dunia tanpa panggilan"
+call-disabled-worlds-desc: "Dunia di mana tunggangan tidak bisa dipanggil dengan siulan."
+training-disabled-worlds: "Dunia tanpa latihan"
+training-disabled-worlds-desc: "Dunia di mana latihan menunggang dan melompat dinonaktifkan."
+alerts-usage: "Aktif/nonaktifkan pengumuman rekor balapan atau undangan taruhan · /paddock alerts records|bets"
+call-unknown: "Tunggangi salah satu tunggangan yang kamu klaim sebelum memakai peluit."
+training-jump-height: "Lompat setinggi minimal 0,6 blok."
+training-jump-distance: "Tempuh minimal 2 blok sebelum mendarat."
+training-jump-landing: "Mendarat dalam 1 blok dari ketinggian lepas landas."
+
+# Menu untuk aksi sehari-hari (1.24.0): satu hewan, tawaran dagang, buku kawanan, balapan, penunggang
+animal-manage: "Kelola {name}"
+animal-manage-hint: "Info, nama, penunggang, penjualan, dan pelepasan"
+animal-none: "Tidak ada hewan yang terlihat"
+animal-none-hint: "Lihat hewan atau tunggangi, lalu buka menu ini"
+animal-too-far: "<red>Hewan terlalu jauh. Dekati dan buka menu lagi."
+animal-actions: "Aksi"
+animal-owner: "Pemilik"
+animal-free: "tidak ada"
+animal-riders: "Penunggang"
+animal-stats: "Statistik"
+animal-breeding: "Pembiakan"
+animal-claim: "Klaim hewan ini"
+animal-claim-hint: "Lalu hanya kamu dan pemain tepercaya yang bisa memakainya"
+animal-rename: "Ganti nama"
+animal-rename-hint: "Hingga 32 karakter"
+animal-offer: "Jual atau berikan"
+animal-offer-hint: "Pilih pemain online; mereka harus menerima"
+animal-price: "Harga {name} untuk {player}"
+animal-price-hint: "0 menjadikannya hadiah"
+animal-compare: "Bandingkan kuda"
+animal-compare-hint: "Tunggangi satu kuda dan lihat yang lain"
+animal-compare-how: "Untuk membandingkan dua kuda, tunggangi satu, lihat yang lain, lalu buka /paddock."
+animal-release: "Lepaskan"
+animal-release-hint: "Hewan lalu tidak dimiliki siapa pun"
+offer-from: "{player} menawarimu {name} ({price})"
+offer-buy-check: "Beli {name} seharga {price}?"
+offer-accept: "Terima"
+offer-decline: "Tolak"
+whistle: "Panggil tunggangan terakhirku"
+track-stop: "Berhenti menunjukkan jalan"
+race-start: "Ikut {course}"
+race-start-choose: "Pilih balapan"
+race-start-how: "Masuk ke lingkaran start untuk ikut serta."
+race-stop: "Hentikan balapan"
+alerts-records-state: "Pesan rekor: {state}"
+alerts-bets-state: "Undangan taruhan: {state}"
+riders-everywhere-section: "Semua hewanmu"
+riders-everywhere: "Hapus pemain di mana saja"
+riders-everywhere-hint: "Mencabut kepercayaan pada semua hewanmu"
+herd-untrusted: "<gray>{player} tidak lagi boleh menunggangi hewanmu mana pun."
+state-on: "aktif"
+state-off: "nonaktif"
+command-help-hint: "/paddock help"

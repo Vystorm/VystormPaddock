@@ -1,0 +1,639 @@
+usage-trust: "<gray>/paddock trust|untrust OYUNCU, hayvanına bakarken veya üzerindeyken."
+denied: "<red>Bunun için iznin yok."
+player-only: "<red>Bunu oyun içinde çalıştır."
+reloaded: "<green>Vystorm Paddock yeniden yüklendi."
+no-target: "<red>Bir hayvana bak veya üzerine bin."
+not-claimed: "<red>Bu hayvanın sahibi yok. Evcilleştir, sonra /paddock içinde sahiplen."
+not-yours: "<red>Bu hayvan <yellow>{owner}</yellow> kişisine ait."
+already-yours: "<gray>Bu hayvan zaten senin."
+tame-first: "<red>Önce bu hayvanı kendin evcilleştir."
+claimed: "<green>🐎 <yellow>{name}</yellow> artık senin. Yalnızca sen ve güvendiğin oyuncular binebilir."
+released: "<gray>{name} artık sahiplenilmiş değil."
+trusted: "<green>{player} artık {name} üzerine binebilir."
+untrusted: "<gray>{player} artık {name} üzerine binemez."
+unknown-player: "<red>Bilinmeyen oyuncu: {player} <gray>Yazımı kontrol et – oyuncu bu sunucuya daha önce katılmış olmalı."
+info: "<gold>{name}</gold> <gray>– sahibi <yellow>{owner}</yellow>, güvenilenler: <white>{trusted}</white>, <white>{stats}"
+stored: "<green>{name} ahırında ({count}/{max}). /paddock içinde geri al."
+stable-full: "<red>Ahırın dolu ({max} yer)."
+list-header: "<gold>Ahırın ({count}/{max}):"
+list-entry: "<gray>{number}. <yellow>{name}</yellow> <dark_gray>({type})"
+list-empty: "<gray>Boş. Sahip olduğun bir hayvana bak ve /paddock içinde ahıra bırak."
+not-in-stable: "<red>Ahırında böyle bir hayvan yok – /paddock'a bak."
+summoned: "<green>🐎 {name} burada."
+summoned-healed: "<green>🐎 {name} burada, ahırda dinlendi <gray>(+{hearts} ❤)"
+cooldown: "<red>Tekrar çağırmadan önce {seconds} sn bekle."
+world-disabled: "<red>Bu dünyada çağırmaya izin yok."
+died-at: "<red>☠ Hayvanın {name}, {place} ({world}) konumunda öldü."
+died-killed: "<red>☠ Hayvanın {name}, {place} ({world}) konumunda {player} tarafından öldürüldü."
+failed: "<red>Bu işe yaramadı; ayrıntılar sunucu günlüğünde."
+pet-managed: "<gray>Bu hayvan bir Vystorm evcil hayvanı – /pet ile yönet. Paddock onu yalnızca korur."
+list-hover: "<gray>{name} hayvanını çağırmak için tıkla"
+info-breeding: "<gray>Yetiştirme puanı <gold>{rating}/100</gold>, baba <white>{sire}</white>, anne <white>{dam}</white>, nesil {generation}"
+foal: "<green>🐴 {sire} ve {dam} çiftinin bir tayı doğdu ve sana ait (yetiştirme puanı {rating}/100)."
+usage-rename: "<gray>/paddock rename İSİM, hayvanına bakarken veya üzerindeyken."
+renamed: "<green>Hayvanının adı artık <yellow>{name}</yellow>."
+call-not-found: "<red>En son bindiğin hayvan yakında değil (yüklenmemiş, ahırda veya yok)."
+call-other-world: "<red>Hayvanın başka bir dünyada."
+called: "<green>📯 {name} koşarak geliyor."
+menu-title: "Ahır ({count}/{max})"
+menu-name: "<gold>{name}"
+menu-lore:
+  - "<gray>{type}"
+  - "<gray>Bırakıldı {date}"
+  - "<yellow>Çağırmak için tıkla"
+herd-title: "Sürü defteri ({count})"
+herd-lore:
+  - "<gray>{type}"
+  - "<gray>{world}: {place}"
+  - "<gray>{where}"
+  - "<gray>Son görülme {date}, {status}"
+  - "<yellow>Sol tık: bana yolu göster"
+  - "<yellow>Sağ tık: buraya çağır"
+  - "<red>Shift + sağ tık: kaydı sil"
+  - "<yellow>Shift + sol tık: güvenilen biniciler"
+herd-away: "{distance} uzakta"
+herd-elsewhere: "başka bir dünyada"
+herd-loaded: "şu an yakında"
+herd-unloaded: "chunk yüklenmemiş"
+herd-stable: "<gold>Ahırın"
+herd-stable-lore:
+  - "<gray>Ahırdaki hayvanların"
+  - "<yellow>Açmak için tıkla"
+herd-empty: "<gray>Sürü defterin boş. Sahiplendiğin hayvanlar, onlara bindiğinde veya bölgeleri yüklendiğinde burada görünür."
+herd-disabled: "<red>Sürü defteri bu sunucuda kapalı."
+herd-removed: "<gray>{name} sürü defterinden çıkarıldı."
+herd-not-loaded: "<gray>{name} çağırmak için çok uzakta – bunun yerine oku takip et."
+herd-other-world: "<red>{name} en son {world} dünyasında görüldü."
+herd-tracking: "<green>🧭 {name} hayvanına gitmek için eylem çubuğundaki oku takip et. Sürü defterinden durdurabilirsin."
+herd-track: "<gold>{arrow}</gold> <yellow>{name}</yellow> <gray>{distance}"
+herd-found: "<green>🐎 {name} hemen burada."
+herd-arrived: "<gray>{name} en son burada görüldü."
+herd-track-end: "<gray>Yol bulucu durdu."
+herd-track-stopped: "<gray>Yol bulucu durdu."
+herd-not-tracking: "<gray>Hiçbir hayvanı takip etmiyorsun."
+vmenu-herd: "Sürü defteri"
+vmenu-herd-desc: "Atlarının nerede olduğu ve oraya giden yol"
+vmenu-races: "At yarışları"
+vmenu-races-desc: "Yarış pistleri, rekorlar ve en iyi sürelerin"
+race-title: "Yarış pistleri"
+race-lore:
+  - "<gray>{world}: {place} konumunda başlangıç"
+  - "<gray>{checkpoints} kontrol noktası"
+  - "<gold>Rekor: {record}"
+  - "<gray>En iyin: {best}"
+  - "<yellow>İlk 10 için tıkla"
+race-disabled: "<red>Yarışlar bu sunucuda kapalı."
+race-none: "<gray>Henüz yarış pisti yok."
+race-unknown: "<red>{course} adında bir yarış pisti yok."
+race-not-running: "<gray>Bir yarışta değilsin."
+race-info: "<gold>🏁 {course}</gold> <gray>– <white>{place}</white> ({world}) konumunda başlangıç, {checkpoints} kontrol noktası. Saati başlatmak için başlangıç çemberinden çık."
+race-top-entry: "<gray>{rank}. <yellow>{player}</yellow> <white>{time}"
+race-top-empty: "<gray>Henüz süre yok – ilk sen ol!"
+race-your-rank: "<gray>Sen: {rank}. sıra, {time}"
+race-ready: "<yellow>🏁 {course}: saati başlatmak için başlangıç çemberinden çık"
+race-go: "<green>🏁 Başla! {course} – bitişe {total} kapı var."
+race-progress: "<gold>⏱ {time}</gold> <gray>kapı {checkpoint}/{total} · {arrow} {distance}"
+race-cancelled: "<red>{course} üzerindeki yarış iptal edildi."
+race-timeout: "<red>{course} üzerindeki yarış iptal edildi: süre doldu."
+race-finish: "<green>🏁 {course} <white>{time}</white> sürede bitti. En iyin {best} olarak kalıyor ({rank}. sıra)."
+race-finish-best: "<green>🏁 {course} <white>{time}</white> sürede bitti – kişisel rekor! {rank}. sıra."
+race-record: "<gold>🏆 {player}, {course} üzerinde yeni rekor kırdı: {time}"
+usage-course: "<gray>/paddock course create|point|undo|reset|delete PİST, /paddock course radius PİST BLOK"
+course-bad-name: "<red>Pist adları: harfler, rakamlar, - ve _, en fazla 24 karakter."
+course-exists: "<red>{course} adında bir pist zaten var."
+course-created: "<green>{course} pisti oluşturuldu; başlangıç durduğun yer (yarıçap {radius}). /paddock course point {course} ile kontrol noktaları ekle – son nokta bitiştir."
+course-other-world: "<red>Bu pist {world} dünyasında."
+course-point: "<green>{course} pistine {number}. nokta eklendi. Son nokta bitiştir."
+course-no-point: "<red>Yalnızca başlangıç kaldı."
+course-undone: "<gray>{course} pistinin son noktası kaldırıldı (başlangıçtan sonra {count} kaldı)."
+course-radius: "<green>{course} pistinin yarıçapı artık {radius} blok."
+course-reset: "<gray>{course} üzerindeki tüm süreler silindi."
+course-deleted: "<gray>{course} pisti silindi."
+
+# Vystorm Core üzerinden /paddock: oyuncu başına açıklama, yardım ve sekme tamamlama. commands.paddock altındaki "aliases"
+# ek kök komutlardır (sunucu genelinde, yönetici dilleri seçer: Core config commands.localized-aliases); "name"
+# ve alt komutun "aliases" değerleri her dilde kabul edilir, İngilizce her zaman çalışır.
+compare-ride: "<red>Başka bir atla karşılaştırmak için bir ata bin."
+compare-target: "<red>Binerken erişim mesafesindeki başka bir ata bak."
+compare-header: "<gold>{ridden} (binilen) → {target} (bakılan). Farklar: hedef eksi binilen; hız ve zıplama tahmindir."
+compare-speed: "<gray>Hız (blok/sn): <white>{ridden} → {target}</white> ({delta})"
+compare-jump: "<gray>Zıplama (blok): <white>{ridden} → {target}</white> ({delta})"
+compare-health: "<gray>Azami can (❤): <white>{ridden} → {target}</white> ({delta})"
+compare-foal-header: "<gold>Bu ikisinin tayı şunları alabilir:"
+compare-foal-speed: "<gray>Hız (blok/sn): <white>{low} – {high}</white>, hızlı ebeveyni geçme: <white>{chance}%"
+compare-foal-jump: "<gray>Zıplama (blok): <white>{low} – {high}</white>, daha iyi zıplayanı geçme: <white>{chance}%"
+compare-foal-health: "<gray>Azami can (❤): <white>{low} – {high}</white>, daha sağlıklı ebeveyni geçme: <white>{chance}%"
+compare-kin-parent: "<yellow>Bu ikisi ebeveyn ve tay."
+compare-kin-full-siblings: "<yellow>Bu ikisi öz kardeş."
+compare-kin-half-siblings: "<yellow>Bu ikisi üvey kardeş."
+
+menu-page-title: "Ahır {page}/{pages}"
+menu-previous: "<yellow>Önceki sayfa"
+menu-next: "<yellow>Sonraki sayfa"
+menu-summary: "<gold>Ahır {count}/{max} — {matches} eşleşme"
+menu-clear: "<yellow>Aramayı temizle: {search}"
+menu-no-matches: "<gray>Eşleşen hayvan yok"
+menu-sort-oldest: "<yellow>Sıralama: en eski önce"
+menu-sort-newest: "<yellow>Sıralama: en yeni önce"
+menu-sort-name: "<yellow>Sıralama: ad"
+menu-sort-type: "<yellow>Sıralama: hayvan türü"
+
+commands:
+  paddock:
+    description: "Atlarını sahiplen, koru, ahıra bırak ve çağır; sürü defteri ve at yarışları"
+    aliases: []
+    sub:
+      train:
+        name: "train"
+        aliases: []
+        description: "Sınırlı binme ve zıplama egzersizleriyle kendi bineğini eğit"
+        args:
+          exercise: "EXERCISE"
+      claim:
+        name: claim
+        aliases: []
+        description: "Baktığın veya bindiğin evcilleştirilmiş hayvanı sahiplen"
+      release:
+        name: release
+        aliases: []
+        description: "Hayvan üzerindeki sahiplikten vazgeç"
+      offer:
+        name: offer
+        aliases: []
+        description: "Baktığın hayvanı bir oyuncuya teklif et"
+        args:
+          player: PLAYER
+          price: PRICE
+      accept:
+        name: accept
+        aliases: []
+        description: "Aldığın hayvan teklifini kabul et"
+        args:
+          offer: "OFFER ID"
+      decline:
+        name: decline
+        aliases: []
+        description: "Aldığın hayvan teklifini reddet"
+        args:
+          offer: "OFFER ID"
+      trust:
+        name: trust
+        aliases: []
+        description: "Bir oyuncunun hayvanına binmesine ve onu kullanmasına izin ver"
+        args:
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Bir oyuncunun hayvanına erişimini geri al"
+        args:
+          player: PLAYER
+      compare:
+        name: compare
+        aliases: []
+        description: "Bindiğin atı baktığın atla karşılaştır"
+      info:
+        name: info
+        aliases: []
+        description: "Hayvanın sahibi, güvenilen oyuncular, istatistikleri ve yetiştirmesi"
+      rename:
+        name: rename
+        aliases: []
+        description: "Hayvanına bir ad ver"
+        args:
+          name: NAME
+      store:
+        name: store
+        aliases: []
+        description: "Hayvanı ahırına koy"
+      list:
+        name: list
+        aliases: []
+        description: "Ahırındaki hayvanları listele"
+      stable:
+        name: stable
+        aliases: []
+        description: "Ahırını aç; isteğe bağlı olarak ad veya İngilizce hayvan türüyle ara"
+        args:
+          search: "SEARCH"
+      summon:
+        name: summon
+        aliases: []
+        description: "Bir hayvanı ahırdan çıkar"
+        args:
+          animal: "NUMBER|NAME|--id ID"
+      call:
+        name: call
+        aliases: []
+        description: "En son bindiğin hayvan için ıslık çal"
+      herd:
+        name: herd
+        aliases: []
+        description: "Dünyadaki hayvanlarının sürü defteri; stop rehber oku sonlandırır"
+        args:
+          stop: stop
+      bet:
+        name: bet
+        aliases: []
+        description: "Yarış başlangıcında bekleyen bir binici üzerine bahis: en iyi süresini geçer veya kaçırır"
+        args:
+          rider: "RIDER"
+          side: "beat|miss"
+          amount: "AMOUNT"
+      race:
+        name: race
+        aliases: []
+        description: "Yarış pistleri, rekorlar ve sürelerin; stop koşunu sonlandırır"
+        args:
+          course: "COURSE|stop"
+      course:
+        name: course
+        aliases: []
+        description: "Yarış pistlerini düzenle ve değiştir"
+        sub:
+          create:
+            name: create
+            aliases: []
+            description: "Durduğun yerden başlayan yeni pist"
+            args:
+              course: COURSE
+          label:
+            name: label
+            description: "Bir pist için görünen ad belirle"
+            args:
+              label: "Name"
+          point:
+            name: point
+            aliases: []
+            description: "Durduğun yere kontrol noktası ekle (sonuncusu bitiş)"
+            args:
+              course: COURSE
+          undo:
+            name: undo
+            aliases: []
+            description: "Son kontrol noktasını kaldır"
+            args:
+              course: COURSE
+          radius:
+            name: radius
+            aliases: []
+            description: "Kontrol noktalarının boyutu (1-16 blok)"
+            args:
+              course: COURSE
+              blocks: BLOCKS
+          reset:
+            name: reset
+            aliases: []
+            description: "Pistin tüm sürelerini sil"
+            args:
+              course: COURSE
+          delete:
+            name: delete
+            aliases: []
+            description: "Pisti sil"
+            args:
+              course: COURSE
+      alerts:
+        name: alerts
+        description: "Yarış rekoru duyurularını veya bahis davetlerini aç/kapat"
+        args:
+          kind: "records|bets"
+      reload:
+        name: reload
+        aliases: []
+        description: "Yapılandırma ve dil dosyalarını yeniden yükle"
+    values:
+      ride: "bin"
+      jump: "zıpla"
+      status: "durum"
+      stop: "dur"
+
+# Ücretsiz özellik sürümü: eğitim
+training-stopped: "Eğitim durduruldu; kaydedilen ilerleme kalıyor."
+training-requirements: "Hayatta kalma modunda kendi yetişkin atına, eşeğine, katırına veya devene bin. Evcil hayvanlar ve devre dışı dünyalar eğitilemez."
+training-status: "Eğitim: hız {speed}/{max}, zıplama {jump}/{max}; binme {ride}/{rideGoal} m, zıplama {jumps}/{jumpGoal}; dinlenme {cooldown}sn."
+training-usage: "/paddock train ride|jump|status|stop kullan."
+training-max: "Bu egzersiz azami eğitim seviyesine ulaştı."
+training-unavailable: "Bu hayvan o egzersizi yapamıyor veya eğitim verisi yönetici ilgisi gerektiriyor."
+training-ride: "Binme egzersizi başladı: zeminde ilerle. Işınlanma, inme veya 10 dakika oturumu bitirir."
+training-jump: "Zıplama egzersizi başladı: düz zeminde en az 2 blok uzunluğunda ve 0,6 blok yüksekliğinde gerçek zıplamalarla in."
+training-level: "Eğitim gelişti! Hız {speed}/{max}, zıplama {jump}/{max}. Hayvanın şimdi dinlenme süresine ihtiyacı var."
+bet:
+  suspicious-party: "<gold>⚠ Bahis kontrolü: {player} ({rider} grubundan), {rider} oyuncusunun {course} üzerinde kaçıracağına bahis oynayarak {amount} kazandı."
+  suspicious-abort: "<gold>⚠ Bahis kontrolü: {player}, {rider} {course} üzerindeki koşuyu iptal ettiği için \"kaçır\" üzerinden {amount} kazandı."
+  open: "<gold>🏇 Bahisler açık: {rider}, {course} başlangıcında. {target} süresini geçecek mi? <click:run_command:'/paddock bet'><yellow>[Şimdi bahis yap]</yellow></click>"
+  target-finish: "bitiş"
+  closed-rider: "<gold>🏇 {count} bahis seninle koşuyor – havuz {pool}. Başla!"
+  closed: "<gray>🏇 {rider} üzerindeki bahisler kapandı – havuz {pool}."
+  won: "<green>🏇 {rider} başardı – {amount} kazandın! · {course} · bahis {stake} · yatırılan {amount}"
+  returned: "<gray>🏇 {rider} üzerindeki bahis iade edildi: {amount}. · {course} · bahis {stake} · yatırılan {amount}"
+  lost: "<red>🏇 {rider} üzerindeki bahsin kaybedildi. · {course} · bahis {stake} · yatırılan {amount}"
+  refund: "<gray>🏇 {rider} koşusu başlamadı – {amount} geri döndü. · {course} · bahis {stake} · yatırılan {amount}"
+  disabled: "<gray>Yarış bahisleri bu sunucuda kapalı."
+  no-economy: "<red>Yarış bahisleri için bir ekonomi eklentisi gerekir."
+  none-open: "<gray>Şu anda başlangıçta bekleyen binici yok."
+  row: "<yellow>{rider}</yellow> <gray>{course} · havuz {pool} · geçer ×{beat} · kaçırır ×{miss}"
+  usage: "<gray>/paddock bet [BİNİCİ beat|miss MİKTAR]"
+  placed: "<green>🏇 {rider} üzerine {amount} – {side} (güncel oran ×{odds})."
+  on-you: "<gold>🏇 {player} senin koşuna bahis yaptı – havuz {pool}."
+  side-beat: "en iyi süreyi geçer"
+  side-miss: "geçemez"
+  word-beat: "geç"
+  word-miss: "kaçır"
+  error-closed: "<red>{rider} yarış başlangıcında beklemiyor veya koşu başladı."
+  error-self: "<red>Kendi koşuna bahis yapamazsın."
+  error-twice: "<red>Bu koşuya zaten bahis yaptın."
+  error-amount: "<red>Bahisler {min} ile {max} arasında."
+  error-full: "<red>Bu koşuda daha fazla bahis için yer yok."
+  error-money: "<red>O kadar paran yok."
+trade:
+  disabled: "<gray>Hayvan ticareti bu sunucuda kapalı."
+  not-owner: "<red>Bu hayvanı yalnızca sahibi teklif edebilir."
+  buyer-offline: "<red>{player} çevrimiçi değil."
+  self: "<red>Kendine satış yapamazsın."
+  buyer-no-permission: "<red>{player} burada hayvana sahip olamaz."
+  bad-price: "<red>250 veya 99.50 gibi bir fiyat kullan (fiyat yok = hediye)."
+  no-economy: "<red>Fiyatlar bir Vault ekonomisi gerektirir; bunun yerine hediye olarak teklif et."
+  free: "ücretsiz"
+  offered: "<green>{name} hayvanını {player} kişisine teklif ettin ({price})."
+  incoming: "<gold>🐴 {player} sana {name} ({type}) hayvanını {price} karşılığında teklif ediyor. {seconds} sn geçerli."
+  accept-button: "<green>[Kabul et]"
+  decline-button: "<red>[Reddet]"
+  none: "<gray>Açık bir hayvan teklifin yok."
+  gone: "<red>{name} artık mevcut değil."
+  too-poor: "<red>{price} gerekiyor."
+  payment-failed: "<red>Ödeme gerçekleşmedi; hiçbir şey değişmedi."
+  bought: "<green>🐴 {name} artık senin ({player} kişisinden, {price})."
+  sold: "<green>🐴 {player}, {name} hayvanını aldı ({price})."
+  sold-inbox: "{player}, {name} hayvanını satın aldı ({price})."
+  declined: "<gray>{name} teklifini reddettin."
+  declined-seller: "<gray>{player}, {name} teklifini reddetti."
+panel:
+  sort-oldest: "En eski önce"
+  sort-newest: "En yeni önce"
+  sort-name: "Ad"
+  sort-type: "Hayvan türü"
+  details: "Ayrıntılar"
+  records: "İlk 10"
+  search: "Ara"
+  search-hint: "Ad veya hayvan türü"
+  sort: "Hayvanları sırala"
+  summon: "Çağır"
+  track: "Yolu göster"
+  call: "Buraya çağır"
+  remove: "Kaydı sil"
+  remove-confirm: "{name} sürü defterinden silinsin mi? Hayvan olduğu yerde kalır."
+  race-info: "Pisti sohbette göster"
+  page: "Sayfa {page}/{pages}"
+  entries: "{count} kayıt"
+  type: "Hayvan türü"
+  stored: "Bırakıldı"
+  world: "Dünya"
+  place: "Konum"
+  seen: "Son görülme"
+  status: "Durum"
+  checkpoints: "Kontrol noktaları"
+  record: "Rekor"
+  best: "En iyin"
+  none: "Yok"
+  types:
+    horse: "At"
+    donkey: "Eşek"
+    mule: "Katır"
+    llama: "Lama"
+    trader_llama: "Tüccar Laması"
+    camel: "Deve"
+    skeleton_horse: "İskelet At"
+    zombie_horse: "Zombi At"
+    other: "Hayvan"
+feature-off: "<red>Bu özellik bu sunucuda kapalı."
+switches:
+  region-members: "Arsanın veya korumalı bölgenin üyeleri orada hayvanlarını kullanır (Core 0.88.2, Estates veya Protect)"
+  claims: "Tüm eklenti: sahiplenilen hayvanlar, ahır, yarışlar ve daha fazlası"
+  auto-claim: "Evcilleştirme hayvanı otomatik sahiplenir"
+  environment: "Sahiplenilen hayvanlar düşmeden, ateşten ve yaratıklardan güvende"
+  trust: "Güvenilen oyuncular hayvanlarını kullanabilir"
+  stable: "Sanal ahır: bırak, çağır ve listele"
+  stable-menu: "Aranabilir ahır menüsü"
+  rest: "Hayvanlar ahırdayken iyileşir"
+  mount-on-summon: "Çağrılan hayvana hemen bin"
+  info: "Hayvan bilgisi ve karşılaştırma"
+  death-notices: "Sahipler bir hayvanın ne zaman ve nerede öldüğünü öğrenir"
+  call: "En son bindiğin hayvanı çağır"
+  call-horn: "Keçi boynuzu çalmak en son bindiğin hayvanı çağırır"
+  call-across-worlds: "Diğer dünyalardaki hayvanları da çağır"
+  rename: "Hayvanları ad etiketi olmadan yeniden adlandır"
+  breeding: "Baba, anne ve nesil içeren yetiştirme kayıtları"
+  claim-foals: "Hayvanlarının tayları senin olur"
+  pets: "Vystorm Pets hayvanlarını sahipleri için koru"
+  herd: "Her hayvanın son görüldüğü yeri içeren sürü defteri"
+  races: "Pistler ve rekorlarla at yarışları"
+  courses: "Yarış pistlerini kur ve değiştir"
+  record-announcements: "Yeni pist rekorunu herkese duyur"
+  checkpoints: "Sonraki kontrol noktasını parçacıklarla göster"
+  betting: "Yarış bahisleri"
+  bet-log: "Sonuçlanan bahisleri kaydet ve şüpheli olanları işaretle"
+  training: "Hız ve zıplama için hayvan eğitimi"
+  trade: "Hayvanları diğer oyunculara sat veya hediye et"
+  rankings: "Panolar ve yer tutucular için paddock:race-records ve paddock:courses-finished sıralamaları (Vystorm Core 0.67.0 gerekir)"
+  tutorial: "Ana menüde eğitim"
+placeholder:
+  stable_slots: "Oyuncunun ahır yuvaları"
+  stable_stored: "Oyuncunun ahırındaki hayvanlar"
+  mount_speed_level: "Binilen hayvanın hız eğitimi seviyesi"
+  mount_jump_level: "Binilen hayvanın zıplama eğitimi seviyesi"
+  mount_owner: "Binilen hayvanın sahibi"
+  race_best: "Oyuncunun bir pistteki en iyi süresi"
+  race_rank: "Oyuncunun bir pistteki sırası, süresi yoksa 0"
+  race_record: "Bir pistin rekor süresi"
+  race_courses: "Yarışa hazır pistler"
+switch-names:
+  region-members: "Bölge üyeleri"
+  claims: "Sahiplenilen hayvanlar"
+  auto-claim: "Evcilleştirmede sahiplenme"
+  environment: "Çevreden koruma"
+  trust: "Güven"
+  stable: "Sanal ahır"
+  stable-menu: "Ahır tarayıcısı"
+  rest: "Ahırda dinlenme"
+  mount-on-summon: "Çağırınca bin"
+  info: "Bilgi ve karşılaştırma"
+  death-notices: "Ölüm bildirimleri"
+  call: "Çağrı"
+  call-horn: "Boynuz çağrısı"
+  call-across-worlds: "Dünyalar arası çağrı"
+  rename: "Yeniden adlandırma"
+  breeding: "Yetiştirme kayıtları"
+  claim-foals: "Taylar sahiplenilir"
+  pets: "Vystorm Pets iş birliği"
+  herd: "Sürü defteri"
+  races: "At yarışları"
+  courses: "Pist kurma"
+  record-announcements: "Rekor duyuruları"
+  checkpoints: "Kontrol noktası parçacıkları"
+  betting: "Yarış bahisleri"
+  bet-log: "Bahis günlüğü"
+  training: "Hayvan eğitimi"
+  trade: "Hayvan ticareti"
+  rankings: "Sıralamalar"
+  tutorial: "Eğitim"
+feature-needs: "<red>Bunun için bu sunucuda kapalı olan “{name}” ({switch}) gerekiyor."
+config-broken: "<red>{file} yeniden yüklenmedi: {problem} konumunda YAML hatası. Dosya değiştirilmedi; son çalışan ayarlar kullanımda kalıyor."
+rankings:
+  race-records:
+    label: "Pist rekorları"
+    description: "Bir binicinin rekoru elinde tuttuğu yarış pistleri"
+  courses-finished:
+    label: "Bitirilen pistler"
+    description: "Bir binicinin en az bir kez bitirdiği yarış pistleri"
+riders-button: "Güvenilen biniciler"
+riders-button-hint: "Bu hayvana başka kimler binebilir"
+riders-title: "Güvenilen biniciler: {name}"
+riders-section: "Güvenilen biniciler ({count})"
+riders-not-loaded: "<gray>Bu hayvan şu anda yüklü değil. Yanına git, sonra güvenilen binicileri yeniden aç."
+riders-add: "Bir oyuncuya güven"
+riders-add-hint: "Oyuncu o zaman {name} hayvanına binebilir"
+riders-none: "Henüz kimse {name} hayvanına binemez."
+riders-remove-hint: "Güveni geri almak için tıkla"
+riders-remove-title: "Güven geri alınsın mı?"
+riders-remove-text: "{player} artık {name} üzerine binemez."
+riders-pick-title: "Bir oyuncuya güven"
+riders-pick-subtitle: "Bu hayvana kimler binebilir?"
+riders-prompt-title: "Bir oyuncuya güven"
+riders-prompt: "Bu hayvana binebilecek oyuncunun adı:"
+riders-prompt-failed: "<gray>Hayvanına bak ve /paddock trust OYUNCU yaz."
+riders-chest-title: "Güvenilen biniciler: {name}"
+riders-item: "<green>{player}"
+riders-item-lore:
+  - "<gray>{name} hayvanına binebilir"
+  - "<red>İki kez sağ tıkla: güveni geri al"
+riders-armed-lore:
+  - "<red>Tekrar sağ tıkla: {player} artık binemez"
+  - "<gray>Başka herhangi bir tık güveni korur"
+riders-back-item: "<yellow>Sürü defterine dön"
+riders-add-item: "<green>Bir oyuncuya güven"
+riders-add-lore:
+  - "<gray>Oyuncu o zaman {name} hayvanına binebilir"
+  - "<yellow>Seçmek için tıkla"
+riders-close-item: "<red>Kapat"
+
+area-flag:
+  animal-protection: "Hayvan koruması"
+  animal-protection-desc: "Diğer oyuncuların burada sahiplenilen hayvanlara binmesini, onlara zarar vermesini, tasmalamasını veya etkileşime girmesini engellemek için reddet."
+  environment-protection: "Çevre koruması"
+  environment-protection-desc: "Sahiplenilen hayvanların burada çevre hasarı almasını sağlamak için reddet."
+  auto-claim: "Evcilleştirmede sahiplenme"
+  auto-claim-desc: "Evcilleştirmenin burada hayvanı otomatik sahiplenmesini engellemek için reddet."
+  claim-foals: "Tay sahiplenme"
+  claim-foals-desc: "Yeni doğan taylarının burada otomatik sahiplenilmesini engellemek için reddet."
+  stable-store: "Ahır depolama"
+  stable-store-desc: "Oyuncuların burada hayvan bırakmasını engellemek için reddet."
+  stable-summon: "Ahırdan çağırma"
+  stable-summon-desc: "Oyuncuların burada ahırdaki hayvanları çağırmasını engellemek için reddet."
+  call-animal: "Hayvan çağırma"
+  call-animal-desc: "Oyuncuların burada hayvanları yanlarına çağırmasını engellemek için reddet."
+  horse-races: "At yarışları"
+  horse-races-desc: "Binicilerin burada zamana karşı yarışı başlatmasını veya sürdürmesini engellemek için reddet."
+  horse-training: "At eğitimi"
+  horse-training-desc: "Binicilerin burada eğitim ilerlemesi kazanmasını engellemek için reddet."
+  race-betting: "Yarış bahisleri"
+  race-betting-desc: "Oyuncuların burada yarış bahsi yapmasını engellemek için reddet."
+
+offer-stale: "Bu teklifin süresi doldu veya değiştirildi."
+release-check: "{name} bırakılsın ve güvenilen biniciler ile sürü defteri kaydı temizlensin mi?"
+selection-changed: "Seçim değişti. Yeniden aç."
+confirm-title: "Onayla"
+course-check: "{course} pistinde “{action}” uygulansın mı? Bu {count} rekoru siler."
+vmenu-stable-desc: "Hayvanlarını ahıra bırak ve çağır."
+store-target: "Hayvanı ahıra bırak"
+store-target-hint: "Önce bir hayvana bin veya bak"
+store-animal: "{name} ahıra bırak"
+hub-menu: "Merkez"
+bet-menu: "Bir binici üzerine bahis yap"
+stake-menu: "Bir bahis seç"
+bet-check: "{rider} ({side}) üzerine {amount} bahis yapılsın mı?"
+
+mount-occupied: "<red>Hayvanın bir yolcusu var."
+no-landing: "<red>Yakında boş, desteklenen alan yok."
+payment-pending: "Ödeme bekliyor. Referans {id}."
+bet-review: "Yarış bahislerini incele · {course} · {rider} · bahis → ödeme (net kazanç): {details}"
+race-join: "Başlangıçta ata binerken {course} yarışına katıl"
+race-boundary: "{course} yarışı yarış sınırında bitti."
+alerts-setting: "Mesajlar: {state}"
+trade-location: "{world} dünyasında {place} konumunda pist"
+mount-stats: "%.0f/%.0f ❤, %.1f blok/sn, zıplama %.1f"
+herd-archived: "Sürü defteri dolu. {name} ({id}) için son konum arşivlendi."
+stable-unavailable: "Kullanılamayan ahır kaydı · {id}"
+revoke-herd: "{player} için tüm sürüne erişim geri alınsın mı?"
+race-overlap: "Başlangıç {course} ile çakışıyor. Biniciler her iki pisti de seçebilir."
+remove-time: "{course} üzerindeki {player} süresi {time} kaldırılsın mı?"
+radius-preview: "{course}: yarıçap {old} → {new} değişsin ve {count} rekor arşivlensin mi?"
+record-pending: "{course} · {time} kaydedilmeyi bekliyor."
+training-timeout: "Eğitim süresi doldu."
+training-boundary: "Eğitim bölge sınırında bitti."
+training-teleport: "Işınlanma eğitimi bitirdi."
+training-ready: "Dinlenme tamamlandı. Eğitim yeniden sayılıyor."
+offline-capacity: "Sahip çevrimdışı. Kapasite aşımını kaydetmek için /paddock store override kullan."
+pool-refundable: "Tek taraflı havuz: bahisler iade edilecek."
+boundary-refund: "{rider} bir yarış sınırını geçti; bahis iade edildi: {amount}. · {course} · bahis {stake} · yatırılan {amount}"
+race-already-running: "Önce mevcut yarışı bitir veya durdur."
+trade-refunded: "Ticaret iadesi yatırıldı: {amount}. · {course} · bahis {stake} · yatırılan {amount}"
+ride-rights: "yalnızca binme"
+legacy-rights: "binme, tutma, envantere erişme ve hasar verme"
+trade-permission: "{player} kişisinin hayvan ticareti izni yok."
+call-unloaded: "Son bineğin ({id}) kullanılamıyor. Son görüldüğü yeri ahırında veya sürü defterinde kontrol et."
+course-label: "Ad · {course} → {label}"
+call-disabled-worlds: "Çağrısız dünyalar"
+call-disabled-worlds-desc: "Bir binek ıslıkla çağrılamayan dünyalar."
+training-disabled-worlds: "Eğitimsiz dünyalar"
+training-disabled-worlds-desc: "Binme ve zıplama egzersizlerinin devre dışı olduğu dünyalar."
+alerts-usage: "Yarış rekoru duyurularını veya bahis davetlerini aç/kapat · /paddock alerts records|bets"
+call-unknown: "Islığı kullanmadan önce sahiplendiğin bineklerden birine bin."
+training-jump-height: "En az 0,6 blok yüksekliğe zıpla."
+training-jump-distance: "İnmeden önce en az 2 blok ilerle."
+training-jump-landing: "Kalkış yüksekliğinin 1 blok içinde in."
+
+# Günlük işlemler için menüler (1.24.0): tek hayvan, ticaret teklifleri, sürü defteri, yarışlar, biniciler
+animal-manage: "{name} yönet"
+animal-manage-hint: "Bilgi, ad, biniciler, satış ve bırakma"
+animal-none: "Görünürde hayvan yok"
+animal-none-hint: "Bir hayvana bak veya bin, sonra bu menüyü aç"
+animal-too-far: "<red>Hayvan çok uzakta. Yaklaş ve menüyü yeniden aç."
+animal-actions: "İşlemler"
+animal-owner: "Sahip"
+animal-free: "kimse"
+animal-riders: "Biniciler"
+animal-stats: "İstatistikler"
+animal-breeding: "Yetiştirme"
+animal-claim: "Bu hayvanı sahiplen"
+animal-claim-hint: "O zaman yalnızca sen ve güvenilen oyuncular kullanabilir"
+animal-rename: "Yeniden adlandır"
+animal-rename-hint: "En fazla 32 karakter"
+animal-offer: "Sat veya hediye et"
+animal-offer-hint: "Çevrimiçi bir oyuncu seç; kabul etmesi gerekir"
+animal-price: "{name} için {player} fiyatı"
+animal-price-hint: "0 hediye yapar"
+animal-compare: "Atları karşılaştır"
+animal-compare-hint: "Bir ata bin ve diğerine bak"
+animal-compare-how: "İki atı karşılaştırmak için birine bin, diğerine bak ve /paddock aç."
+animal-release: "Bırak"
+animal-release-hint: "Hayvan o zaman kimseye ait olmaz"
+offer-from: "{player} sana {name} teklif ediyor ({price})"
+offer-buy-check: "{name} {price} karşılığında satın alınsın mı?"
+offer-accept: "Kabul et"
+offer-decline: "Reddet"
+whistle: "Son bineğimi çağır"
+track-stop: "Yolu göstermeyi durdur"
+race-start: "{course} yarışına katıl"
+race-start-choose: "Bir yarış seç"
+race-start-how: "Katılmak için bir başlangıç çemberine bin."
+race-stop: "Yarışı durdur"
+alerts-records-state: "Rekor mesajları: {state}"
+alerts-bets-state: "Bahis davetleri: {state}"
+riders-everywhere-section: "Tüm hayvanların"
+riders-everywhere: "Bir oyuncuyu her yerden çıkar"
+riders-everywhere-hint: "Tüm hayvanlarındaki güveni geri alır"
+herd-untrusted: "<gray>{player} artık hayvanlarının hiçbirine binemez."
+state-on: "açık"
+state-off: "kapalı"
+command-help-hint: "/paddock help"
